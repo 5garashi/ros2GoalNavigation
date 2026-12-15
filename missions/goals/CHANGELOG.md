@@ -1,0 +1,51 @@
+<!--
+  ファイル名 / File: missions/goals/CHANGELOG.md
+  概要 / Description: 統合したゴールのルールの版ごとの変更 / Changes in each version
+  作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
+  作成日 / Created: 2026-12-16
+  版 / Version: 1.2.0
+  ライセンス / License: MIT
+  SPDX-License-Identifier: MIT
+-->
+
+# 変更の記録 / Changelog（missions/goals）
+
+この区画の版は、リポジトリ全体の版（最上位の VERSION）とは別に数えます。
+
+## 1.2.0 — 2026-12-16
+
+- run.sh に `--robot` を足した（`mentorpi_m1_sim` で Gazebo の MentorPi M1）。verify.sh は環境変数 ROBOT_PROFILE に従う。審判は、設定の gz_model のモデルの位置を読む。
+  Added --robot to run.sh; the referee reads the model named by the profile's gz_model.
+
+## 1.1.0 — 2026-12-16
+
+- 実物のロボット（`--robot mentorpi_m1` など、`simulated: false`）で動かす形を足した。Gazebo の目印・塀・審判を使わず、ゴールの位置をログの `[配置]` に出して、人が棒を置くのを待つ（`--no-wait` で待たない）。結果は「結果（ロボットの判断）」として出す。`--world` が要る。
+  Added a real-robot mode without Gazebo markers, fences or the referee.
+- referee（Gazebo の gz の部品を使う）を、読み込めなくても起動できるようにした。実物のロボットの中には gz が無いため。
+  The referee import is now optional, so the rule starts where gz is not installed.
+
+## 1.0.2 — 2026-12-16
+
+- TESTING.md に「3. 手で確かめること」（Gazebo の目印と塀、RViz2、ログの窓、飛ばすときのログ、起動し直し）を足した。プログラムは変えていない。
+  Added the manual checks to TESTING.md.
+
+## 1.0.1 — 2026-12-16
+
+- ロボットの設定（最上位の robots/）に合わせ、/odom・/cmd_vel のトピックの名前を設定から読むようにした。歩き回る速さは、設定の速さの上限の 0.9 倍（burger では 0.18 m/s で、これまでと同じ）。ログの `[配置]` に、選んだロボットを書く。`--robot 名前` で切り替えられる。省略時の動きは変わらない。
+  Topic names now come from the robot profile (--robot).
+
+## 1.0.0 — 2026-12-16
+
+- 統合したゴールのルールを作った（three_goals を元にした別の区画。three_goals・two_goals・navigators/ は残す）。`--count`（ゴールの数 1〜3）、`--all-present`（必ず置く）、`--known`（置いたゴールの座標をロボットのルールに渡す）、`--nav gridmap|reactive`（地図を作るか）の組み合わせで、three_goals・two_goals・explore・gridmap・reactive の課題を動かせる。
+  Added the goals mission: one program for the single and multi-goal tasks, chosen with --count, --all-present, --known and --nav.
+- `--known` のとき、渡された座標の近くに、そのゴールの棒が見えたら棒の位置に合わせ、見えなければ座標で判断する。`--no-pole` で棒を置かずに試せる。
+  With --known, a pole seen near a passed coordinate is used; otherwise the coordinate. --no-pole places no poles.
+- `--fence` で、ゴールをレーザーより高い塀で囲める。gridmap は、まだ見ていない所を通れるとしても道がない状態が 10 秒続き、地図を作り直しても同じなら「行けない」と判断して飛ばす。審判は、塀で囲まれたゴールをタッチしなくてよいゴールとして扱う。
+  --fence surrounds goals with a fence; an enclosed goal is judged unreachable and skipped.
+- `--nav reactive` で、地図を作らずに探せる。歩き回り方を `--wander random`（ランダムに進む）と `--wander wall`（壁に沿って進む）から選び、`--give-up`（省略時 300 秒）で「無い」「行けない」とみなす。
+  --nav reactive searches without a map (--wander random or wall) and gives up after --give-up seconds.
+
+---
+
+**作成者 / Author**: 5garashi.com設計事務所 / 5garashi.com Design Office
+**最終更新 / Last updated**: 2026-12-16 JST

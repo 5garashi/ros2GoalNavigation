@@ -1,0 +1,42 @@
+# ファイル名 / File: worlds/hexagon/world.yaml
+# 概要 / Description: TurtleBot3 の元の世界 (turtlebot3_world、六角形の壁) の形の数値。launch.py・ロボットのプログラムがここを読む
+# 作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
+# 作成日 / Created: 2026-12-14
+# ライセンス / License: MIT
+# SPDX-License-Identifier: MIT
+#
+# 世界そのものは turtlebot3_gazebo の turtlebot3_world を使う (このフォルダーでは作らない)。
+# ここの数値は、その世界を測って写したもの (壁は wall.dae の大きさを 0.25 倍、2026-12-14 確認)。
+# 座標は世界の座標 [m]、角度は度。
+
+name: hexagon
+description: TurtleBot3 の元の世界。六角形の壁の中に 9 本の円柱と緑の六角形のかたまり
+gz_model: turtlebot3_world
+
+spawn:
+  x: -2.0
+  y: -0.5
+  yaw: 0.0
+
+wall:
+  sides: 6
+  inner_circumradius: 2.93
+  first_vertex_deg: 0
+
+pillars:
+  - [-1.1, -1.1, 0.15]
+  - [-1.1, 0.0, 0.15]
+  - [-1.1, 1.1, 0.15]
+  - [0.0, -1.1, 0.15]
+  - [0.0, 0.0, 0.15]
+  - [0.0, 1.1, 0.15]
+  - [1.1, -1.1, 0.15]
+  - [1.1, 0.0, 0.15]
+  - [1.1, 1.1, 0.15]
+
+blocks:                         # 緑の六角形のかたまりを円で近づけたもの [x, y, 半径] (ゴールを置かない所)
+  - [3.5, 0.0, 1.17]
+  - [1.8, 2.7, 0.81]
+  - [1.8, -2.7, 0.81]
+  - [-1.8, 2.7, 0.81]
+  - [-1.8, -2.7, 0.81]

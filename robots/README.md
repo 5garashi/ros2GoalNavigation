@@ -1,0 +1,148 @@
+<!--
+  ファイル名 / File: robots/README.md
+  概要 / Description: ロボットの設定 (robots/<名前>.yaml) の中身と、切り替え方
+  作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
+  作成日 / Created: 2026-12-16
+  ライセンス / License: MIT
+  SPDX-License-Identifier: MIT
+-->
+
+# ロボットの設定（robots/）
+
+ロボットのルール（navigators/ と missions/ の navigator.py）が使う、ロボットごとの数値とトピックを、1 台につき 1 つの YAML ファイルに書いています。ルールの中身（地図、A*、境目の探索、棒の見分け）は、どのロボットでも同じです。
+
+| ファイル | ロボット | 状態 |
+| :--- | :--- | :--- |
+| [turtlebot3_burger.yaml](turtlebot3_burger.yaml) | TurtleBot3 burger（Gazebo のシミュレーション） | 省略時に使う。これまでプログラムに直接書いていた値と同じ |
+| [ugv_rover.yaml](ugv_rover.yaml) | Waveshare UGV Rover（実物、D500 LiDAR 付き、ROS 2 Humble） | 仮の値。実物で確かめていない |
+| [mentorpi_m1.yaml](mentorpi_m1.yaml) | Hiwonder MentorPi M1（実物、メカナムホイール、LiDAR 付き、ROS 2 Humble） | 仮の値。Hiwonder の説明と公式のソースから決めた。実物で確かめていない |
+| [mentorpi_m1_sim.yaml](mentorpi_m1_sim.yaml) | Hiwonder MentorPi M1 の Gazebo のシミュレーション（モデルは [mentorpi_m1/](mentorpi_m1/README.md)） | 実物の設定と同じトピック・大きさ・速さ。時間だけシミュレーション時間 |
+
+## 1. 項目
+
+| 項目 | 意味 | 使う所 |
+| :--- | :--- | :--- |
+| `label` | 表示の名前 | ログの `[配置]` |
+| `simulated` | true: Gazebo のシミュレーション時間（/clock）を使う。false: 実際の時間を使う | ノードの use_sim_time |
+| `gz_model` | Gazebo の中のモデルの名前（`burger` か `mentorpi`）。simulated: true のときだけ。省略時は `burger` | 世界の起動のファイルが置くロボット、審判と試験が位置を読むモデル |
+| `radius` | ロボットの半径 [m]。上から見て、中心からいちばん遠い角まで | 壁から離れる距離（gridmap: 半径 + 0.08 m）、前が空いているかの判断、通り道の幅（reactive: 半径 + 0.10 m） |
+| `lidar_x` | レーザーの取り付け位置。ロボットの中心から前へ [m]（後ろはマイナス） | レーザーの点を、ロボットの位置に直すとき |
+| `lidar_height` | レーザーの床からの高さ [m] | 記録のため（これより低い塀や棒は、レーザーに見えない） |
+| `max_speed`・`max_turn` | 進む速さ [m/s]・回る速さ [rad/s] の上限 | gridmap・reactive の速さ。goals で歩き回る速さは `max_speed` の 0.9 倍 |
+| `accel`・`turn_accel` | 速さの変化の上限 [m/s²]・[rad/s²] | 速さの指令を少しずつ変える（急に変えると車輪が滑る） |
+| `topics.cmd_vel` | 速さの指令を送るトピック | |
+| `topics.cmd_vel_type` | `TwistStamped`（ROS 2 Jazzy の TurtleBot3）か `Twist` | |
+| `topics.odom`・`topics.scan`・`topics.imu` | 車輪の進んだ距離・レーザー・ジャイロのトピック | 位置の推定、地図、棒の見分け |
+
+## 2. 切り替え方
+
+どちらかで選びます。両方あるときは `--robot` が優先です。省略すると `turtlebot3_burger` です。
+
+```bash
+python3 navigators/gridmap/navigator.py --robot ugv_rover --goal 1.0 0.5 --world five
+ROBOT_PROFILE=ugv_rover python3 missions/goals/navigator.py --count 1 --all-present --known
+```
+
+`--robot` は、どの navigator.py にも付けられます（[common/robot_profile.py](../common/robot_profile.py) が、ほかの引数を読む前に取り除きます）。選んだロボットは、ログの `[配置]` に書きます。
+
+### Gazebo で MentorPi M1 を動かす
+
+起動のスクリプト（`scripts/goal_demo.sh`・`missions/goals/run.sh`）に `--robot mentorpi_m1_sim` を付けます。世界も、ロボットのルールも、同じロボットで起動します。
+
+```powershell
+wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/missions/goals/run.sh --robot mentorpi_m1_sim
+wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/scripts/goal_demo.sh --world five --nav explore --robot mentorpi_m1_sim
+```
+
+- 使える世界は pentagon と five です（hexagon は TurtleBot3 の元の起動のファイルなので、burger だけ）。
+- two_goals と three_goals は、TurtleBot3 burger だけで動かします（goals で同じ課題を選べます）。
+- Ubuntu の中で世界だけを起動するときは、`ROBOT_PROFILE=mentorpi_m1_sim ros2 launch .../worlds/five/launch.py` です。
+
+## 3. 実物で動かす形
+
+`simulated: false` のロボットを選ぶと、ロボットのルールは「実物で動かす形」になります。Gazebo を使う部分は、次のように変わります。
+
+| | Gazebo（simulated: true） | 実物（simulated: false） |
+| :--- | :--- | :--- |
+| 世界 | 動いている Gazebo から自動で判定する | `--world` で指定する（例: [worlds/room](../worlds/room/README.md)）。無いと止まる |
+| ゴールの目印・塀 | Gazebo に置く | 置かない。ルールが「出発点から前へ ○ m、左へ ○ m」とログに出すので、人が棒（と塀）を置く。置いたら Enter を押す（`--no-wait` で待たない） |
+| 審判（goals） | Gazebo の本当の位置で判定する | 使わない。結果は「結果（ロボットの判断）」として出すので、人が見て確かめる |
+| 時間 | シミュレーション時間 | 実際の時間 |
+
+起動に使う `scripts/goal_demo.sh` と `missions/*/run.sh` は、Gazebo と TurtleBot3 を起動するためのものなので、実物では使いません。navigator.py を直接動かします。実物の形に対応しているのは、navigators/ の 3 つ（gridmap・explore・reactive）と missions/goals です。two_goals・three_goals は、Gazebo だけで動きます。
+
+出発点の向きは、世界の +x（world.yaml の `yaw: 0`）だけに対応しています。ロボットは、正面を +x に向けて置きます。
+
+## 4. MentorPi M1 で動かす手順（届いてから。まだ試していない）
+
+Hiwonder の説明（wiki.hiwonder.com の MentorPi、2026-12-16 に読んだ）から書いた手順です。届いたら、実物で確かめて直します。
+
+**4-1. つなぐ**
+
+1. ロボットの電源を入れ、PC をロボットと同じネットワークにつなぎます（ロボットが出す Wi-Fi か、家の Wi-Fi。家の Wi-Fi に入れる設定は、Hiwonder の説明の「LAN モード」）。
+2. PC から SSH でロボットの Raspberry Pi に入り、ROS 2 の入った Docker のコンテナに入ります。コンテナの名前は `docker ps` で確かめます。
+
+   ```bash
+   docker ps
+   docker exec -it <コンテナの名前> bash
+   ```
+
+**4-2. ロボットのアプリの自動起動を止める**
+
+ロボットは電源を入れると、Hiwonder のアプリ（手元の操作など）が自動で動き、速さの指令を送ります。ルールの指令とぶつかるので、先に止めます。
+
+```bash
+~/.stop_ros.sh
+```
+
+終わった後に戻すときは、`sudo systemctl restart start_node.service` です。
+
+**4-3. ロボットを動かす部分（bringup）を起動する**
+
+モーター・車輪の進んだ距離・ジャイロ・LiDAR を動かすノードを起動します。説明に出ていた起動のファイルは次のものです。ターミナルを分けて起動します。
+
+```bash
+ros2 launch ros_robot_controller ros_robot_controller.launch.py   # モーターの基板とジャイロ
+ros2 launch controller controller.launch.py                        # 速さの指令を車輪へ。車輪の進んだ距離
+ros2 launch controller odom_publisher.launch.py                    # /odom（車輪とジャイロを EKF でまとめる）
+ros2 launch peripherals lidar.launch.py                            # LiDAR
+```
+
+**4-4. トピックを確かめて、設定を直す**
+
+```bash
+ros2 topic list
+ros2 topic info -v /controller/cmd_vel
+ros2 topic echo --once /odom --field pose.pose.position
+```
+
+- `topics` の名前と、速さの指令の型（Twist か TwistStamped）を、[mentorpi_m1.yaml](mentorpi_m1.yaml) と合わせます。公式のソース（Hiwonder/MentorPi-ROS）では、速さの指令は `/controller/cmd_vel` の Twist、レーザーは `/scan`（LiDAR の部品が出す `scan_raw` から、体に当たった点を除いたもの）です。
+- LiDAR の取り付けの位置と高さ、ロボットの半径を巻き尺で測り、`lidar_x`・`lidar_height`・`radius` を直します。
+
+**4-5. プログラムを入れる**
+
+このリポジトリは非公開なので、ロボットの中で `git clone` するには GitHub の認証が要ります。PC から、要るフォルダーだけを写す方が手軽です（`common`・`navigators`・`missions/goals`・`robots`・`worlds`）。コンテナの中で `python3 -c "import numpy, yaml"` が通ることも確かめます。このプログラムは ROS 2 Jazzy で作り、Humble ではまだ動かしていません。
+
+**4-6. 動かす**
+
+部屋に囲い（[worlds/room](../worlds/room/README.md) の例では一辺 2.4 m）を作り、ロボットを出発点に、正面を +x に向けて置きます。初めは、ゴールの座標をロボットのルールに渡す、ゴール 1 つの形から始めます。
+
+```bash
+python3 navigators/gridmap/navigator.py --robot mentorpi_m1 --world room --goal 0.8 0.0
+python3 missions/goals/navigator.py --robot mentorpi_m1 --world room --count 1 --all-present --known
+```
+
+- いつでも Ctrl+C で止められます。止めると、ルールは速さ 0 の指令を送ります。念のため、ロボットの電源をすぐ切れる所にいます。
+- ゴールの棒は、LiDAR の高さ（`lidar_height`）より高くします。細い棒（3 cm）は、遠いとレーザーに当たりにくいので、5 cm ほどが確かです。
+- PC の RViz2 でロボットの地図やレーザーを見るには、PC とロボットの `ROS_DOMAIN_ID` を合わせます。PC は Jazzy、ロボットは Humble なので、つながらないときは、ロボットのログ（ターミナル）で確かめます。
+
+## 5. 新しいロボットを足す
+
+1. `turtlebot3_burger.yaml` を写して、`robots/<名前>.yaml` を作ります。
+2. ロボットの上で `ros2 topic list` と `ros2 topic info -v /cmd_vel` を実行し、トピックの名前と型を書きます。
+3. 半径、レーザーの位置と高さを測って書きます。速さは、初めは遅くします。
+
+---
+
+**作成者 / Author**: 5garashi.com設計事務所 / 5garashi.com Design Office
+**最終更新 / Last updated**: 2026-12-16 JST

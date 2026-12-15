@@ -1,0 +1,75 @@
+# ファイル名 / File: worlds/five/world.yaml
+# 概要 / Description: 「5」の形の世界の形の数値 (正本)。make_world.py・launch.py・ロボットのルールがここを読む
+# 作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
+# 作成日 / Created: 2026-12-14
+# ライセンス / License: MIT
+# SPDX-License-Identifier: MIT
+#
+# 正五角形の世界 (worlds/pentagon) と同じ外枠・頂点の柱・中の柱・刻印に、中の柱をつなぐ壁を足し、
+# 上から見て「5」の形にしたもの。
+# 数値を変えたら、Ubuntu の中で python3 worlds/five/make_world.py を実行して world.sdf を作り直す。
+# 座標は世界の座標 [m]、角度は度。
+
+name: five
+description: 正五角形の壁に「5garashi.com」を刻み、頂点に緑の五角柱、中の 9 本の柱を壁でつないで「5」の形にした世界
+gz_model: five_world            # Gazebo の中のモデル名 (動いている世界を見分けるのに使う)
+
+spawn:
+  x: -2.0
+  y: -0.5
+  yaw: 0.0
+
+wall:
+  sides: 5
+  inner_circumradius: 3.3
+  first_vertex_deg: 0
+  thickness: 0.15
+  height: 1.0
+  color: [0.75, 0.75, 0.75]
+
+vertex_columns:
+  sides: 5
+  circumradius: 0.6
+  height: 1.4
+  color: [0.0, 0.6, 0.0]
+
+# 中の柱 [x, y, 半径]。並びの順が柱の番号 (1〜9)。
+# 番号は、Gazebo を開いたときのカメラ (-x 側) から見て、上の左端から右へ、上から下へ付ける。
+# このカメラからは、上が +x、右が -y に見える。
+#     1 2 3        x = +1.1
+#     4 5 6        x =  0
+#     7 8 9        x = -1.1
+#   y=+1.1 0 -1.1
+pillars:
+  - [1.1, 1.1, 0.15]     # 1
+  - [1.1, 0.0, 0.15]     # 2
+  - [1.1, -1.1, 0.15]    # 3
+  - [0.0, 1.1, 0.15]     # 4
+  - [0.0, 0.0, 0.15]     # 5
+  - [0.0, -1.1, 0.15]    # 6
+  - [-1.1, 1.1, 0.15]    # 7
+  - [-1.1, 0.0, 0.15]    # 8
+  - [-1.1, -1.1, 0.15]   # 9
+
+inner_walls:                    # 柱をつなぐ壁。柱の中心から中心まで
+  connect:                      # つなぐ柱の番号の組
+    - [1, 2]
+    - [2, 3]                    # 1-2-3: 上の横棒
+    - [1, 4]                    # 1-4: 左の縦棒
+    - [4, 5]
+    - [5, 6]                    # 4-5-6: 中の横棒
+    - [6, 9]                    # 6-9: 右の縦棒
+    - [7, 8]
+    - [8, 9]                    # 7-8-9: 下の横棒
+  thickness: 0.30               # 柱の直径と同じ
+  height: 0.5                   # 柱の高さと同じ
+  color: [1.0, 1.0, 1.0]        # 柱と同じ白
+
+engraving:
+  text: 5garashi.com
+  side: 2
+  text_height: 0.30
+  depth: 0.03
+  pixel: 0.01
+  font: /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
+  recess_color: [0.15, 0.15, 0.15]

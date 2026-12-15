@@ -1,0 +1,27 @@
+# ファイル名 / File: robots/mentorpi_m1_sim.yaml
+# 概要 / Description: ロボットの設定: Hiwonder MentorPi M1 の Gazebo のシミュレーション (robots/mentorpi_m1/model.sdf)
+# 作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
+# 作成日 / Created: 2026-12-16
+# ライセンス / License: MIT
+# SPDX-License-Identifier: MIT
+#
+# トピックの名前と型、大きさ、速さは、実物の設定 (mentorpi_m1.yaml) と同じにする。違うのは、時間 (シミュレーション
+# 時間を使う) と、Gazebo のモデルの名前だけ。実物の値を直したら、ここも同じに直す。
+# 長さは m、速さは m/s、回る速さは rad/s。
+
+label: MentorPi M1 (Gazebo)
+simulated: true
+gz_model: mentorpi        # Gazebo の中のモデルの名前 (common/robot_spawn.py が置く)
+radius: 0.14              # 本体 212 × 171 mm の対角の半分 (0.136 m) から
+lidar_x: -0.012           # 公式の形のファイル (mecanum.xacro の lidar_Joint) から
+lidar_height: 0.143       # 同上。床から base_link 0.051 m + 0.0925 m
+max_speed: 0.15
+max_turn: 1.0
+accel: 0.3
+turn_accel: 0.8
+topics:
+  cmd_vel: /controller/cmd_vel
+  cmd_vel_type: Twist
+  odom: /odom
+  scan: /scan
+  imu: /imu

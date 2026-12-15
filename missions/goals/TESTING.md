@@ -1,0 +1,75 @@
+<!--
+  ファイル名 / File: missions/goals/TESTING.md
+  概要 / Description: 統合したゴールのルールの確かめ方
+  作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
+  作成日 / Created: 2026-12-16
+  版 / Version: 1.2.0
+  ライセンス / License: MIT
+  SPDX-License-Identifier: MIT
+-->
+
+# 確かめ方（missions/goals）
+
+この区画のファイルを変えたとき、または使っている部品（`navigators/explore`・`navigators/gridmap`・`navigators/reactive`・`common/`）を変えたときに流します。リポジトリ全体の確かめ方は、最上位の [TESTING.md](../../TESTING.md) にあります。
+
+## 1. 構文と引数の確認（Gazebo を使わない）
+
+```bash
+cd /mnt/c/5garashi.com.programs/ros2GoalNavigation/missions/goals
+python3 -m py_compile navigator.py markers.py referee.py
+bash -n run.sh && bash -n verify.sh
+python3 navigator.py --no-pole          # エラー: --no-pole は --known と一緒に
+python3 navigator.py --count 2 --g3 1 1 # エラー: --g3 は --count 2 では使えない
+python3 navigator.py --fence 4          # エラー: --fence の番号
+```
+
+## 2. 自動の確認（verify.sh）
+
+Ubuntu の中で、リポジトリの最上位から実行します。配置ごとに世界を起動し直し、走らせ、審判の判定（「結果（審判）: 完了」）を見ます。ルールの引数は、環境変数 `OPTS` で渡します。1 回 2〜6 分ほどかかります。
+
+```bash
+cd /mnt/c/5garashi.com.programs/ros2GoalNavigation
+OPTS="--count 3" bash missions/goals/verify.sh five 3
+OPTS="--count 1 --all-present --known" bash missions/goals/verify.sh five 1
+```
+
+最低限、次の 9 通りを流します（すべて世界 five、種 1。1 だけ種 3）。
+
+| 番号 | OPTS | 確かめること |
+| :--- | :--- | :--- |
+| 1 | `--count 3`（種 3） | three_goals と同じく、G1 → G2 → G3 の順にタッチする |
+| 2 | `--count 1 --all-present --known` | 座標を渡したゴールに向かい、棒が見えたら `[棒]` で合わせてタッチする |
+| 3 | `--count 2 --all-present --known --no-pole` | 棒がなくても、`[タッチ] ... (渡された座標で判断)` でタッチする |
+| 4 | `--count 2 --all-present --known --fence 2` | G1 の後、G2 への道がなく、地図を作り直してから `[到達不能] G2` |
+| 5 | `--count 2 --all-present --fence 2` | G1 の後、全域を調べて `[欠落] G2`（塀の中の棒は見えない） |
+| 6 | `--count 2 --all-present --known --nav reactive` | 地図なしで、座標を渡したゴールに順にタッチする |
+| 7 | `--count 1 --all-present --nav reactive --wander random --give-up 200` | 地図なしで、ランダムに進んで G1 を見つけ、30° 違う向きから確かめてタッチする |
+| 8 | `--count 1 --all-present --nav reactive --wander wall --give-up 200` | 地図なしで、壁に沿って進んで G1 を見つけてタッチする |
+| 9 | `--count 1 --all-present --known --nav reactive --fence 1 --give-up 120` | 120 秒で `[到達不能] G1` と判断し、`[停止]` |
+
+棒の見分け（navigator.py の `detect_pole`）を変えたときは、three_goals の TESTING.md のとおり、棒の間 0.10 m（`SPACING=0.10`）でも流します。
+
+## 3. 手で確かめること
+
+自動の確認では、画面の見た目と窓の動きは確かめられません。run.sh・RViz2 の表示・ログの書き方を変えたときは、PowerShell で `run.sh`（引数なし）と `run.sh --count 2 --all-present --known --fence 2` を実行し、次を見ます。
+
+1. Gazebo に、置かれたゴールの目印（G1 赤い棒 1 本・G2 青い棒 2 本・G3 黄の棒 3 本と、同じ色の床の円）が出ること。`--fence` のときは、そのゴールのまわりに灰色の塀が出ること。
+2. RViz2 に、地図・計画した道・ゴールの円と、ロボットが見つけた位置の球が出ること。`--nav reactive` のときは、地図と道が出ないこと。
+3. 「ロボットのログ」の窓が開き、`[配置]`（ロボットのルールに渡すもの・動き方・ロボット）から `[結果]`・`[終了]` までの行が、走っている間に色分けされて流れること。`[終了]` の後に「Enter を押すと、この窓を閉じます」と出て止まること。
+4. ロボットが、置かれたゴールに順に寄り、無いゴールは `[欠落]`、塀で囲んだゴールは `[到達不能]` と書いて飛ばし、「結果（審判）: 完了」が出ること。
+5. もう一度 run.sh を実行すると、Gazebo と RViz2 が開き直り、前の目印と塀が残っていないこと。
+
+## 4. 記録
+
+| 日付 | 版 | 流したもの | 結果 |
+| :--- | :--- | :--- | :--- |
+| 2026-12-16 | 1.0.0 | 2. の 9 通り（RViz2 とログの窓を開いて） | 9 通りとも完了。1: 109.1 秒。2: 20.1 秒（棒に合わせた、ずれ 0.02 m）。3: 45.3 秒（2 つとも座標で判断）。4: 91.9 秒（68.2 秒で地図を作り直し、91.4 秒で `[到達不能] G2`）。5: 89.4 秒（全域を調べて `[欠落] G2`）。6: 46.8 秒。7: 169.8 秒（147.8 秒で発見）。8: 72.0 秒（51.8 秒で発見）。9: 120.2 秒（`[行き詰まり]` 3 回の後、120 秒で `[到達不能] G1`） |
+| 2026-12-16 | 1.0.1 | ロボットの設定を足した後、2. の 1（`--count 3` 種 3）と `--count 2 --all-present --known --nav reactive`（種 1） | 2 つとも完了。104.7 秒・46.6 秒（1.0.0 では 109.1 秒・46.8 秒） |
+| 2026-12-16 | 1.0.1 | 使う人の画面で run.sh（引数なし）を 2 回（3. の 1〜4 に当たる） | 2 回とも完了。1 回目: G1 → G2、G3 は無し、118.7 秒。2 回目: G2 だけ置かれ、G1・G3 は無し、119.2 秒 |
+| 2026-12-16 | 1.1.0 | 実物の形を足した後: 1.（文法の確かめ）、最上位の 2-2.（gz が無くても読み込め、`--world` が無いと止まる）。`--robot mentorpi_m1 --world room --count 1 --time-limit 10 --no-wait` を、開いていた Gazebo の /odom を使って流した（速さの指令は /controller/cmd_vel に送るので、Gazebo のロボットには届かない） | 文法 OK。2-2. は OK。配置をログに出し、目印・審判を使わずに「結果（ロボットの判断）: 未完了」で終わった。同じ日に 2. の 1（`--count 3` 種 3）完了 111.0 秒、`--count 2 --all-present --known --nav reactive`（種 1）完了 46.3 秒 |
+| 2026-12-16 | 1.2.0 | `--robot` を足した後: ROBOT_PROFILE=mentorpi_m1_sim で 2. の 1（`--count 3` 種 3）。TurtleBot3 で同じもの | MentorPi: 完了 135.0 秒（G1 → G2 → G3）。TurtleBot3: 完了 109.6 秒 |
+
+---
+
+**作成者 / Author**: 5garashi.com設計事務所 / 5garashi.com Design Office
+**最終更新 / Last updated**: 2026-12-16 JST

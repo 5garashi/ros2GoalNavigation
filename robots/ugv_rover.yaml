@@ -1,0 +1,30 @@
+# ファイル名 / File: robots/ugv_rover.yaml
+# 概要 / Description: ロボットの設定: Waveshare UGV Rover (実物、D500 LiDAR 付き、ROS 2 Humble)。仮の値
+# 作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
+# 作成日 / Created: 2026-12-16
+# ライセンス / License: MIT
+# SPDX-License-Identifier: MIT
+#
+# 仮の値: 実物で確かめていない。Waveshare の説明と、UGV Rover を使った大学の実習の記録から決めた。
+# ロボットが届いたら、次のことを確かめて直す。
+#   - ros2 topic list と ros2 topic info -v で、トピックの名前と型 (とくに /cmd_vel が Twist か TwistStamped か)
+#   - レーザーの取り付け位置と高さ (巻き尺で測る)
+#   - 半径: 上から見て、ロボットの中心からいちばん遠い角までの距離 (車輪・LiDAR・アンテナを含む)
+#   - 速さ: 初めは遅くして、止まる距離を確かめてから上げる
+# 長さは m、速さは m/s、回る速さは rad/s。
+
+label: UGV Rover (実物)
+simulated: false         # 実物なので、実際の時間を使う
+radius: 0.18             # 仮: 本体 約 23 × 25 cm から。測って直す
+lidar_x: 0.0             # 仮: 測って直す
+lidar_height: 0.20       # 仮: 測って直す。塀やゴールの棒は、これより高くする
+max_speed: 0.15          # 初めは遅く
+max_turn: 1.0
+accel: 0.3
+turn_accel: 0.8
+topics:
+  cmd_vel: /cmd_vel
+  cmd_vel_type: Twist    # 仮: Waveshare の例は Twist。ros2 topic info -v /cmd_vel で確かめる
+  odom: /odom            # ugv_bringup が /odom_raw を直して出すもの
+  scan: /scan
+  imu: /imu/data

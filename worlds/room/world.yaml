@@ -1,0 +1,30 @@
+# ファイル名 / File: worlds/room/world.yaml
+# 概要 / Description: 実物のロボットを動かす部屋の世界 (例: 一辺 2.4 m の正方形の囲い)。Gazebo では使わない
+# 作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
+# 作成日 / Created: 2026-12-16
+# ライセンス / License: MIT
+# SPDX-License-Identifier: MIT
+#
+# 実物では、ロボットのルールがこのファイルから読むのは、出発点 (spawn) と、ゴールを選んでよい範囲 (wall の内側と、
+# pillars・blocks を避けた所) だけ。壁と障害物の位置は、ロボットのルールに渡さない (ロボットは LiDAR で見る)。
+# 座標の原点は囲いの中心。+x は、出発点のロボットの正面の向き。
+# 部屋に合わせて数値を直す。壁は正多角形だけに対応しているので、長方形の部屋では、内側に入る正方形で書く。
+
+name: room
+description: 実物用の例。一辺 2.4 m の正方形の囲い（段ボールの壁など）。出発点は左の壁の近く
+gz_model: none_real_room        # Gazebo には無い (世界の自動の判定には使わない)
+
+spawn:
+  x: -0.8                       # 囲いの中心から 0.8 m 後ろ
+  y: 0.0
+  yaw: 0.0                      # +x を向けて置く (0 だけに対応)
+
+wall:
+  sides: 4
+  inner_circumradius: 1.70      # 中心から角まで。一辺は 1.70 × √2 ≈ 2.40 m
+  first_vertex_deg: 45          # 辺が x・y の軸に沿う
+  thickness: 0.05
+  height: 0.30
+
+# 部屋の中の障害物 [x, y, 半径]。ゴールを選ぶときに避ける (例: 椅子の脚、箱)
+blocks: []

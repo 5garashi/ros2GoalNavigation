@@ -1,0 +1,19 @@
+# File: .github/workflows/release.yml
+# Description: When VERSION changes on main, calls the shared release of 5garashi/5garashi-identity, which tags the commit vX.Y.Z and creates a GitHub Release from CHANGELOG.md (Identity Art. 12-7 (11)(19)). Copy to a product repository unchanged.
+# Author: 5garashi.com Design Office
+# Created: 2026-10-12
+# License: MIT
+# SPDX-License-Identifier: MIT
+name: Tag and release
+
+on:
+  push:
+    branches: [main]
+    paths: [VERSION]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    uses: 5garashi/5garashi-identity/.github/workflows/shared-release.yml@main

@@ -1,0 +1,37 @@
+# ファイル名 / File: .gitattributes(templates/ のひな形。製品のリポジトリの一番上に、そのまま写して使う / template: copy unchanged to the top of a product repository)
+# 概要 / Description: git に保存する改行をそろえる。テキストは LF、Windows で動かすスクリプトは CRLF、画像・音・PDF はバイナリ / Line endings stored in git: LF for text, CRLF for Windows scripts, binary for images, audio and PDF
+# 作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
+# 作成日 / Created: 2026-12-01
+# ライセンス / License: MIT
+# SPDX-License-Identifier: MIT
+
+# テキスト(git が判定)は、保存も作業用のファイルも LF / text files (detected by git) are LF in the repository and the working tree
+* text=auto eol=lf
+
+# Windows で動かすスクリプトは CRLF / Windows scripts stay CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# バイナリ(改行の変換も差分も行わない)/ binary: no line-ending conversion, no text diff
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.pdf binary
+*.mp3 binary
+*.wav binary
+*.mid binary
+*.mp4 binary
+*.zip binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+
+# このリポジトリで足したもの / added for this repository
+*.sh text eol=lf
+*.STL binary
+*.stl binary

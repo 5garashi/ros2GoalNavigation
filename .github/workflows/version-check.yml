@@ -1,0 +1,18 @@
+# File: .github/workflows/version-check.yml
+# Description: On pull requests, calls the shared version check of 5garashi/5garashi-identity (VERSION, CHANGELOG.md, and README.md agree; Identity Art. 12-7 (19)). Copy to a product repository unchanged.
+# Author: 5garashi.com Design Office
+# Created: 2026-10-12
+# License: MIT
+# SPDX-License-Identifier: MIT
+name: Version check
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: 5garashi/5garashi-identity/.github/workflows/shared-version-check.yml@main

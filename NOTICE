@@ -1,0 +1,26 @@
+ros2GoalNavigation
+Copyright (c) 2026 5garashi.com Design Office (5garashi.com設計事務所)
+
+このリポジトリで書いたファイルは MIT ライセンスです（LICENSE）。
+次のファイルは、ほかのプロジェクトのファイルから作ったか、そのまま含めたもので、元のライセンスに従います。
+Files written in this repository are under the MIT License (LICENSE).
+The files below are derived from, or include, files of other projects and keep their original licenses.
+
+1. TurtleBot3 (ROBOTIS Co., Ltd.) — Apache License 2.0 (LICENSES/Apache-2.0.txt)
+   https://github.com/ROBOTIS-GIT/turtlebot3_simulations
+   https://github.com/ROBOTIS-GIT/turtlebot3
+   - worlds/pentagon/launch.py, worlds/pentagon/world.sdf
+   - worlds/five/launch.py, worlds/five/world.sdf
+     (turtlebot3_gazebo の turtlebot3_world.launch.py と turtlebot3_world の世界から作り、
+      壁・柱の形を変えた / derived from turtlebot3_world.launch.py and the turtlebot3_world
+      world, with the walls and pillars changed)
+   - rviz/goal_demo.rviz
+     (turtlebot3_description の model.rviz から作り、表示を足した /
+      derived from model.rviz, with displays added)
+   - common/make_polygon_world.py が書き出す world.sdf も、同じく Apache-2.0
+     (world.sdf files written by common/make_polygon_world.py are Apache-2.0 as well)
+
+2. MentorPi-ROS (Hiwonder) — MIT License (robots/mentorpi_m1/description/LICENSE)
+   https://github.com/Hiwonder/MentorPi-ROS
+   - robots/mentorpi_m1/description/meshes/ (3D の形のデータ。そのまま含める /
+     mesh files included unchanged)

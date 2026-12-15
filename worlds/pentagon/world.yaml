@@ -1,0 +1,52 @@
+# ファイル名 / File: worlds/pentagon/world.yaml
+# 概要 / Description: 正五角形の世界の形の数値 (正本)。make_world.py・launch.py・ロボットのプログラムがここを読む
+# 作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
+# 作成日 / Created: 2026-12-14
+# ライセンス / License: MIT
+# SPDX-License-Identifier: MIT
+#
+# 数値を変えたら、Ubuntu の中で python3 worlds/pentagon/make_world.py を実行して world.sdf を作り直す。
+# 座標は世界の座標 [m]、角度は度。x は Gazebo を開いたときの奥の向き。
+
+name: pentagon
+description: 正五角形の壁に「5garashi.com」を刻み、頂点に緑の五角柱を置いた世界
+gz_model: pentagon_world        # Gazebo の中のモデル名 (動いている世界を見分けるのに使う)
+
+spawn:                          # ロボットの出発点
+  x: -2.0
+  y: -0.5
+  yaw: 0.0
+
+wall:                           # 壁。内側の面が正多角形
+  sides: 5
+  inner_circumradius: 3.3       # 中心から内側の面の頂点まで
+  first_vertex_deg: 0           # 最初の頂点の向き (0 は +x)
+  thickness: 0.15
+  height: 1.0
+  color: [0.75, 0.75, 0.75]
+
+vertex_columns:                 # 壁の各頂点の柱。頂点の1つを外へ向け、一辺 (底辺) を中心に向ける
+  sides: 5
+  circumradius: 0.6
+  height: 1.4
+  color: [0.0, 0.6, 0.0]
+
+pillars:                        # 円柱 [x, y, 半径]。turtlebot3_world の 9 本と同じ (make_world.py が元の世界と照らし合わせる)
+  - [-1.1, -1.1, 0.15]
+  - [-1.1, 0.0, 0.15]
+  - [-1.1, 1.1, 0.15]
+  - [0.0, -1.1, 0.15]
+  - [0.0, 0.0, 0.15]
+  - [0.0, 1.1, 0.15]
+  - [1.1, -1.1, 0.15]
+  - [1.1, 0.0, 0.15]
+  - [1.1, 1.1, 0.15]
+
+engraving:                      # 壁の外側の面に刻む文字
+  text: 5garashi.com
+  side: 2                       # 刻む辺 (最初の頂点の次の辺を 0 として左回りに数える。2 は -x 側)
+  text_height: 0.30
+  depth: 0.03
+  pixel: 0.01                   # 文字の細かさ
+  font: /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
+  recess_color: [0.15, 0.15, 0.15]

@@ -1,0 +1,26 @@
+# ファイル名 / File: robots/turtlebot3_burger.yaml
+# 概要 / Description: ロボットの設定: TurtleBot3 burger (Gazebo のシミュレーション)。省略時はこの設定を使う
+# 作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
+# 作成日 / Created: 2026-12-16
+# ライセンス / License: MIT
+# SPDX-License-Identifier: MIT
+#
+# 数値は、これまでプログラムの中に直接書いていた値と同じ (動きは変わらない)。
+# 長さは m、速さは m/s、回る速さは rad/s。
+
+label: TurtleBot3 burger (Gazebo)
+simulated: true           # true: Gazebo のシミュレーション時間 (/clock) を使う。false: 実際の時間
+gz_model: burger          # Gazebo の中のモデルの名前
+radius: 0.105            # ロボットの半径 (壁からこれだけ離れていれば、ぶつからない)
+lidar_x: -0.032          # レーザーの取り付け位置 (ロボットの中心から前へ。後ろはマイナス)
+lidar_height: 0.171      # レーザーの床からの高さ (これより低い物は見えない)
+max_speed: 0.20          # 進む速さの上限
+max_turn: 1.5            # 回る速さの上限
+accel: 0.5               # 進む速さの変化の上限 [m/s^2] (急な変化は車輪を滑らせる)
+turn_accel: 1.0          # 回る速さの変化の上限 [rad/s^2]
+topics:
+  cmd_vel: /cmd_vel      # 速さの指令を送る先
+  cmd_vel_type: TwistStamped   # TwistStamped (ROS 2 Jazzy の TurtleBot3) か Twist
+  odom: /odom            # 車輪の進んだ距離 (推測航法)
+  scan: /scan            # レーザー
+  imu: /imu              # ジャイロ (向き)
