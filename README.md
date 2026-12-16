@@ -3,7 +3,7 @@
   概要 / Description: ROS 2 でゴールを探して向かうロボットのルールを、WSL2 上の Gazebo シミュレーションで学ぶ環境の説明と使い方
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-13
-  版 / Version: 2.2.1
+  版 / Version: 2.2.2
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -12,7 +12,7 @@
 
 日本語 | [English](README.en.md)
 
-バージョン / Version: 2.2.1 ・ 変更の記録: [CHANGELOG.md](CHANGELOG.md)
+バージョン / Version: 2.2.2 ・ 変更の記録: [CHANGELOG.md](CHANGELOG.md)
 
 ROS 2（Robot Operating System 2、ロボットのプログラムを部品に分けてつなぐ仕組み）を、シミュレーションで学ぶための環境です。Windows 11 の WSL2（Windows Subsystem for Linux 2、Windows の中で Linux を動かす仕組み）の Ubuntu 24.04 に、ROS 2 Jazzy、ロボットのシミュレーター Gazebo Harmonic、TurtleBot3（小さな車輪のロボット）を入れて使います。
 
@@ -48,9 +48,9 @@ ROS 2（Robot Operating System 2、ロボットのプログラムを部品に分
 | 赤い矢印の並び | ロボットの位置と向きの記録（車輪とジャイロから求めたもの） |
 | 青・黄の円 | 見つけたゴール（G2・G3）の位置。順番が来るまで覚えておく |
 
-**ログの窓**: 走っているあいだ、ロボットが何を考えたかが、時刻とともに Windows の窓に流れます。`[発見]` はゴールの棒を見つけたとき、`[計画]` は道を計画し直したとき、`[状態]` は 2 秒ごとの様子です。ログはファイルにも残ります（[missions/three_goals](missions/three_goals/README.md) の「5. ログ（記録）」）。
+**ログの窓**: 走っているあいだ、ロボットが何を決めたかが、時刻とともに Windows の窓（PowerShell）に流れます。`[発見]` はゴールの棒を見つけたとき、`[計画]` は道を計画し直したとき、`[状態]` は 2 秒ごとの様子です。省略時のログは英語（`[found]`・`[plan]`・`[status]`）で、下の画面の例は `--lang ja` を付けて日本語にしたものです。ログはファイルにも残ります（[missions/three_goals](missions/three_goals/README.md) の「5. ログ（記録）」）。
 
-![ログの窓。時刻・経過秒・種類ごとに色分けされた行が並び、G3 を見つけた行が緑で表示されている](docs/images/three_goals_log.png)
+![日本語のログの窓。時刻・経過秒・種類ごとに色分けされた行が並び、G3 を見つけた行が緑で表示されている](docs/images/three_goals_log.png)
 
 ## 使い方のまとめ
 

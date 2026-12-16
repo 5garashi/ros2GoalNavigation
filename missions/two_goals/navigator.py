@@ -237,12 +237,12 @@ class TwoGoalNavigator(explore.ExploreNavigator):
             d2 = math.hypot(self.g2_o[0] - x, self.g2_o[1] - y)
             print(tr(f'  経過 {el:6.1f} 秒  {self.phase():8s}  (ロボットは知らない) 本当の G1 まで {d1:4.2f} m・'
                      f'G2 まで {d2:4.2f} m  計画 {self.plans} 回',
-                     f'  elapsed {el:6.1f} s  {self.phase():8s}  (unknown to the robot) true distance to G1 {d1:4.2f} m, '
-                     f'to G2 {d2:4.2f} m  plans {self.plans}'), flush=True)
+                     f'  elapsed {el:6.1f} s  {self.phase():8s}  true distance to G1 {d1:4.2f} m, '
+                     f'to G2 {d2:4.2f} m (unknown to the robot)  plans {self.plans}'), flush=True)
             self.log('状態', tr(f'{self.phase():8s}  推定位置 ({x + self.spawn[0]:.2f}, {y + self.spawn[1]:.2f})  '
                               f'(ロボットは知らない) 本当の G1 まで {d1:.2f} m・G2 まで {d2:.2f} m  計画 {self.plans} 回',
                               f'{self.phase():8s}  estimated position ({x + self.spawn[0]:.2f}, {y + self.spawn[1]:.2f})  '
-                              f'(unknown to the robot) true distance to G1 {d1:.2f} m, to G2 {d2:.2f} m  plans {self.plans}'),
+                              f'true distance to G1 {d1:.2f} m, to G2 {d2:.2f} m (unknown to the robot)  plans {self.plans}'),
                      echo=False)
         self.control(t, None)
 

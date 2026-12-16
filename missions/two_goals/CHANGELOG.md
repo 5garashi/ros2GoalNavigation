@@ -3,7 +3,7 @@
   概要 / Description: 2 つのゴールのルールの版ごとの変更 / Changes in each version
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-15
-  版 / Version: 1.2.1
+  版 / Version: 1.2.2
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -11,6 +11,11 @@
 # 変更の記録 / Changelog（missions/two_goals）
 
 この区画の版は、リポジトリ全体の版（最上位の VERSION）とは別に数えます。
+
+## 1.2.2 — 2026-12-16
+
+- 英語の [status] の行で、「(unknown to the robot)」を本当の距離の後ろに置いた（全体 2.2.2）。
+  In the English [status] line, "(unknown to the robot)" now follows the true distances (repository 2.2.2).
 
 ## 1.2.1 — 2026-12-16
 

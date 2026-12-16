@@ -24,7 +24,7 @@ The robot-specific values and topics used by the robot rules (navigator.py in na
 
 | Key | Meaning | Used for |
 | :--- | :--- | :--- |
-| `label` | Display name | `[配置]` (setup) in the log |
+| `label` | Display name | `[setup]` in the log |
 | `simulated` | true: use Gazebo's simulation time (/clock). false: use real time | use_sim_time of the node |
 | `gz_model` | Model name inside Gazebo (`burger` or `mentorpi`). Only when simulated is true. Default `burger` | The robot placed by the world launch file; the model whose position the referee and tests read |
 | `radius` | Robot radius [m], from the centre to the farthest corner seen from above | Distance kept from walls (gridmap: radius + 0.08 m), whether the way ahead is free, corridor width (reactive: radius + 0.10 m) |
@@ -45,7 +45,7 @@ python3 navigators/gridmap/navigator.py --robot ugv_rover --goal 1.0 0.5 --world
 ROBOT_PROFILE=ugv_rover python3 missions/goals/navigator.py --count 1 --all-present --known
 ```
 
-`--robot` can be given to any navigator.py ([common/robot_profile.py](../common/robot_profile.py) removes it before the other options are read). The chosen robot is written to `[配置]` in the log.
+`--robot` can be given to any navigator.py ([common/robot_profile.py](../common/robot_profile.py) removes it before the other options are read). The chosen robot is written to `[setup]` in the log.
 
 ### Running the MentorPi M1 in Gazebo
 

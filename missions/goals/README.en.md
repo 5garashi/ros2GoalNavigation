@@ -3,7 +3,7 @@
   Description: English edition: rules, specification and usage of the combined goal task (choose the number of goals, how they are placed, whether coordinates are passed, and how to move)
   Author: 5garashi.com Design Office
   Created: 2026-12-16
-  Version: 1.3.1
+  Version: 1.3.2
   License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -12,7 +12,7 @@
 
 [日本語](README.md) | English
 
-Version: 1.3.1 · Changes: [CHANGELOG.md](CHANGELOG.md) · Testing: [TESTING.md](TESTING.md) (Japanese)
+Version: 1.3.2 · Changes: [CHANGELOG.md](CHANGELOG.md) · Testing: [TESTING.md](TESTING.md) (Japanese)
 
 This program combines single-goal navigation (gridmap and explore in navigators/) with multi-goal navigation, in which the robot touches several goals in order ([two_goals](../two_goals/README.en.md), [three_goals](../three_goals/README.en.md)). It is built on three_goals. These four things are chosen with parameters:
 
@@ -59,8 +59,8 @@ Whether the robot was right to skip a goal is decided as follows.
 
 | True placement | Correct judgement |
 | :--- | :--- |
-| Not placed | Absent (`[欠落]`, missing) |
-| Fenced | Either absent (`[欠落]`) or unreachable (`[到達不能]`). Without the coordinates, the pole inside the fence cannot be seen, so the judgement is "absent" |
+| Not placed | Absent (`[missing]`) |
+| Fenced | Either absent (`[missing]`) or unreachable (`[unreachable]`). Without the coordinates, the pole inside the fence cannot be seen, so the judgement is "absent" |
 | Placed and not fenced | Must not be skipped (it must be touched) |
 
 ## 3. What is passed to the robot's rule
@@ -79,7 +79,7 @@ The only thing it knows in advance about the building is the start point (`spawn
 
 1. If the right number of poles for that goal is seen 5 times (3 times for G2 and G3) near the given coordinates (within 0.30 m), the robot uses the position of the poles it saw, and writes `[pole]` (`[棒]`) to the log.
 2. If not, it uses the given coordinates as they are (always so with `--no-pole`).
-3. When the robot's estimated position comes within 0.06 m of the position used, it considers the goal touched. `[タッチ]` in the log says whether it judged "by the pole position" or "by the given coordinates".
+3. When the robot's estimated position comes within 0.06 m of the position used, it considers the goal touched. `[touch]` in the log says whether it judged "by the pole position" or "by the given coordinates".
 
 Why it uses the poles: when heading for a pole it can see, both the pole position and the robot position are expressed in coordinates with the same dead-reckoning drift, so the drift cancels out. When heading only for given coordinates, only the robot position drifts, so the longer it drives, the farther it ends up from the true position.
 

@@ -471,7 +471,7 @@ class ThreeGoalNavigator(explore.ExploreNavigator):
 
     def log_status(self):
         x, y, _ = self.pose
-        found = '・'.join(f'G{k}' for k in sorted(self.by_kind)) or tr('なし', 'none')
+        found = tr('・', ', ').join(f'G{k}' for k in sorted(self.by_kind)) or tr('なし', 'none')
         true = []
         for k in GOALS:
             g = self.goals_o[k]
@@ -479,7 +479,7 @@ class ThreeGoalNavigator(explore.ExploreNavigator):
         self.log('状態', tr(f'{self.phase():8s}  推定位置 {self.w((x, y))}  見つけたゴール {found}  '
                            f'計画 {self.plans} 回  (ロボットは知らない) 本当の距離: {" / ".join(true)}',
                            f'{self.phase():8s}  estimated position {self.w((x, y))}  goals found {found}  '
-                           f'plans {self.plans}  (unknown to the robot) true distances: {" / ".join(true)}'))
+                           f'plans {self.plans}  true distances (unknown to the robot): {" / ".join(true)}'))
 
     def write_csv(self, el):
         x, y, yaw = self.pose
@@ -683,9 +683,9 @@ class ThreeGoalNavigator(explore.ExploreNavigator):
             self.log('停止', tr('ゴールが 1 つもありませんでした。ここで停止します', 'There was no goal at all. Stopping here'))
         else:
             order = ' → '.join(f'G{k}' for k in sorted(self.touched))
-            miss = '・'.join(f'G{k}' for k in sorted(self.missing))
+            miss = tr('・', ', ').join(f'G{k}' for k in sorted(self.missing))
             self.done = 'reached'
-            self.log('完了', tr(f'見つけたゴールに順にタッチしました: {order}', f'Touched the goals found, in the required order: {order}') + (tr(f'（{miss} は無し）', f' ({miss} missing)') if miss else ''))
+            self.log('完了', tr(f'見つけたゴールに順にタッチしました: {order}', f'Touched the goals found, in the required order: {order}') + (tr(f'（{miss} は無し）', f' (missing: {miss})') if miss else ''))
 
     def publish_marker(self):
         stamp = self.get_clock().now().to_msg()

@@ -3,7 +3,7 @@
   Description: English edition: rules, specification, usage and log of the three-goal task (touch the placed goals in the order G1 → G2 → G3)
   Author: 5garashi.com Design Office
   Created: 2026-12-16
-  Version: 1.2.1
+  Version: 1.2.2
   License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -12,7 +12,7 @@
 
 [日本語](README.md) | English
 
-Version: 1.2.1 · Changes: [CHANGELOG.md](CHANGELOG.md) · Testing: [TESTING.md](TESTING.md) (Japanese) · Diagrams: [ALGORITHM.md](ALGORITHM.md) (Japanese)
+Version: 1.2.2 · Changes: [CHANGELOG.md](CHANGELOG.md) · Testing: [TESTING.md](TESTING.md) (Japanese) · Diagrams: [ALGORITHM.md](ALGORITHM.md) (Japanese)
 
 There are up to three goals, G1, G2 and G3, and **some may not be placed**. The robot knows neither the building layout (positions of walls and pillars), nor which goals exist, nor where they are. It drives while searching, and **the task is complete when it has touched the placed goals in the order G1 → G2 → G3**. A goal not found after checking the whole area is skipped. If there are no goals at all, it stops after checking the whole area.
 
@@ -138,9 +138,9 @@ Each `.log` line is "time, elapsed seconds (simulation time), [type] message". T
 
 Before running, run.sh opens a window called "ロボットのログ" (robot log) on the Windows side and shows the lines written to the `.log` as they appear ([common/log_viewer.ps1](../../common/log_viewer.ps1), shared with the other rules since 1.1.1).
 
-- Each type has its own colour (`[発見]` green, `[タッチ]` cyan, `[審判]` magenta, `[欠落]`, `[見直し]` and `[取り消し]` yellow, `[確認]` the default colour, `[注意]` and `[停止]` red, `[状態]` dark grey). The `[type]` at the start of the line also tells you.
+- Each type has its own colour (`[found]` green, `[touch]` cyan, `[referee]` magenta, `[missing]`, `[recheck]` and `[cancel]` yellow, `[check]` the default colour, `[warning]` and `[stop]` red, `[status]` dark grey). The `[type]` at the start of the line also tells you.
 - At the end it shows "Enter を押すと、この窓を閉じます" (press Enter to close this window). Closing the window does not stop the robot.
-- To open just the window by hand (PowerShell): `powershell -NoProfile -ExecutionPolicy Bypass -File C:\5garashi.com.programs\ros2GoalNavigation\common\log_viewer.ps1 -Path <log file>`. `-NoStatus` hides the `[状態]` lines written every 2 seconds.
+- To open just the window by hand (PowerShell): `powershell -NoProfile -ExecutionPolicy Bypass -File C:\5garashi.com.programs\ros2GoalNavigation\common\log_viewer.ps1 -Path <log file>`. `-NoStatus` hides the `[status]` lines written every 2 seconds.
 - The tests (verify.sh) also open it, and it closes 15 seconds after the end.
 
 | Type | Written when |

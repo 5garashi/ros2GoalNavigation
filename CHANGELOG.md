@@ -3,12 +3,21 @@
   概要 / Description: ros2GoalNavigation の版ごとの変更 / Changes in each version
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-13
-  版 / Version: 2.2.1
+  版 / Version: 2.2.2
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
 
 # 変更の記録 / Changelog
+
+## 2.2.2 — 2026-12-16
+
+- 英語版 README のログの画面を、英語のログの画面（docs/images/three_goals_log_en.png）に替えた。日本語版 README には、画面の例が `--lang ja` の日本語であること、省略時のログは英語であることを書いた。
+  The English README now shows a screenshot of the log window in English (docs/images/three_goals_log_en.png). The Japanese README now says that its screenshot was taken with `--lang ja` and that the log is in English by default.
+- 英語版 README で、ログの種類を日本語のタグ（`[発見]` など）で書いていた所を、英語のタグ（`[found]` など）に直した（three_goals、goals、robots）。
+  The English READMEs (three_goals, goals, robots) now name log lines by their English tags (`[found]` and so on) instead of the Japanese ones.
+- 英語のログの言い回しを、Muse の訳の見直しに沿って直した: ゴールの並べ方を中黒からコンマに（`goals found G1, G3`）、`(missing: G1, G3)`・`(unreachable: G2)`、`true distances (unknown to the robot):`。two_goals 1.2.2、three_goals 1.2.2、goals 1.3.2。
+  Revised English log wording after a translation review by Muse: goals are listed with commas (`goals found G1, G3`), `(missing: G1, G3)`, `(unreachable: G2)`, and `true distances (unknown to the robot):`. two_goals 1.2.2, three_goals 1.2.2, goals 1.3.2.
 
 ## 2.2.1 — 2026-12-16
 

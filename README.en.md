@@ -3,7 +3,7 @@
   Description: English edition of README.md: a learning environment for robot rules that search for goals and drive to them, using ROS 2 and Gazebo on WSL2
   Author: 5garashi.com Design Office
   Created: 2026-12-16
-  Version: 2.2.1
+  Version: 2.2.2
   License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -12,7 +12,7 @@
 
 [日本語](README.md) | English
 
-Version: 2.2.1 · Changes: [CHANGELOG.md](CHANGELOG.md)
+Version: 2.2.2 · Changes: [CHANGELOG.md](CHANGELOG.md)
 
 This is an environment for learning ROS 2 (Robot Operating System 2, a framework that splits robot software into parts that talk to each other) in simulation. It runs on Ubuntu 24.04 inside WSL2 (Windows Subsystem for Linux 2) on Windows 11, with ROS 2 Jazzy, the Gazebo Harmonic robot simulator and TurtleBot3 (a small wheeled robot).
 
@@ -50,9 +50,9 @@ This is the task in [missions/three_goals](missions/three_goals/README.en.md). G
 | Rows of red arrows | The record of the robot's position and heading (from the wheels and the gyro) |
 | Blue and yellow circles | Positions of goals found (G2, G3), remembered until their turn |
 
-**Log window**: while the robot runs, what it decided appears in a separate window (PowerShell) with time stamps. `[found]` (`[発見]`) is written when it finds a goal pole, `[plan]` (`[計画]`) when it replans its path, and `[status]` (`[状態]`) every 2 seconds. The log is also saved to a file ("5. Log" in [missions/three_goals](missions/three_goals/README.en.md)).
+**Log window**: while the robot runs, what it decided appears in a separate window (PowerShell) with time stamps. `[found]` is written when it finds a goal pole, `[plan]` when it replans its path, and `[status]` every 2 seconds. With `--lang ja` the log is in Japanese, and the tags become `[発見]`, `[計画]` and `[状態]`. The log is also saved to a file ("5. Log" in [missions/three_goals](missions/three_goals/README.en.md)).
 
-![The log window. Lines coloured by type, with time and elapsed seconds; the line reporting that G3 was found is shown in green](docs/images/three_goals_log.png)
+![The log window in English. Lines coloured by type, with time and elapsed seconds; the line reporting that G1 was found is shown in green](docs/images/three_goals_log_en.png)
 
 ## Usage summary
 

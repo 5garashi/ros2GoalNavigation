@@ -554,17 +554,17 @@ class GoalsNavigator(explore.ExploreNavigator):
 
     def log_status(self):
         x, y, _ = self.pose
-        found = '・'.join(f'G{k}' for k in GOALS if self.known(k)) or tr('なし', 'none')
+        found = tr('・', ', ').join(f'G{k}' for k in GOALS if self.known(k)) or tr('なし', 'none')
         true = []
         for k in GOALS:
             g = self.goals_o[k]
             true.append(f'G{k} {math.hypot(g[0] - x, g[1] - y):.2f} m' if g else tr(f'G{k} 無し', f'G{k}: not placed'))
         plans = tr(f'計画 {self.plans} 回  ', f'plans {self.plans}  ') if NAV == 'gridmap' else ''
-        who = '' if KNOWN else tr('(ロボットは知らない) ', '(unknown to the robot) ')
+        who = '' if KNOWN else tr('(ロボットは知らない) ', ' (unknown to the robot)')
         self.log('状態', tr(f'{self.phase():8s}  推定位置 {self.w((x, y))}  位置の分かったゴール {found}  '
                            f'{plans}{who}本当の距離: {" / ".join(true)}',
                            f'{self.phase():8s}  estimated position {self.w((x, y))}  goals located {found}  '
-                           f'{plans}{who}true distances: {" / ".join(true)}'))
+                           f'{plans}true distances{who}: {" / ".join(true)}'))
 
     def write_csv(self, el):
         x, y, yaw = self.pose
@@ -943,9 +943,9 @@ class GoalsNavigator(explore.ExploreNavigator):
 
     def finish(self):
         self.send(0, 0, ramp=False)
-        miss = '・'.join(f'G{k}' for k in sorted(self.missing))
-        unr = '・'.join(f'G{k}' for k in sorted(self.unreachable))
-        rest = ''.join([tr(f'（{miss} は無し）', f' ({miss} missing)') if miss else '', tr(f'（{unr} は行けない）', f' ({unr} unreachable)') if unr else ''])
+        miss = tr('・', ', ').join(f'G{k}' for k in sorted(self.missing))
+        unr = tr('・', ', ').join(f'G{k}' for k in sorted(self.unreachable))
+        rest = ''.join([tr(f'（{miss} は無し）', f' (missing: {miss})') if miss else '', tr(f'（{unr} には行けない）', f' (unreachable: {unr})') if unr else ''])
         if not self.touched:
             self.done = 'no_goals'
             self.log('停止', tr('タッチできるゴールが 1 つもありませんでした。ここで停止します', 'No goal could be touched. Stopping here') + rest)

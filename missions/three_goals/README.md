@@ -3,7 +3,7 @@
   概要 / Description: 3 つのゴールのルール (置かれたゴールに G1→G2→G3 の順にタッチする) の決まり・仕様・使い方・ログ
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-15
-  版 / Version: 1.2.1
+  版 / Version: 1.2.2
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -12,7 +12,7 @@
 
 日本語 | [English](README.en.md)
 
-バージョン / Version: 1.2.1 ・ 変更の記録: [CHANGELOG.md](CHANGELOG.md) ・ 確かめ方: [TESTING.md](TESTING.md) ・ 図解: [ALGORITHM.md](ALGORITHM.md)
+バージョン / Version: 1.2.2 ・ 変更の記録: [CHANGELOG.md](CHANGELOG.md) ・ 確かめ方: [TESTING.md](TESTING.md) ・ 図解: [ALGORITHM.md](ALGORITHM.md)
 
 ゴールは G1・G2・G3 の 3 つまでで、**置かれないゴールもあります**。ロボットは、建物の配置（壁と柱の位置）も、どのゴールがあるかも、その位置も知りません。探しながら走り、**置かれたゴールに G1 → G2 → G3 の順にタッチすると完了**です。全域を調べても見つからなかったゴールは飛ばします。ゴールが 1 つもなければ、全域を調べた後に停止します。
 

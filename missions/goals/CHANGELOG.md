@@ -3,7 +3,7 @@
   概要 / Description: 統合したゴールのルールの版ごとの変更 / Changes in each version
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-16
-  版 / Version: 1.3.1
+  版 / Version: 1.3.2
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -11,6 +11,11 @@
 # 変更の記録 / Changelog（missions/goals）
 
 この区画の版は、リポジトリ全体の版（最上位の VERSION）とは別に数えます。
+
+## 1.3.2 — 2026-12-16
+
+- 英語のログで、ゴールをコンマで並べ（`(missing: G1, G3)`、`(unreachable: G2)`）、`true distances (unknown to the robot):` とした。日本語の「（G2 は行けない）」を「（G2 には行けない）」に直した。英語版 README のログの種類を英語のタグで書いた（全体 2.2.2）。
+  English log: goals are listed with commas (`(missing: G1, G3)`, `(unreachable: G2)`), and the status line says `true distances (unknown to the robot):`. The English README names log lines by their English tags (repository 2.2.2).
 
 ## 1.3.1 — 2026-12-16
 
