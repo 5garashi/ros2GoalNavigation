@@ -3,12 +3,19 @@
   概要 / Description: ros2GoalNavigation の版ごとの変更 / Changes in each version
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-13
-  版 / Version: 2.2.2
+  版 / Version: 2.3.0
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
 
 # 変更の記録 / Changelog
+
+## 2.3.0 — 2026-12-16
+
+- 「5」の世界（worlds/five）の中の横棒（柱 4-5-6）のてっぺんに「5garashi.com」を刻み、世界を真上から見ると読めるようにした。壁の上に薄い板（0.03 m）を載せて刻む見た目だけの形で、ぶつかる形は変えないので、レーザーとロボットのルールには影響しない。world.yaml に top_engraving を足し、common/make_polygon_world.py が作る。
+  Cut "5garashi.com" into the top of the middle bar (pillars 4-5-6) of the "5" world (worlds/five), so it can be read from directly above. It is a thin visual-only plate (0.03 m) on the wall top; the collision shapes are unchanged, so the laser and the robot rules are not affected. Added top_engraving to world.yaml; common/make_polygon_world.py generates the plate.
+- README の「5」の世界の画面を、真上から見た画面に替えた。
+  Replaced the README screenshot of the "5" world with a view from directly above.
 
 ## 2.2.2 — 2026-12-16
 

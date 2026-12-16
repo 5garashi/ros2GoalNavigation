@@ -11,7 +11,7 @@
 
 [日本語](README.md) | English
 
-Walls joining the pillars are added to the same outer wall, pentagonal corner pillars, nine inner pillars and lettering as the regular pentagon world ([pentagon](../pentagon/README.en.md)). Seen from above, they form the digit "5".
+Walls joining the pillars are added to the same outer wall, pentagonal corner pillars, nine inner pillars and lettering as the regular pentagon world ([pentagon](../pentagon/README.en.md)). Seen from above, they form the digit "5". "5garashi.com" is cut into the top of the middle bar (4-5-6), so you can read it when you look at the world from directly above.
 
 ## Pillar numbers and how they are joined
 
@@ -29,7 +29,8 @@ x = −1.1     7 ─── 8 ─── 9      6-9: right stroke, 7-8-9: bottom b
 | Item | Value |
 | :--- | :--- |
 | Walls joining pillars | From pillar centre to pillar centre. 0.30 m thick (the pillar diameter), 0.5 m high (the pillar height), white |
-| Outer wall, corner pillars, inner pillars, lettering | As in pentagon |
+| Lettering on top of the middle bar | "5garashi.com", cut into a 0.03 m thick plate placed on top of the wall from the edge of pillar 4 to the edge of pillar 6 (1.9 m). The plate also covers the top of pillar 5. It reads correctly from directly above (the top of the letters points to +x). The letters are 0.24 m tall as seen from above, and the bottom of the cut is dark-coloured. The plate is visual only and the collision shapes are unchanged, so the laser and the robot rules are not affected |
+| Outer wall, corner pillars, inner pillars, lettering on the outer wall | Same as in the pentagon world |
 | Start point | (−2.0, −0.5), heading 0 (+x) |
 | Gazebo model name | `five_world` |
 

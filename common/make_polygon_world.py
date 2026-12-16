@@ -16,7 +16,8 @@ green pentagonal column at each vertex of the wall. Each column has one edge
 (its base) facing the center. The text is engraved into the outer face of the
 wall on the side given in world.yaml (the -x side faces Gazebo's default camera).
 All numbers come from world.yaml, which the navigators also read.
-Optional: inner_walls in world.yaml connect pillars with walls.
+Optional: inner_walls in world.yaml connect pillars with walls, and top_engraving cuts
+text into a plate on top of one of those walls, readable from directly above.
 """
 import math
 import os
@@ -77,19 +78,20 @@ def box_collision(name, x, y, z, yaw, sx, sy, sz):
             f'<geometry><box><size>{sx:.4f} {sy:.4f} {sz:.4f}</size></box></geometry></collision>')
 
 
-def text_bitmap():
+def text_bitmap(text=None, height=None, pixel=None):
     """Return rows of booleans (True = engraved), top row first."""
-    rows = round(TEXT_H / PIXEL)
+    text, height, pixel = text or TEXT, height or TEXT_H, pixel or PIXEL
+    rows = round(height / pixel)
     size = rows
     font = ImageFont.truetype(FONT, size)
     while True:
-        l, t, r, b = font.getbbox(TEXT)
+        l, t, r, b = font.getbbox(text)
         if b - t <= rows:
             break
         size -= 1
         font = ImageFont.truetype(FONT, size)
     img = Image.new('1', (r - l, rows), 0)
-    ImageDraw.Draw(img).text((-l, (rows - (b - t)) // 2 - t), TEXT, fill=1, font=font)
+    ImageDraw.Draw(img).text((-l, (rows - (b - t)) // 2 - t), text, fill=1, font=font)
     w, h = img.size
     px = img.load()
     return [[bool(px[c, r_]) for c in range(w)] for r_ in range(h)]
@@ -221,9 +223,59 @@ def inner_walls():
     return out
 
 
+def top_engraving():
+    """Text cut into a thin plate on top of an inner wall, readable from directly above.
+
+    top_engraving in world.yaml names the pillars at both ends of the wall (from = left end
+    as seen from above, to = right end). The plate (depth thick) lies on the wall top between
+    the edges of those pillars, so it also covers the pillars in between. The letters are holes
+    in the plate down to a dark sheet, and the plate is only a visual (the walls below keep
+    their collisions), so the laser and the navigators are not affected.
+    """
+    te = SPEC.get('top_engraving')
+    if not te:
+        return []
+    iw, pillars = SPEC['inner_walls'], SPEC['pillars']
+    ax, ay, ar = pillars[te['from'] - 1]
+    bx, by, br = pillars[te['to'] - 1]
+    dist = math.hypot(bx - ax, by - ay)
+    dx, dy = (bx - ax) / dist, (by - ay) / dist     # 読む向き (上から見て左から右) / reading direction
+    ux, uy = -dy, dx                                 # 文字の上 (読む向きを左へ 90°) / up of the letters
+    yaw = math.atan2(dy, dx)
+    length = dist - ar - br                          # 柱の縁から縁まで / pillar edge to pillar edge
+    width = iw['thickness']
+    depth, pixel = te['depth'], te['pixel']
+    base = iw['height']                              # 壁のてっぺん / top of the wall
+    s_mid = ar + length / 2                          # 板の中心 (from の柱の中心から) / plate center
+    cx, cy = ax + s_mid * dx, ay + s_mid * dy
+    mask = text_bitmap(te['text'], te['text_height'], pixel)
+    rows, cols = len(mask), len(mask[0])
+    band_w, band_h = cols * pixel, rows * pixel
+    assert band_w <= length and band_h <= width, \
+        f'top_engraving の文字 ({band_w:.2f} x {band_h:.2f} m) が板 ({length:.2f} x {width:.2f} m) に収まらない'
+    rgba_plate, zc = rgba(iw['color']), base + depth / 2
+
+    def plate(name, s0, s1, t0, t1):  # s は読む向き、t は文字の上の向き。板の中心が 0 / plate center is 0
+        s, t = (s0 + s1) / 2, (t0 + t1) / 2
+        ov = 0.0004  # 隣の箱と少し重ね、丸めの隙間から底が線で見えないようにする / overlap to hide seams
+        return box_visual(name, cx + s * dx + t * ux, cy + s * dy + t * uy, zc, yaw,
+                          s1 - s0 + ov, t1 - t0 + ov, depth, rgba_plate)
+    hl, hw, bw, bh = length / 2, width / 2, band_w / 2, band_h / 2
+    parts = [box_visual('top_text_recess', cx, cy, base + 0.0005, yaw, length, width, 0.001, RECESS_RGBA),
+             plate('top_text_left', -hl, -bw, -hw, hw),
+             plate('top_text_right', bw, hl, -hw, hw),
+             plate('top_text_below', -bw, bw, -hw, -bh),
+             plate('top_text_above', -bw, bw, bh, hw)]
+    for k, (r, c, h, w) in enumerate(rectangles(mask)):
+        s0 = -bw + c * pixel
+        t_hi = bh - r * pixel
+        parts.append(plate(f'top_text_px{k}', s0, s0 + w * pixel, t_hi - h * pixel, t_hi))
+    return parts
+
+
 def main(name):
     configure(name)
-    walls = wall_parts()
+    walls = wall_parts() + top_engraving()
     obstacles = original_obstacles() + vertex_columns() + inner_walls()
     # 物理・プラグイン・地面・太陽は元の世界のまま使い、モデルだけを差し替える
     src = open(SRC_WORLD, encoding='utf-8').read()

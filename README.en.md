@@ -3,7 +3,7 @@
   Description: English edition of README.md: a learning environment for robot rules that search for goals and drive to them, using ROS 2 and Gazebo on WSL2
   Author: 5garashi.com Design Office
   Created: 2026-12-16
-  Version: 2.2.2
+  Version: 2.3.0
   License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -12,7 +12,7 @@
 
 [日本語](README.md) | English
 
-Version: 2.2.2 · Changes: [CHANGELOG.md](CHANGELOG.md)
+Version: 2.3.0 · Changes: [CHANGELOG.md](CHANGELOG.md)
 
 This is an environment for learning ROS 2 (Robot Operating System 2, a framework that splits robot software into parts that talk to each other) in simulation. It runs on Ubuntu 24.04 inside WSL2 (Windows Subsystem for Linux 2) on Windows 11, with ROS 2 Jazzy, the Gazebo Harmonic robot simulator and TurtleBot3 (a small wheeled robot).
 
@@ -26,9 +26,9 @@ Before the first use, install what is needed in "0. Setup". After that, each ses
 
 ### The "5" world
 
-Inside a regular pentagon wall, the pillars are joined by walls so that, seen from above, they form the digit "5" ([worlds/five](worlds/five/README.en.md)). The green pentagonal pillars at the corners and the "5garashi.com" lettering cut into the wall are the same as in the pentagon world ([worlds/pentagon](worlds/pentagon/README.en.md)).
+Inside a regular pentagon wall, the pillars are joined by walls so that, seen from above, they form the digit "5" ([worlds/five](worlds/five/README.en.md)). The green pentagonal pillars at the corners and the "5garashi.com" lettering cut into the outer wall are the same as in the pentagon world ([worlds/pentagon](worlds/pentagon/README.en.md)). "5garashi.com" is also cut into the top of the middle bar, so you can read it from directly above.
 
-![The "5" world in Gazebo. Inside the regular pentagon wall with green pentagonal pillars at its corners, grey walls are arranged in the shape of the digit 5](docs/images/five_world.png)
+![The "5" world seen from directly above. Within the regular pentagon wall, which has green pentagonal pillars at its corners, white walls form the digit 5, and "5garashi.com" is cut into the top of the middle bar](docs/images/five_world.png)
 
 ### Touching three goals in order (three_goals)
 

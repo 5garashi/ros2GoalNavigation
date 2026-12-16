@@ -3,7 +3,7 @@
   概要 / Description: ROS 2 でゴールを探して向かうロボットのルールを、WSL2 上の Gazebo シミュレーションで学ぶ環境の説明と使い方
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-13
-  版 / Version: 2.2.2
+  版 / Version: 2.3.0
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -12,7 +12,7 @@
 
 日本語 | [English](README.en.md)
 
-バージョン / Version: 2.2.2 ・ 変更の記録: [CHANGELOG.md](CHANGELOG.md)
+バージョン / Version: 2.3.0 ・ 変更の記録: [CHANGELOG.md](CHANGELOG.md)
 
 ROS 2（Robot Operating System 2、ロボットのプログラムを部品に分けてつなぐ仕組み）を、シミュレーションで学ぶための環境です。Windows 11 の WSL2（Windows Subsystem for Linux 2、Windows の中で Linux を動かす仕組み）の Ubuntu 24.04 に、ROS 2 Jazzy、ロボットのシミュレーター Gazebo Harmonic、TurtleBot3（小さな車輪のロボット）を入れて使います。
 
@@ -24,9 +24,9 @@ ROS 2（Robot Operating System 2、ロボットのプログラムを部品に分
 
 ### 「5」の世界
 
-正五角形の壁の中に、柱を壁でつないで上から見ると「5」の形にした世界です（[worlds/five](worlds/five/README.md)）。頂点の緑の五角柱と、壁に刻んだ「5garashi.com」の文字は、正五角形の世界（[worlds/pentagon](worlds/pentagon/README.md)）と同じです。
+正五角形の壁の中に、柱を壁でつないで上から見ると「5」の形にした世界です（[worlds/five](worlds/five/README.md)）。頂点の緑の五角柱と、外の壁に刻んだ「5garashi.com」の文字は、正五角形の世界（[worlds/pentagon](worlds/pentagon/README.md)）と同じです。中の横棒のてっぺんにも「5garashi.com」を刻んであり、真上から見ると読めます。
 
-![Gazebo に表示した「5」の世界。正五角形の壁と頂点の緑の五角柱の中に、灰色の壁が数字の 5 の形に並んでいる](docs/images/five_world.png)
+![真上から見た「5」の世界。正五角形の壁と頂点の緑の五角柱の中に、白い壁が数字の 5 の形に並び、中の横棒のてっぺんに「5garashi.com」の文字が刻まれている](docs/images/five_world.png)
 
 ### 3 つのゴールを順にタッチする（three_goals）
 
