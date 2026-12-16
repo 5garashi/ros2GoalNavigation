@@ -34,9 +34,9 @@ Inside a regular pentagon wall, the pillars are joined by walls so that, seen fr
 
 This is the task in [missions/three_goals](missions/three_goals/README.en.md). G1 (one red pole), G2 (two blue poles) and G3 (three yellow poles) are placed at random positions; each may also be left out. Knowing neither the layout of the world nor the goal positions, the robot counts the poles with its laser and touches the goals in the order G1 → G2 → G3. A goal found before its turn is remembered.
 
-**Gazebo (the simulator)**: seen from directly above. Red at the top is G1, blue on the left is G2 and yellow on the right is G3. The robot (TurtleBot3) is near G1.
+**Gazebo (the simulator)**: seen from directly above. The red pole at the top is G1, the blue poles on the left are G2, and the yellow poles on the right are G3. The robot (TurtleBot3) is shown just as it touches G1. "5garashi.com" can be seen cut into the top of the middle bar.
 
-![three_goals in progress, Gazebo seen from directly above. In the "5" world there are red, blue and yellow goal poles, and the robot approaching the red pole](docs/images/three_goals_gazebo.png)
+![The three_goals task in progress, seen from directly above in Gazebo. The "5" world shows red, blue and yellow goal poles and the robot touching the red pole; "5garashi.com" is cut into the top of the middle bar](docs/images/three_goals_gazebo.png)
 
 **RViz2 (the data the robot received)**: the same run, as the robot sees it (its map and sensor data).
 

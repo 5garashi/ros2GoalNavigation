@@ -16,6 +16,8 @@
   Cut "5garashi.com" into the top of the middle bar (pillars 4-5-6) of the "5" world (worlds/five), so it can be read from directly above. It is a thin visual-only plate (0.03 m) on the wall top; the collision shapes are unchanged, so the laser and the robot rules are not affected. Added top_engraving to world.yaml; common/make_polygon_world.py generates the plate.
 - README の「5」の世界の画面を、真上から見た画面に替えた。
   Replaced the README screenshot of the "5" world with a view from directly above.
+- README の three_goals の Gazebo の画面（真上から）を、刻印の入った世界で撮り直した（ロボットが G1 にタッチしたところ）。
+  Retook the README's Gazebo screenshot of three_goals (seen from directly above) in the world with the lettering on the middle bar, just as the robot touches G1.
 
 ## 2.2.2 — 2026-12-16
 
