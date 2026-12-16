@@ -3,7 +3,7 @@
   概要 / Description: 3 つのゴールのルールの版ごとの変更 / Changes in each version
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-15
-  版 / Version: 1.1.4
+  版 / Version: 1.1.5
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -11,6 +11,11 @@
 # 変更の記録 / Changelog（missions/three_goals）
 
 この区画の版は、リポジトリ全体の版（最上位の VERSION）とは別に数えます。
+
+## 1.1.5 — 2026-12-16
+
+- 英語版の README（README.en.md）を足し、README.md から切り替えのリンクを付けた。
+  Added the English edition of the README (README.en.md) with language links.
 
 ## 1.1.4 — 2026-12-16
 

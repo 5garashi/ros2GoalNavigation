@@ -9,6 +9,8 @@
 
 # Gazebo の MentorPi M1（robots/mentorpi_m1/）
 
+日本語 | [English](README.en.md)
+
 Hiwonder MentorPi M1（メカナムホイール）を Gazebo Harmonic で動かすためのモデルです。ロボットの設定 [mentorpi_m1_sim](../mentorpi_m1_sim.yaml) を選ぶと、世界の起動のファイル（pentagon・five）が、TurtleBot3 の代わりにこのモデルを置きます。
 
 ## 1. ファイル

@@ -3,14 +3,16 @@
   概要 / Description: 2 つのゴールのルール (G1 にタッチしてから G2 にタッチする) の決まり・仕様・使い方
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-15
-  版 / Version: 1.1.3
+  版 / Version: 1.1.4
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
 
 # 2 つのゴールのルール（two_goals）
 
-バージョン / Version: 1.1.3 ・ 変更の記録: [CHANGELOG.md](CHANGELOG.md) ・ 確かめ方: [TESTING.md](TESTING.md)
+日本語 | [English](README.en.md)
+
+バージョン / Version: 1.1.4 ・ 変更の記録: [CHANGELOG.md](CHANGELOG.md) ・ 確かめ方: [TESTING.md](TESTING.md)
 
 ロボットは、建物の配置（壁と柱の位置）も、2 つのゴール G1・G2 の位置も知りません。探しながら走り、**G1 にタッチしてから G2 にタッチすると完了**です。
 

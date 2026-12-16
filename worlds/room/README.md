@@ -9,6 +9,8 @@
 
 # 世界: room（実物のロボットを動かす部屋）
 
+日本語 | [English](README.en.md)
+
 実物のロボット（例: MentorPi M1）を、部屋に作った囲いの中で動かすための世界です。Gazebo の世界はありません（world.sdf と launch.py を持ちません）。
 
 ## 1. 形

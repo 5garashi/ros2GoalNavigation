@@ -9,6 +9,8 @@
 
 # ロボットの設定（robots/）
 
+日本語 | [English](README.en.md)
+
 ロボットのルール（navigators/ と missions/ の navigator.py）が使う、ロボットごとの数値とトピックを、1 台につき 1 つの YAML ファイルに書いています。ルールの中身（地図、A*、境目の探索、棒の見分け）は、どのロボットでも同じです。
 
 | ファイル | ロボット | 状態 |
@@ -121,7 +123,7 @@ ros2 topic echo --once /odom --field pose.pose.position
 
 **4-5. プログラムを入れる**
 
-このリポジトリは非公開なので、ロボットの中で `git clone` するには GitHub の認証が要ります。PC から、要るフォルダーだけを写す方が手軽です（`common`・`navigators`・`missions/goals`・`robots`・`worlds`）。コンテナの中で `python3 -c "import numpy, yaml"` が通ることも確かめます。このプログラムは ROS 2 Jazzy で作り、Humble ではまだ動かしていません。
+ロボットの中で、このリポジトリを `git clone https://github.com/5garashi/ros2GoalNavigation.git` で取ります。PC から、要るフォルダー（`common`・`navigators`・`missions/goals`・`robots`・`worlds`）だけを写してもかまいません。コンテナの中で `python3 -c "import numpy, yaml"` が通ることも確かめます。このプログラムは ROS 2 Jazzy で作り、Humble ではまだ動かしていません。
 
 **4-6. 動かす**
 

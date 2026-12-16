@@ -3,7 +3,7 @@
   概要 / Description: 3 つのゴールのルールの確かめ方
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-15
-  版 / Version: 1.1.4
+  版 / Version: 1.1.5
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->

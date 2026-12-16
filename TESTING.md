@@ -3,7 +3,7 @@
   概要 / Description: ROS 2 学習環境の確かめ方
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-13
-  版 / Version: 2.0.0
+  版 / Version: 2.1.0
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->

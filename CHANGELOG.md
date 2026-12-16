@@ -3,12 +3,17 @@
   概要 / Description: ros2GoalNavigation の版ごとの変更 / Changes in each version
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-13
-  版 / Version: 2.0.0
+  版 / Version: 2.1.0
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
 
 # 変更の記録 / Changelog
+
+## 2.1.0 — 2026-12-16
+
+- 英語版の README を足した（最上位の README.en.md と、worlds・navigators・robots・missions の各 README.en.md）。日本語の README から、互いに切り替えのリンクを付けた。two_goals 1.1.4、three_goals 1.1.5、goals 1.2.1。図解（ALGORITHM.md）・TESTING.md・プログラムの表示は日本語のまま。robots/README.md の「非公開なので clone に認証が要る」を、公開に合わせて直した。
+  Added English editions of the READMEs (top level and worlds, navigators, robots and missions) with language links. two_goals 1.1.4, three_goals 1.1.5, goals 1.2.1. ALGORITHM.md, TESTING.md and program messages remain in Japanese. robots/README.md no longer says the repository is private.
 
 ## 2.0.0 — 2026-12-16
 

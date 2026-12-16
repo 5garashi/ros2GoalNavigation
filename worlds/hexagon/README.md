@@ -9,6 +9,8 @@
 
 # 世界: hexagon（TurtleBot3 の元の世界）
 
+日本語 | [English](README.en.md)
+
 TurtleBot3 のシミュレーションに入っている世界（`turtlebot3_gazebo` の turtlebot3_world）です。世界そのものはこのフォルダーでは作らず、入っているものを起動します。
 
 ## 形

@@ -9,6 +9,8 @@
 
 # 世界: pentagon（正五角形の壁）
 
+日本語 | [English](README.en.md)
+
 TurtleBot3 の元の世界（[hexagon](../hexagon/README.md)）の六角形の壁を正五角形に替え、−x 側の壁の外側の面に「5garashi.com」を刻んだ世界です。
 
 ## 形
