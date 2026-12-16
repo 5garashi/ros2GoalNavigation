@@ -3,7 +3,7 @@
   Description: English edition of README.md: a learning environment for robot rules that search for goals and drive to them, using ROS 2 and Gazebo on WSL2
   Author: 5garashi.com Design Office
   Created: 2026-12-16
-  Version: 2.3.0
+  Version: 2.4.0
   License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -12,7 +12,7 @@
 
 [日本語](README.md) | English
 
-Version: 2.3.0 · Changes: [CHANGELOG.md](CHANGELOG.md)
+Version: 2.4.0 · Changes: [CHANGELOG.md](CHANGELOG.md)
 
 This is an environment for learning ROS 2 (Robot Operating System 2, a framework that splits robot software into parts that talk to each other) in simulation. It runs on Ubuntu 24.04 inside WSL2 (Windows Subsystem for Linux 2) on Windows 11, with ROS 2 Jazzy, the Gazebo Harmonic robot simulator and TurtleBot3 (a small wheeled robot).
 

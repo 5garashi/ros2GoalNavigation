@@ -160,6 +160,7 @@ OPTS="--count 3" bash missions/goals/verify.sh five 3
 | 2026-12-16 | 2.2.1 | 訳の見直しの反映（表示の文言と README）: verify_robot_profile、Python のコンパイル、全シェルの bash -n、md の相対リンク | すべて OK（リンク切れ 0）。Gazebo は流していない（文言だけの変更のため） |
 | 2026-12-16 | 2.2.2 | 英語のログの画面と、英語のログの文言（ゴールの並べ方・true distances）: three_goals・two_goals・goals（five、種 3、`--no-rviz`）、Python のコンパイル。ログに新しい文言が出ることを目で確かめた | すべて OK（3 つとも審判の結果 done） |
 | 2026-12-16 | 2.3.0 | 「5」の世界の中の横棒のてっぺんの刻印: make_world.py で five と pentagon を作り直した（pentagon は変わらないこと、five は top_text の部品が足されただけで、ほかの行が変わらないことを差分で確かめた）、真上と近くのカメラの画面で文字が読めることを目で確かめた、verify_sim five、verify_robot_profile | すべて OK |
+| 2026-12-17 | 2.4.0 | three_goals 1.3.0・goals 1.4.0（全域の判断を早めた、棒が隠れた目印の取り違えを直した）: 各区画の TESTING.md の記録のとおり Gazebo で 8 回（five、`--no-rviz`）、Python のコンパイル | すべて完了（審判の結果 done）。explore はメソッドを 1 つ足しただけで動きは変わらないため、Gazebo では流していない |
 
 ---
 

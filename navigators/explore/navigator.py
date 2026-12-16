@@ -196,9 +196,13 @@ class ExploreNavigator(gridmap.GridNavigator):
         self.failed = []                   # 地図を消したので、あきらめた境目も忘れる
         self.frontier = None
 
+    def unexplored(self):
+        """Cells still to be looked at. Here: cells the map has not seen. A subclass may add more."""
+        return self.score == 0
+
     def pick_frontier(self):
         """The nearest reachable frontier cell (BFS over cells that are not blocked)."""
-        unknown = self.score == 0
+        unknown = self.unexplored()
         free = (self.score < 0) & ~self.blocked
         near_unknown = np.zeros_like(unknown)
         near_unknown[1:, :] |= unknown[:-1, :]

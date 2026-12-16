@@ -3,7 +3,7 @@
   Description: English edition: rules, specification, usage and log of the three-goal task (touch the placed goals in the order G1 → G2 → G3)
   Author: 5garashi.com Design Office
   Created: 2026-12-16
-  Version: 1.2.2
+  Version: 1.3.0
   License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -12,7 +12,7 @@
 
 [日本語](README.md) | English
 
-Version: 1.2.2 · Changes: [CHANGELOG.md](CHANGELOG.md) · Testing: [TESTING.md](TESTING.md) (Japanese) · Diagrams: [ALGORITHM.md](ALGORITHM.md) (Japanese)
+Version: 1.3.0 · Changes: [CHANGELOG.md](CHANGELOG.md) · Testing: [TESTING.md](TESTING.md) (Japanese) · Diagrams: [ALGORITHM.md](ALGORITHM.md) (Japanese)
 
 There are up to three goals, G1, G2 and G3, and **some may not be placed**. The robot knows neither the building layout (positions of walls and pillars), nor which goals exist, nor where they are. It drives while searching, and **the task is complete when it has touched the placed goals in the order G1 → G2 → G3**. A goal not found after checking the whole area is skipped. If there are no goals at all, it stops after checking the whole area.
 
@@ -85,7 +85,7 @@ stateDiagram-v2
 | :--- | :--- |
 | 1, 2 | Whether the current goal, Gk (G1 at first), has already been found |
 | 3 | Gk was found while searching. If a goal with another number is found, its position is remembered and the search continues |
-| 4 | There is no frontier (border with unseen places) to go to, and none appears after looking around about one full turn on the spot. If there are frontiers it gave up without reaching, it checks them once more first |
+| 4 | There is no frontier (border with unexplored places) to go to, and none appears while the robot stops and waits for 2 s. If there are frontiers that were given up without being reached, it rechecks them once on the spot first (if none of them is a frontier any more, it does not wait again). Places not yet seen by the laser from within 3.0 m (seen only from farther away) also count as unexplored (1.3.0) |
 | 5 | The whole area has been checked and Gk is not there. "Missing" is written to the log. Once the whole area has been checked, the next goal is skipped at once if it has not been found either |
 | 6, 7 | It judged that it touched Gk. "Touch" is written to the log, and after stopping for 1 s it goes on to the next number |
 | 9, 10 | Finished up to the turn of G3. With at least one touch it is complete; with none it stops as "there are no goals" |
@@ -95,7 +95,7 @@ stateDiagram-v2
 - **Count the poles**: within one scan, poles separated by no more than 1.35 × the pole spacing (27 cm for 20 cm) are grouped into one marker, and the number of poles is counted. Groups where the gap between poles is not 0.65–1.35 × the spacing, or where another pole is within 35 cm, are not counted because they do not have the marker's shape.
 - **Merge sightings of the same marker**: markers seen in different scans are the same candidate if their centres are within 20 cm. For each candidate, the robot records the largest number of poles seen in a single scan, and its position is the average centre of the sightings with that largest number.
 - **Decide it is a goal**: when the largest number has been seen 5 times for one pole, or 3 times or more for two or three poles, and there are almost no wall cells in the ring 20–30 cm from the centre (it is not a wall end), it is decided to be G1, G2 or G3.
-- **Revise**: overlapping poles can make it count too few (one pole of G3 hidden so it looks like two, for example). If it later sees more poles, it corrects the goal's number ("見直し", revise, in the log). If it had already touched the corrected marker, that touch is cancelled and the turn goes back to that goal to search again ("取り消し", cancel, in the log).
+- **Revise**: overlapping poles can make it count too few poles (for example, one pole of G3 may be hidden so that it looks like two poles). If it later sees more poles, it corrects the goal number assigned to the marker ("見直し", revise, in the log). If it had already touched the corrected marker, that touch is cancelled, and the search order goes back to that goal so it is searched for again ("取り消し", cancel, in the log). A candidate seen within 0.5 m of a marker with more poles, and having fewer poles itself, is taken as that marker seen with fewer poles because one is hidden, and is not used; any goal number previously assigned to it is cleared, and that goal is searched for again (1.3.0). A marker counted as having more poles than the goal has is not touched (1.3.0).
 - **Check before touching**: for G1 and G2 it touches only after seeing the marker from within 1.0 m and from directions at least 30° apart. If the viewing directions are not yet far enough apart, it moves along an arc around the marker by 45° at 0.45 m from it and looks again ("確認", check, in the log). In 1.0.3, the pole behind could be missed at close range and this alone sometimes did not prevent confusion; in the tests after the pole detection was changed in 1.1.0, no confusion has occurred.
 For the details in diagrams, open [ALGORITHM.md](ALGORITHM.md) (Japanese).
 

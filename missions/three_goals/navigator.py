@@ -90,7 +90,8 @@ VIEW_START = 0.6            # 目印にこの距離まで近づいても向き�
 VIEW_STAND = 0.45           # 見直す位置の、目印からの距離 [m]
 VIEW_TURN = math.radians(45)  # 見直す位置は、今の向きからこの角度だけ回った所
 VIEW_TIMEOUT = 25.0         # 見直す位置にこの秒数で着けなければ、反対側を試す。両方だめならそのまま進む [s]
-NONE_WAIT = 13.0            # 行き先の境目がない状態がこの秒数続いたら (その場で約 1 周見回す)、調べ終えたとみなす [s]
+NONE_WAIT = 2.0             # 行き先の境目がない状態が、止まったままこの秒数続いたら (スキャン約 10 回)、調べ終えたとみなす [s]
+SEARCH_R = explore.POLE_RANGE[1]  # 棒を探す距離の上限。地図はこれより遠く (3.4 m) まで書くので、この距離以内で見た所を別に記録する [m]
 TIME_LIMIT = 900.0          # あきらめるまでの秒数 (シミュレーション時間)
 STATUS_EVERY = 2.0          # 状態をログに書く間隔 [s]
 CSV_EVERY = 1.0             # 位置を CSV に書く間隔 [s]
@@ -191,6 +192,7 @@ class ThreeGoalNavigator(explore.ExploreNavigator):
         self.explored_all = False                           # 全域を調べ終えた
         self.retried = False                                # あきらめた境目を、もう一度確かめた
         self.none_since = None                              # 行き先の境目がなくなった時刻
+        self.searched = np.zeros((N, N), bool)              # 棒を探せる距離 (SEARCH_R) 以内で見た升目
         self.pause_until = None
         self.announced = None                               # ログに書いた「今していること」
         self.last_csv = -1e9
@@ -235,8 +237,40 @@ class ThreeGoalNavigator(explore.ExploreNavigator):
         k = self.current()
         return self.known(k) if k else None
 
+    def update_map(self):
+        new = super().update_map()
+        if new:
+            self.mark_searched()
+        return new
+
+    def mark_searched(self):
+        """Record the cells this scan saw within SEARCH_R. The map is drawn out to 3.4 m, but poles
+        are looked for only within 3.0 m: a cell seen only from farther is in the map but has not
+        been searched for poles."""
+        s = self.scan
+        x, y, yaw = self.pose_at(self.stamp_of(s))
+        r = np.asarray(s.ranges, np.float32)
+        a = s.angle_min + np.arange(len(r)) * s.angle_increment
+        valid = np.isfinite(r) & (r > s.range_min)
+        reach = np.where(valid, np.minimum(r, SEARCH_R), 0.0)
+        ox = x + nav_base.SCAN_X * math.cos(yaw)
+        oy = y + nav_base.SCAN_X * math.sin(yaw)
+        ca, sa = np.cos(a + yaw), np.sin(a + yaw)
+        d = np.arange(0, SEARCH_R + RES, RES * 0.8, dtype=np.float32)[None, :]
+        m = d <= reach[:, None]
+        ix = ((ox + d * ca[:, None])[m] + gridmap.SIZE) / RES
+        iy = ((oy + d * sa[:, None])[m] + gridmap.SIZE) / RES
+        ix, iy = ix.astype(int), iy.astype(int)
+        ok = (ix >= 0) & (ix < N) & (iy >= 0) & (iy < N)
+        self.searched[iy[ok], ix[ok]] = True
+
+    def unexplored(self):
+        """Cells not yet seen, plus free cells seen only from beyond SEARCH_R (not yet searched for poles)."""
+        return (self.score == 0) | ((self.score < 0) & ~self.searched)
+
     def forget_map(self):
         super().forget_map()
+        self.searched[:] = False
         self.explored_all = False
         self.retried = False
         self.none_since = None
@@ -382,10 +416,27 @@ class ThreeGoalNavigator(explore.ExploreNavigator):
                 continue
             if c.n[m] < CONFIRM[m] or not self.ring_clear(c):
                 continue
+            # 本数の多い目印のすぐそば: その目印の棒が隠れて少なく見えただけ (ゴールどうしは GOAL_MIN_DIST 以上離れる)
+            # next to a marker with more poles: the same marker seen with fewer poles because one is hidden (goals are at least GOAL_MIN_DIST apart)
+            big = next(((j, o) for j, o in self.by_kind.items()
+                        if j > m and o is not c and math.hypot(o.x - c.x, o.y - c.y) < SAME_KIND_R), None)
+            if big is not None:
+                old = c.kind
+                c.kind = -1
+                if old is not None and old > 0 and self.by_kind.get(old) is c:
+                    j, o = big
+                    self.drop_kind(c, old, f'G{j} {self.w((o.x, o.y))} の棒が隠れて、少なく見えたものでした',
+                                   f'was G{j} at {self.w((o.x, o.y))} seen with fewer poles because one was hidden')
+                continue
             other = self.by_kind.get(m)
             if other is not None and other is not c:
                 if math.hypot(other.x - c.x, other.y - c.y) < SAME_KIND_R:
+                    old = c.kind
                     c.kind = -1                            # 同じゴールの別の候補: 使わない
+                    if old is not None and old > 0 and self.by_kind.get(old) is c:
+                        self.drop_kind(c, old,
+                                       f'すでに見つけた G{m} {self.w((other.x, other.y))} と同じ目印でした ({m} 本)',
+                                       f'is the same marker as G{m} already found at {self.w((other.x, other.y))} ({m} poles)')
                 elif (m, id(c)) not in self.warned:
                     self.warned.add((m, id(c)))
                     self.log('注意', tr(f'G{m} らしい目印が別の場所 {self.w((c.x, c.y))} にも見えました。'
@@ -398,6 +449,11 @@ class ThreeGoalNavigator(explore.ExploreNavigator):
                 del self.by_kind[old]
             c.kind = m
             self.by_kind[m] = c
+            for j, o in list(self.by_kind.items()):     # 少なく見えていた同じ目印の候補を外す
+                if j < m and o is not c and math.hypot(o.x - c.x, o.y - c.y) < SAME_KIND_R:
+                    o.kind = -1
+                    self.drop_kind(o, j, f'G{m} {self.w((c.x, c.y))} の棒が隠れて少なく見えたものでした',
+                                   f'was G{m} at {self.w((c.x, c.y))} seen with fewer poles because one was hidden')
             seen = tr(f'{m} 本並んで {c.n[m]} 回見えた', f'observations as {m} pole{"s" if m != 1 else ""} side by side: {c.n[m]}')
             if old is not None and old > 0:
                 self.log('見直し', tr(f'G{old} と思っていた目印は G{m} でした ({seen})。位置 {self.w((c.x, c.y))}'
@@ -564,17 +620,20 @@ class ThreeGoalNavigator(explore.ExploreNavigator):
         if self.frontier is None:
             if self.none_since is None:
                 self.none_since = t
-                self.log('探索', tr('見ていない所の境目が見つかりません。その場で見回して確かめます', 'No frontier bordering unexplored space. Turning in place to make sure'))
+                self.log('探索', tr(f'見ていない所の境目が見つかりません。止まって {NONE_WAIT:.0f} 秒確かめます', f'No frontier bordering unexplored space. Stopping for {NONE_WAIT:.0f} s to check'))
             if t - self.none_since < NONE_WAIT:
-                self.watch_progress(t)
-                self.send(0.0, 0.5)
+                self.send(0.0, 0.0)
                 return
             if self.failed and not self.retried:
                 self.retried = True
-                self.none_since = None
                 self.log('探索', tr(f'着けずにあきらめた境目 {len(self.failed)} 個を、もう一度確かめます', f'Rechecking the frontiers given up as unreachable: {len(self.failed)}'))
                 self.failed = []
-                return
+                f = self.pick_frontier()
+                if f is not None:
+                    self.frontier, self.frontier_since, self.frontier_t = f, t, t
+                    self.none_since = None
+                    return
+                self.log('探索', tr('どれも、もう境目ではありません', 'None of them is a frontier any more'))
             self.explored_all = True
             self.log('探索', tr('全域を調べ終えました（見ていない所の境目がありません）', 'Searched the whole area (no frontier bordering unexplored space left)'))
             self.skip(k)
@@ -593,6 +652,11 @@ class ThreeGoalNavigator(explore.ExploreNavigator):
         c = self.by_kind[k]
         if k == max(GOALS) or id(c) in self.view_ok:
             return True
+        if c.m > k and c.n[c.m] >= CONFIRM[c.m]:
+            self.drop_kind(c, k, f'数えると {c.m} 本で、G{k} の本数より多い目印でした。タッチしません',
+                           f'was counted as having {c.m} poles, more than G{k} has. It will not be touched')
+            c.kind = None                                  # 本数で決め直す (classify)
+            return False
         x, y, _ = self.pose
         if c.span() >= VIEW_SPAN:
             self.view_ok.add(id(c))
@@ -646,6 +710,21 @@ class ThreeGoalNavigator(explore.ExploreNavigator):
         self.view_side = 0
         self.view_since = None
         self.path = []
+
+    def drop_kind(self, c, k, ja, en):
+        """The marker c taken for G{k} is not G{k}: G{k} is back to not found (and not touched)."""
+        if self.by_kind.get(k) is c:
+            del self.by_kind[k]
+        was = k in self.touched
+        self.log('見直し', tr(f'G{k} と思っていた目印 {self.w((c.x, c.y))} は、{ja}。G{k} はまだ見つけていない扱いに戻します'
+                 + ('（タッチ済みと判断していたのを取り消します）' if was else ''),
+                 f'The marker taken for G{k} at {self.w((c.x, c.y))} {en}. G{k} is marked as not found again'
+                 + (' (the recorded touch is cancelled)' if was else '')))
+        if was:
+            self.undo_touch(k)
+        self.view_ok.discard(id(c))
+        if self.current() == k:
+            self.end_view()
 
     def undo_touch(self, old):
         """A touched goal turned out to have more poles: that touch was not G{old}. Go back to G{old}."""
