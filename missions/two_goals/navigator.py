@@ -395,6 +395,7 @@ def main():
                   f'world {world}, G1 (1 red pole) ({g1[0]:.2f}, {g1[1]:.2f}), G2 (2 blue poles) ({g2[0]:.2f}, {g2[1]:.2f})'
                   + (f', random seed {args.seed}' if args.seed is not None else '')
                   + '. The goal coordinates are not passed to the rule'), echo=False)
+    log('配置', nav_base.speed_text())
     log('記録', tr(f'このログ: {log.path}', f'This log: {log.path}'))
     markers.remove_all()
     if not markers.spawn(g1, g2, angle):

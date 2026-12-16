@@ -17,7 +17,8 @@ Each case runs in a fresh Python process (the profile is chosen once, at import)
   - --robot NAME, --robot=NAME and ROBOT_PROFILE choose the profile, --robot wins,
     and --robot is removed from the arguments the navigators parse,
   - an unknown name stops with the list of profiles,
-  - the velocity command is built as TwistStamped or Twist, as the profile says.
+  - the velocity command is built as TwistStamped or Twist, as the profile says,
+  - --speed / ROBOT_SPEED set the forward speed limit within the profile's speed_limit.
 """
 import json
 import os
@@ -62,7 +63,8 @@ print('JSON' + json.dumps({
     'acc_v': nav_base.ACC_V, 'acc_w': nav_base.ACC_W, 'grid_v': g.V_MAX, 'inflate': round(g.INFLATE, 3),
     'react_v': r.V_MAX, 'react_w': r.W_MAX, 'corridor': round(r.CORRIDOR, 3),
     'wander_v': round(gl.WANDER_V, 3), 'topics': nav_base.TOPICS, 'sim': sim,
-    'msg': type(m).__name__, 'v': tw.linear.x, 'w': tw.angular.z, 'argv': sys.argv[1:]}))
+    'msg': type(m).__name__, 'v': tw.linear.x, 'w': tw.angular.z, 'argv': sys.argv[1:],
+    'scale': nav_base.TIME_SCALE, 'speed_line': nav_base.speed_text()}))
 '''
 
 failures = []
@@ -74,11 +76,14 @@ def check(label, ok, detail=''):
         failures.append(label)
 
 
-def probe(args, env_profile=None):
+def probe(args, env_profile=None, env_speed=None):
     env = dict(os.environ)
     env.pop('ROBOT_PROFILE', None)
+    env.pop('ROBOT_SPEED', None)
     if env_profile:
         env['ROBOT_PROFILE'] = env_profile
+    if env_speed:
+        env['ROBOT_SPEED'] = env_speed
     p = subprocess.run([sys.executable, '-c', PROBE, ROOT] + args, env=env, capture_output=True, text=True, timeout=60)
     for line in p.stdout.splitlines():
         if line.startswith('JSON'):
@@ -189,6 +194,32 @@ def main():
     d, q = lang_probe(['--lang', 'fr'])
     check('知らない言語は、選べるものを示して止まる', d is None and q.returncode != 0 and 'en, ja' in q.stderr,
           q.stderr[-200:])
+
+    # 7. 進む速さ: --speed・--speed=・環境変数 ROBOT_SPEED。ルールの速さの上限に入り、--speed は引数から取り除かれる
+    d, p = probe(['--speed', '0.3', '--seed', '1'])
+    check('--speed 0.3 で、gridmap・reactive の速さの上限が 0.3、goals の歩き回る速さが 0.27 になる',
+          d is not None and d['grid_v'] == 0.3 and d['react_v'] == 0.3 and d['wander_v'] == 0.27, d or p.stderr[-200:])
+    if d:
+        check('--speed は、ルールの引数から取り除かれる', d['argv'] == ['--seed', '1'], d['argv'])
+        check('0.20 m/s 以上では、時間の閾値は伸ばさない', d['scale'] == 1.0, d['scale'])
+        check('ログの [配置] に、--speed の値と設定の値が出る', '0.30' in d['speed_line'] and '0.20' in d['speed_line'],
+              d['speed_line'])
+    d, p = probe(['--speed=0.1'])
+    check('--speed=0.1 でも選べ、遅いときは時間の閾値を 2 倍に伸ばす',
+          d is not None and d['grid_v'] == 0.1 and d['scale'] == 2.0, d or p.stderr[-200:])
+    d, p = probe([], env_speed='0.15')
+    check('環境変数 ROBOT_SPEED で選べる', d is not None and d['grid_v'] == 0.15, d or p.stderr[-200:])
+    d, p = probe(['--speed', '0.25'], env_speed='0.15')
+    check('--speed が環境変数より優先される', d is not None and d['grid_v'] == 0.25, d or p.stderr[-200:])
+    d, p = probe([])
+    check('--speed が無いときは、設定の値 (0.20) のまま', d is not None and d['grid_v'] == 0.2 and d['scale'] == 1.0,
+          d or p.stderr[-200:])
+    for args, why in ((['--speed', '0.5'], 'burger の上限 0.40 より速い'), (['--speed', '0.01'], '下限 0.05 より遅い'),
+                      (['--speed', 'abc'], '数でない'), (['--robot', 'mentorpi_m1', '--speed', '0.2'], '実物は設定の値 0.15 より速くできない')):
+        d, p = probe(args)
+        msg = p.stdout + p.stderr
+        check(f'--speed が範囲の外なら、範囲を示して止まる ({why})',
+              d is None and p.returncode != 0 and '--speed' in msg and 'Traceback' not in msg, msg.strip()[-200:])
 
     print('RESULT: ' + ('OK' if not failures else f'NG ({len(failures)} 件)'), flush=True)
     return 0 if not failures else 1

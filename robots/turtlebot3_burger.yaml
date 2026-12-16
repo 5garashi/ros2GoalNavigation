@@ -14,7 +14,8 @@ gz_model: burger          # Gazebo の中のモデルの名前
 radius: 0.105            # ロボットの半径 (壁からこれだけ離れていれば、ぶつからない)
 lidar_x: -0.032          # レーザーの取り付け位置 (ロボットの中心から前へ。後ろはマイナス)
 lidar_height: 0.171      # レーザーの床からの高さ (これより低い物は見えない)
-max_speed: 0.20          # 進む速さの上限
+max_speed: 0.20          # 進む速さの上限 (--speed を付けないとき)
+speed_limit: 0.40        # --speed で選べる上限 (Gazebo の中だけ。実物の TurtleBot3 burger は 0.22)
 max_turn: 1.5            # 回る速さの上限
 accel: 0.5               # 進む速さの変化の上限 [m/s^2] (急な変化は車輪を滑らせる)
 turn_accel: 1.0          # 回る速さの変化の上限 [rad/s^2]

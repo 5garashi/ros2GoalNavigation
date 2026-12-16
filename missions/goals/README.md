@@ -3,7 +3,7 @@
   概要 / Description: 統合したゴールのルール (ゴールの数・置き方・座標を渡すか・動き方を選ぶ) の決まり・仕様・使い方
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-16
-  版 / Version: 1.4.0
+  版 / Version: 1.5.0
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -12,7 +12,7 @@
 
 日本語 | [English](README.en.md)
 
-バージョン / Version: 1.4.0 ・ 変更の記録: [CHANGELOG.md](CHANGELOG.md) ・ 確かめ方: [TESTING.md](TESTING.md)
+バージョン / Version: 1.5.0 ・ 変更の記録: [CHANGELOG.md](CHANGELOG.md) ・ 確かめ方: [TESTING.md](TESTING.md)
 
 1 つのゴールへ向かう課題（navigators/ の gridmap・explore）と、複数のゴールに順にタッチする課題（[two_goals](../two_goals/README.md)・[three_goals](../three_goals/README.md)）を、1 つのプログラムにまとめた区画です。three_goals を土台にしています。次の 4 つをパラメーターで選びます。
 
@@ -120,6 +120,7 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/miss
 | `--spacing m` | G2・G3 の棒の間（0.10〜0.25） | 0.20 |
 | `--world 名前` | 世界 | `five` |
 | `--time-limit 秒` | 時間切れ | gridmap 900、reactive は上の式 |
+| `--speed m/s` | 進む速さの上限 [m/s]（0.05 から設定の `speed_limit` まで。Gazebo では 0.40、実物は設定の `max_speed` まで）。0.20 より遅くすると、着けないとあきらめるまでの時間などを、その分だけ伸ばす。環境変数 `ROBOT_SPEED` でも同じ | ロボットの設定の値（burger 0.20、MentorPi M1 0.15） |
 | `--no-viewer` | ログを見る窓を開かない | 開く |
 | `--robot 名前` | Gazebo に置くロボット。`turtlebot3_burger` か `mentorpi_m1_sim`（Hiwonder MentorPi M1、[robots/mentorpi_m1](../../robots/mentorpi_m1/README.md)） | `turtlebot3_burger` |
 

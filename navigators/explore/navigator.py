@@ -55,7 +55,7 @@ POLE_CLEAR_MAX = 2          # その範囲の壁の升目の上限 (棒そのも
 FRONTIER_MIN = 4            # この数より小さい境目のかたまりは無視する (柱の影など)
 FRONTIER_EVERY = 1.0        # 行き先の境目を選び直す間隔 [s]
 FRONTIER_NEAR = 0.30        # 境目にここまで近づいたら、次の境目を選ぶ [m]
-FRONTIER_GIVEUP = 20.0      # この秒数で着けない境目は、あきらめて別の境目へ [s]
+FRONTIER_GIVEUP = 20.0 * nav_base.TIME_SCALE      # この秒数で着けない境目は、あきらめて別の境目へ [s]
 
 
 class ExploreNavigator(gridmap.GridNavigator):

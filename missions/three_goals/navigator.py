@@ -89,7 +89,7 @@ VIEW_SPAN = math.radians(30)  # G1・G2 は、見た向きの広がりがこれ�
 VIEW_START = 0.6            # 目印にこの距離まで近づいても向きが足りなければ、横へ回って見直す [m]
 VIEW_STAND = 0.45           # 見直す位置の、目印からの距離 [m]
 VIEW_TURN = math.radians(45)  # 見直す位置は、今の向きからこの角度だけ回った所
-VIEW_TIMEOUT = 25.0         # 見直す位置にこの秒数で着けなければ、反対側を試す。両方だめならそのまま進む [s]
+VIEW_TIMEOUT = 25.0 * nav_base.TIME_SCALE         # 見直す位置にこの秒数で着けなければ、反対側を試す。両方だめならそのまま進む [s]
 NONE_WAIT = 2.0             # 行き先の境目がない状態が、止まったままこの秒数続いたら (スキャン約 10 回)、調べ終えたとみなす [s]
 SEARCH_R = explore.POLE_RANGE[1]  # 棒を探す距離の上限。地図はこれより遠く (3.4 m) まで書くので、この距離以内で見た所を別に記録する [m]
 TIME_LIMIT = 900.0          # あきらめるまでの秒数 (シミュレーション時間)
@@ -883,6 +883,7 @@ def main():
                              + (f'_seed{args.seed}' if args.seed is not None and not manual else ''))
     log = RunLog(os.path.join(args.log_dir, name))
     log('配置', tr(f'世界 {world}、{how}。ロボットには、どのゴールがあるかも位置も教えていません', f'world {world}, {how}. The robot is not told which goals exist or where they are'))
+    log('配置', nav_base.speed_text())
     for k in GOALS:
         g = goals[k]
         log('配置', tr(f'G{k}（{markers.LABELS[k]}）: ', f'G{k} ({markers.LABELS[k]}): ') + (f'({g[0]:.2f}, {g[1]:.2f})' if g else tr('置かない', 'not placed')))

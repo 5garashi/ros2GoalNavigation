@@ -49,8 +49,19 @@ GOAL_MARGIN = 0.35          # ゴールと壁・柱の間 / clearance around goa
 GOAL_MIN_DIST = 1.5         # 今の位置からゴールまでの最短 / minimum goal distance [m]
 REACHED = 0.12              # これより近づいたら到着 / goal tolerance [m]
 ACC_V, ACC_W = ROBOT['accel'], ROBOT['turn_accel']   # 加速の上限 (急な変化は車輪を滑らせる) / accel limits [m/s^2, rad/s^2]
+REF_SPEED = 0.20            # 時間の閾値 (着けないとあきらめる秒数など) を決めたときの速さ / speed the time thresholds were tuned at [m/s]
+TIME_SCALE = max(1.0, REF_SPEED / ROBOT['max_speed'])   # 遅いときは、その分だけ時間の閾値を伸ばす / stretch time thresholds when slower
 SCAN_X = ROBOT['lidar_x']   # レーザーの取り付け位置 (ロボットの中心から) / lidar offset [m]
 MARKER_IGNORE = 0.10        # ゴールの目印の棒をレーザーが見るため、ゴールのこの範囲の点は障害物にしない [m]
+
+
+def speed_text():
+    """The speed limit line for [setup] in the log."""
+    v = ROBOT['max_speed']
+    if ROBOT.get('speed_set'):
+        return tr(f'進む速さの上限: {v:.2f} m/s（--speed。設定の値は {ROBOT["default_speed"]:.2f}）',
+                  f'forward speed limit: {v:.2f} m/s (--speed; the profile value is {ROBOT["default_speed"]:.2f})')
+    return tr(f'進む速さの上限: {v:.2f} m/s（ロボットの設定の値）', f'forward speed limit: {v:.2f} m/s (from the robot profile)')
 
 
 def wrap(a):
@@ -341,6 +352,7 @@ def run(navigator_cls, description):
           + (f'  (seed {args.seed})' if args.seed is not None else ''), flush=True)
     log = RunLog(os.path.join(args.log_dir, (args.log_name or f'{rule}-' + time.strftime('%Y%m%d-%H%M%S')) + '.log'))
     log('配置', tr('ロボット', 'robot') + f' {ROBOT["label"]} (robots/{ROBOT["name"]}.yaml)', echo=False)
+    log('配置', speed_text(), echo=False)
     log('配置', tr(f'世界 {world}、ルール {rule}、ゴール ({goal[0]:.2f}, {goal[1]:.2f})'
                   + (f'、乱数の種 {args.seed}' if args.seed is not None else ''),
                   f'world {world}, rule {rule}, goal ({goal[0]:.2f}, {goal[1]:.2f})'

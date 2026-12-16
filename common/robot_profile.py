@@ -1,5 +1,5 @@
 # ファイル名 / File: common/robot_profile.py
-# 概要 / Description: robots/<名前>.yaml (ロボットの設定) を読む。--robot 名前 か、環境変数 ROBOT_PROFILE で選ぶ
+# 概要 / Description: robots/<名前>.yaml (ロボットの設定) を読む。--robot 名前 か、環境変数 ROBOT_PROFILE で選ぶ。--speed で進む速さの上限を変える
 # 作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
 # 作成日 / Created: 2026-12-16
 # ライセンス / License: MIT
@@ -12,6 +12,12 @@ navigators can keep module-level constants (ROBOT_R, V_MAX ...):
      navigators' own argument parsers do not see it),
   2. else the environment variable ROBOT_PROFILE,
   3. else DEFAULT (turtlebot3_burger, the Gazebo robot).
+
+--speed V (or the environment variable ROBOT_SPEED; --speed wins) sets the
+forward speed limit max_speed [m/s] for this run. It is removed from sys.argv
+in the same way. V must be between SPEED_MIN and the profile's speed_limit
+(max_speed when the profile has no speed_limit, so a real robot can only be
+slowed down unless its profile allows more).
 """
 import os
 import sys
@@ -26,6 +32,7 @@ DEFAULT = 'turtlebot3_burger'
 KEYS = ('label', 'simulated', 'radius', 'lidar_x', 'lidar_height', 'max_speed', 'max_turn',
         'accel', 'turn_accel', 'topics')
 TOPIC_KEYS = ('cmd_vel', 'cmd_vel_type', 'odom', 'scan', 'imu')
+SPEED_MIN = 0.05            # --speed の下限 [m/s]
 
 
 def names():
@@ -49,19 +56,43 @@ def load(name):
     return p
 
 
-def _select():
-    name = os.environ.get('ROBOT_PROFILE') or DEFAULT
-    argv = sys.argv
+def _take(argv, opt):
+    """Remove --opt VALUE or --opt=VALUE from argv and return VALUE (None if absent)."""
     for i, a in enumerate(argv[1:], 1):
-        if a == '--robot' and i + 1 < len(argv):
-            name = argv[i + 1]
+        if a == opt and i + 1 < len(argv):
+            v = argv[i + 1]
             del argv[i:i + 2]
-            break
-        if a.startswith('--robot='):
-            name = a.split('=', 1)[1]
+            return v
+        if a.startswith(opt + '='):
             del argv[i]
-            break
-    return load(name)
+            return a.split('=', 1)[1]
+    return None
+
+
+def set_speed(p, text):
+    """Set the forward speed limit from --speed / ROBOT_SPEED (checked against the profile)."""
+    limit = p.get('speed_limit', p['max_speed'])
+    try:
+        v = float(text)
+    except ValueError:
+        v = None
+    if v is None or not SPEED_MIN <= v <= limit:
+        sys.exit(tr(f'中止: --speed は {SPEED_MIN:.2f}〜{limit:.2f} m/s の数で指定してください（{p["name"]} の上限は {limit:.2f}）: {text}',
+                    f'Aborted: --speed must be a number from {SPEED_MIN:.2f} to {limit:.2f} m/s (the limit for {p["name"]} is {limit:.2f}): {text}'))
+    p['max_speed'] = v
+    p['speed_set'] = True
+
+
+def _select():
+    argv = sys.argv
+    name = _take(argv, '--robot') or os.environ.get('ROBOT_PROFILE') or DEFAULT
+    speed = _take(argv, '--speed') or os.environ.get('ROBOT_SPEED')
+    p = load(name)
+    p['default_speed'] = p['max_speed']
+    p['speed_set'] = False
+    if speed:
+        set_speed(p, speed)
+    return p
 
 
 PROFILE = _select()

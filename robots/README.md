@@ -31,6 +31,7 @@
 | `lidar_x` | レーザーの取り付け位置。ロボットの中心から前へ [m]（後ろはマイナス） | レーザーの点を、ロボットの位置に直すとき |
 | `lidar_height` | レーザーの床からの高さ [m] | 記録のため（これより低い塀や棒は、レーザーに見えない） |
 | `max_speed`・`max_turn` | 進む速さ [m/s]・回る速さ [rad/s] の上限 | gridmap・reactive の速さ。goals で歩き回る速さは `max_speed` の 0.9 倍 |
+| `speed_limit` | `--speed` で選べる進む速さの上限 [m/s]。省略すると `max_speed`（遅くはできるが、速くはできない）。burger と mentorpi_m1_sim（Gazebo）は 0.40 | `--speed` の範囲の確かめ |
 | `accel`・`turn_accel` | 速さの変化の上限 [m/s²]・[rad/s²] | 速さの指令を少しずつ変える（急に変えると車輪が滑る） |
 | `topics.cmd_vel` | 速さの指令を送るトピック | |
 | `topics.cmd_vel_type` | `TwistStamped`（ROS 2 Jazzy の TurtleBot3）か `Twist` | |
@@ -46,6 +47,16 @@ ROBOT_PROFILE=ugv_rover python3 missions/goals/navigator.py --count 1 --all-pres
 ```
 
 `--robot` は、どの navigator.py にも付けられます（[common/robot_profile.py](../common/robot_profile.py) が、ほかの引数を読む前に取り除きます）。選んだロボットは、ログの `[配置]` に書きます。
+
+### 進む速さを変える（--speed）
+
+`--speed 0.30` のように付けると、その回だけ、進む速さの上限（`max_speed`）を変えます。環境変数 `ROBOT_SPEED` でも同じです（両方あるときは `--speed`）。`--robot` と同じく、どの navigator.py にも、起動のスクリプト（`scripts/goal_demo.sh`・`missions/*/run.sh`）にも付けられます。
+
+- 範囲は 0.05 m/s から、設定の `speed_limit` まで。範囲の外なら、範囲を示して止まります。
+- 実物の設定（`mentorpi_m1`・`ugv_rover`）には `speed_limit` が無いので、設定の `max_speed` が上限のままです（遅くはできますが、速くはできません）。
+- 0.20 m/s より遅くすると、着けない境目をあきらめるまでの時間（20 秒）と、目印を見直す位置に着けないときの時間（25 秒）を、その分だけ伸ばします（0.10 m/s なら 2 倍）。
+- 回る速さ（`max_turn`）と加速の上限は変えません。
+- ログの `[配置]` に、使った速さと設定の値を書きます。
 
 ### Gazebo で MentorPi M1 を動かす
 

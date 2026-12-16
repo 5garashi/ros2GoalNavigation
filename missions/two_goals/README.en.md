@@ -3,7 +3,7 @@
   Description: English edition: rules, specification and usage of the two-goal task (touch G1, then G2)
   Author: 5garashi.com Design Office
   Created: 2026-12-16
-  Version: 1.2.2
+  Version: 1.3.0
   License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -12,7 +12,7 @@
 
 [日本語](README.md) | English
 
-Version: 1.2.2 · Changes: [CHANGELOG.md](CHANGELOG.md) · Testing: [TESTING.md](TESTING.md) (Japanese)
+Version: 1.3.0 · Changes: [CHANGELOG.md](CHANGELOG.md) · Testing: [TESTING.md](TESTING.md) (Japanese)
 
 The robot knows neither the building layout (positions of walls and pillars) nor the positions of the two goals G1 and G2. It drives while searching, and **the task is complete when it touches G1 and then G2**.
 

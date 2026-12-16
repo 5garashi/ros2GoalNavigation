@@ -71,6 +71,7 @@ OPTS="--count 3" bash missions/goals/verify.sh five g:-/2.31,-0.20/-0.64,-1.94  
 | 2026-12-16 | 1.2.0 | `--robot` を足した後: ROBOT_PROFILE=mentorpi_m1_sim で 2. の 1（`--count 3` 種 3）。TurtleBot3 で同じもの | MentorPi: 完了 135.0 秒（G1 → G2 → G3）。TurtleBot3: 完了 109.6 秒 |
 | 2026-12-16 | 1.3.0 | 表示の言語: 種 3 を英語でと日本語で（verify.sh --no-rviz five 3） | 完了（G1 → G2 → G3、3 / 3）。結果の行 `Result (referee): done` で判定できた |
 | 2026-12-17 | 1.4.0 | 全域の判断を早めた後と、棒が隠れた目印の取り違えを直した後: OPTS="--count 3" verify.sh --no-rviz five で g:-/2.31,-0.20/-0.64,-1.94（G1 なし）・3 | 2 つとも完了。G1 なし: 57.2 秒に「G1 は無い」と判断（使う人の画面の 1.3.2 では 78.7 秒）、G2 → G3、113.6 秒。種 3: 109.3 秒。途中の試験で G1 なしの配置が 1 回不合格: G2 の 1 本が隠れて「G1」の候補ができ、30° 違う向きから 2 本と数えたのに G1 としてタッチした（審判: G2 に順番より先）。番号を外す処理と、本数が多い目印にタッチしない確かめを足して、流し直して完了 |
+| 2026-12-17 | 1.5.0 | `--speed`: ROBOT_SPEED=0.40 で OPTS="--count 3" verify.sh --no-rviz five 3 と OPTS="--count 2 --all-present --known --nav reactive" five 1 | 2 つとも完了（76.8 秒・29.3 秒） |
 
 ---
 

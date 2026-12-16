@@ -3,7 +3,7 @@
   Description: English edition of README.md: a learning environment for robot rules that search for goals and drive to them, using ROS 2 and Gazebo on WSL2
   Author: 5garashi.com Design Office
   Created: 2026-12-16
-  Version: 2.4.0
+  Version: 2.5.0
   License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -12,7 +12,7 @@
 
 [日本語](README.md) | English
 
-Version: 2.4.0 · Changes: [CHANGELOG.md](CHANGELOG.md)
+Version: 2.5.0 · Changes: [CHANGELOG.md](CHANGELOG.md)
 
 This is an environment for learning ROS 2 (Robot Operating System 2, a framework that splits robot software into parts that talk to each other) in simulation. It runs on Ubuntu 24.04 inside WSL2 (Windows Subsystem for Linux 2) on Windows 11, with ROS 2 Jazzy, the Gazebo Harmonic robot simulator and TurtleBot3 (a small wheeled robot).
 
@@ -896,6 +896,7 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/scri
 | `--seed NUMBER` | Random seed. The same number gives the same goal, even with another rule, so rules can be compared | A different goal each time |
 | `--goal X Y` | Place the goal here (world coordinates, m) instead of at random. Takes priority over `--seed`. With explore, only the marker pole is placed here; the coordinates are not passed to the robot's rule | Random |
 | `--time-limit SECONDS` | Stop with a time-out if the goal is not reached within this time (simulation time) | 300 |
+| `--speed SPEED` | Forward speed limit [m/s] (0.05 up to the profile's `speed_limit`, 0.40 in Gazebo; on a real robot, up to the profile's `max_speed`). Below 0.20 m/s, timeouts such as the unreachable-frontier timeout are stretched in proportion. The environment variable `ROBOT_SPEED` does the same | `max_speed` in the robot profile (burger 0.20, MentorPi M1 0.15) |
 | `--no-viewer` | Do not open the log window | Opens |
 | `--robot NAME` | The robot placed in Gazebo: `turtlebot3_burger` or `mentorpi_m1_sim` (Hiwonder MentorPi M1). The world must be pentagon or five | `turtlebot3_burger` |
 | `--lang ja` | Show the messages (terminal, log window, log file) in Japanese. `--lang en` for English. The environment variable `GOALNAV_LANG` does the same | English |
@@ -918,6 +919,7 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/miss
 | `--seed NUMBER` | Random seed. The same number places G1 and G2 the same way | A different placement each time |
 | `--g1 X Y`, `--g2 X Y` | Place G1 and G2 here (world coordinates, m). Give both together. The coordinates are not passed to the robot's rule | Random |
 | `--time-limit SECONDS` | Stop with a time-out if not completed within this time (simulation time) | 600 |
+| `--speed SPEED` | Forward speed limit [m/s] (0.05 up to the profile's `speed_limit`, 0.40 in Gazebo; on a real robot, up to the profile's `max_speed`). Below 0.20 m/s, timeouts such as the unreachable-frontier timeout are stretched in proportion. The environment variable `ROBOT_SPEED` does the same | `max_speed` in the robot profile (burger 0.20, MentorPi M1 0.15) |
 | `--no-viewer` | Do not open the log window | Opens |
 | `--lang ja` | Show the messages (terminal, log window, log file) in Japanese. `--lang en` for English. The environment variable `GOALNAV_LANG` does the same | English |
 
@@ -931,6 +933,7 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/miss
 wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/missions/three_goals/run.sh --world five --seed 3 --spacing 0.10 --time-limit 900
 wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/missions/three_goals/run.sh --world five --g1 0.3 2.1 --g3 0.5 -1.5 --spacing 0.20 --time-limit 900 --no-viewer
 wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/missions/three_goals/run.sh --world five --none
+wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/missions/three_goals/run.sh --world five --seed 3 --speed 0.40
 ```
 
 | Option | Meaning | Default |
@@ -941,12 +944,14 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/miss
 | `--none` | Place no goal at all, to test whether the robot checks the whole area, concludes there are none and stops | Random |
 | `--spacing M` | Centre-to-centre spacing of the poles within the G2 and G3 markers (centre to centre, m), 0.10 to 0.25 | 0.20 |
 | `--time-limit SECONDS` | Stop with a time-out if not finished within this time (simulation time) | 900 |
+| `--speed SPEED` | Forward speed limit [m/s] (0.05 up to the profile's `speed_limit`, 0.40 in Gazebo; on a real robot, up to the profile's `max_speed`). Below 0.20 m/s, timeouts such as the unreachable-frontier timeout are stretched in proportion. The environment variable `ROBOT_SPEED` does the same | `max_speed` in the robot profile (burger 0.20, MentorPi M1 0.15) |
 | `--no-viewer` | Do not open the log window | Opens |
 | `--lang ja` | Show the messages (terminal, log window, log file) in Japanese. `--lang en` for English. The environment variable `GOALNAV_LANG` does the same | English |
 
 - **First example**: in the "5" world, with the placement of seed 3 and poles 10 cm apart, touch the placed goals in order.
 - **Second example**: place G1 at (0.3, 2.1) and G3 at (0.5, −1.5), and no G2, to test whether the robot skips G2 and touches G1 → G3. No log window is opened.
 - **Third example**: run with no goals placed.
+- **Fourth example**: with the placement of seed 3, run with the forward speed limit at 0.40 m/s (twice the default).
 - **Log**: kept in `C:\5garashi.com.programs\ros2GoalNavigation\missions\three_goals\logs\DATETIME.log`. The position every second is kept in a `.csv` file of the same name.
 
 ### Choose the number of goals, whether coordinates are passed, and how to move (missions/goals/run.sh)
@@ -971,6 +976,7 @@ The first line passes the coordinates of two goals to the robot's rule and surro
 | `--fence NUMBERS` | Goals to surround with a fence (for example `2`, `1,3`) | None |
 | `--g1 X Y` to `--g3 X Y`, `--none`, `--seed`, `--spacing`, `--world`, `--no-viewer` | As in three_goals | As in three_goals |
 | `--time-limit SECONDS` | Time-out | 900 for gridmap; for reactive, "number of goals × `--give-up` + 300" |
+| `--speed SPEED` | Forward speed limit [m/s] (0.05 up to the profile's `speed_limit`, 0.40 in Gazebo; on a real robot, up to the profile's `max_speed`). Below 0.20 m/s, timeouts such as the unreachable-frontier timeout are stretched in proportion. The environment variable `ROBOT_SPEED` does the same | `max_speed` in the robot profile (burger 0.20, MentorPi M1 0.15) |
 | `--robot NAME` | The robot placed in Gazebo: `turtlebot3_burger` or `mentorpi_m1_sim` (Hiwonder MentorPi M1). The world must be pentagon or five | `turtlebot3_burger` |
 | `--lang ja` | Show the messages (terminal, log window, log file) in Japanese. `--lang en` for English. The environment variable `GOALNAV_LANG` does the same | English |
 

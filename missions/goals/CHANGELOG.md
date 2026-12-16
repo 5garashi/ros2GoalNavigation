@@ -3,7 +3,7 @@
   概要 / Description: 統合したゴールのルールの版ごとの変更 / Changes in each version
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-16
-  版 / Version: 1.4.0
+  版 / Version: 1.5.0
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -11,6 +11,12 @@
 # 変更の記録 / Changelog（missions/goals）
 
 この区画の版は、リポジトリ全体の版（最上位の VERSION）とは別に数えます。
+
+## 1.5.0 — 2026-12-17
+
+- `--speed m/s`（共通。最上位の 2.5.0）で進む速さの上限を変えられるようにした。使った速さをログの `[配置]` に書く。目印を見直す位置に着けないときの時間（25 秒）は、0.20 m/s より遅いとき伸ばす。reactive で歩き回る速さも、`--speed` の 0.9 倍になる。
+  The forward speed limit can be set with `--speed SPEED` (m/s) (shared; repository 2.5.0). The speed used is written to `[setup]` in the log. Below 0.20 m/s, the timeout for reaching a viewpoint from which to re-check a marker (25 s) is stretched. The wandering speed of reactive also becomes 0.9 × `--speed`.
+
 
 ## 1.4.0 — 2026-12-17
 

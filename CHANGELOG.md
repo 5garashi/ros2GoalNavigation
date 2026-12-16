@@ -3,12 +3,18 @@
   概要 / Description: ros2GoalNavigation の版ごとの変更 / Changes in each version
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-13
-  版 / Version: 2.4.0
+  版 / Version: 2.5.0
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
 
 # 変更の記録 / Changelog
+
+## 2.5.0 — 2026-12-17
+
+- 進む速さの上限を、その回だけ変えられるようにした: `--speed m/s`（または環境変数 `ROBOT_SPEED`）。どの navigator.py にも、起動のスクリプトにも付けられる（common/robot_profile.py が `--robot` と同じく取り除く）。範囲は 0.05 m/s からロボットの設定の `speed_limit` まで（新しい項目。burger と mentorpi_m1_sim は 0.40。実物の設定には無く、設定の `max_speed` が上限のまま）。0.20 m/s より遅いときは、着けない境目をあきらめるまでの時間と、目印を見直す位置に着けないときの時間を、その分だけ伸ばす。使った速さをログの `[配置]` に書く。three_goals 1.4.0・goals 1.5.0・two_goals 1.3.0。tools/verify_robot_profile.py に `--speed` の確かめを足した。
+  The forward speed limit can now be set for a single run: `--speed SPEED` in m/s (or the environment variable `ROBOT_SPEED`). It can be given to any navigator.py and to the start scripts (common/robot_profile.py removes it from the arguments, just as it does `--robot`). The range is from 0.05 m/s up to `speed_limit` in the robot profile (a new key: 0.40 for burger and mentorpi_m1_sim; the real-robot profiles have none, so `max_speed` in the profile remains the cap). Below 0.20 m/s, the unreachable-frontier timeout and the timeout for reaching a viewpoint from which to re-check a marker are stretched in proportion. The speed used is written to `[setup]` in the log. three_goals 1.4.0, goals 1.5.0, two_goals 1.3.0. Added `--speed` checks to tools/verify_robot_profile.py.
+
 
 ## 2.4.0 — 2026-12-17
 
