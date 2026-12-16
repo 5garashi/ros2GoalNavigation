@@ -149,7 +149,7 @@ def main():
             "path = sys.argv[1]; sys.argv = sys.argv[1:]\n"
             "runpy.run_path(path, run_name='__main__')\n")
     for rule in ('navigators/gridmap/navigator.py', 'missions/goals/navigator.py'):
-        for lang, want in (('en', 'give the room world with --world'), ('ja', '--world で部屋の世界')):
+        for lang, want in (('en', 'specify the room world with --world'), ('ja', '--world で部屋の世界')):
             p = subprocess.run([sys.executable, '-c', nogz, os.path.join(ROOT, rule), '--robot', 'mentorpi_m1',
                                 '--lang', lang], capture_output=True, text=True, timeout=60, cwd=ROOT)
             msg = p.stdout + p.stderr

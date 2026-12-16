@@ -29,7 +29,7 @@ From [world.yaml](world.yaml) the robot's rule reads only the start point and th
 
 ## 3. Fitting it to your room
 
-- Change the size of the enclosure with `inner_circumradius` (centre to corner). The side is √2 times that.
+- Change the size of the enclosure with `inner_circumradius` (centre to corner). The side of the square is √2 times `inner_circumradius`.
 - Only regular polygons are supported for the walls. For a rectangular room, describe a square that fits inside.
 - Make the walls and poles taller than the robot's LiDAR (`lidar_height` in `robots/<name>.yaml`).
 - Only heading (`yaw`) 0 is supported for the start point.

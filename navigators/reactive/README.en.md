@@ -27,20 +27,20 @@ Diagrams (state transitions, sequence diagram, flowchart, how free directions ar
 | Item | Known? | Explanation |
 | :--- | :--- | :--- |
 | Goal position | Yes | Given as coordinates by the program (random, or `--goal`) |
-| Start point | Yes | Read from `spawn` in the world's world.yaml |
-| Its current position | Works it out | Adds up the distance from /odom and the heading from /imu, starting from the start point (dead reckoning). Drift accumulates until restart |
+| Start point | Yes | Read from `spawn` in the world's `world.yaml` file |
+| Its current position | Estimated by the robot | Estimates its position by dead reckoning from the start point, using the distance travelled from `/odom` and the heading from `/imu`. Drift accumulates until restart |
 | Shapes and positions of the building and pillars | No | No map is used while driving |
-| Obstacles in front of it | Sees them at the moment | Every 0.1 s it measures the distances all around (360°) with /scan and looks for a free direction. What it sees is not remembered |
+| Obstacles in front of it | Detected in real time | Every 0.1 s it measures the distances all around (360°) with /scan and looks for a free direction. What it sees is not remembered |
 | Experience from earlier runs | Not kept | However often it runs, its behaviour does not change (no learning) |
 
-The world.yaml shape (inside of the walls, pillars) is used only when picking a goal, so that goals are not placed inside pillars or outside the walls. It is not used while driving.
+The world geometry defined in `world.yaml` (inside of the walls, pillars) is used only when picking a goal, so that goals are not placed inside pillars or outside the walls. It is not used while driving.
 
 ## How it moves
 
 Every 0.1 s (simulation time) it repeats:
 
 1. **Find its position**: add up the distance from /odom and the heading from /imu to get the current position and heading.
-2. **Check for arrival**: within 0.12 m of the goal, stop, show the time and finish.
+2. **Check for arrival**: when less than 0.12 m from the goal, stop, show the time and finish.
 3. **Look for a free direction**: from the /scan points, look for a direction in which a corridor as wide as the robot plus a margin (0.41 m) is free of obstacles, starting from the goal direction (up to 120° to each side, in 5° steps). Points belonging to the goal marker pole (within 10 cm of the goal) are ignored.
 4. **Move**: if the chosen direction is more than 10° off, turn on the spot; otherwise drive at a speed suited to the free space ahead and the distance to the goal (at most 0.20 m/s). The speed is not changed abruptly (to avoid wheel slip).
 5. **If stuck**: if it cannot get closer for 20 s, back up a little and turn. If it has not arrived after 300 s, give up and stop.
@@ -64,14 +64,14 @@ From the top-level [scripts/goal_demo.sh](../../scripts/goal_demo.sh), add `--na
 
 Exit codes: 0 arrived, 1 timed out, 2 could not start (no world, no /odom, or something else is sending /cmd_vel).
 
-## Problems met while building it
+## Problems encountered during development
 
 | What happened | Cause | Remedy |
 | :--- | :--- | :--- |
 | The position judged as "arrived" was 0.9 m off the true position | Turning while driving made the wheels slip, so the odom heading drifted | Turn slowly on the spot for large heading changes; change speed gradually |
 | It kept circling the goal (heading 86° off) | With wheels alone, slip during turns makes the heading drift | Take the heading from /imu |
 | It kept circling about 0.2 m short of the goal | The laser saw the goal marker pole as an obstacle | Ignore points within 10 cm of the goal |
-| Continuing without restarting, it headed somewhere other than the goal | It inherited the accumulated odom drift (4.5 m) | goal_demo.sh restarts every time |
+| Continuing without restarting, it headed somewhere other than the goal | It inherited the accumulated odom drift (4.5 m) | goal_demo.sh starts a fresh simulation for each run |
 
 ## What it cannot do
 

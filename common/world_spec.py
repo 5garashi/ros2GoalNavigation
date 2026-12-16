@@ -122,7 +122,7 @@ def random_goal(spec, start, rng, margin, min_dist):
         if math.hypot(p[0] - start[0], p[1] - start[1]) < min_dist:
             continue
         return p
-    raise RuntimeError(tr('ゴールを置ける場所が見つかりませんでした', 'Found no place to put the goal'))
+    raise RuntimeError(tr('ゴールを置ける場所が見つかりませんでした', 'Could not find a place for the goal'))
 
 
 def detect(tries=4):

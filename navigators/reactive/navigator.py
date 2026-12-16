@@ -71,7 +71,7 @@ class ReactiveNavigator(nav_base.BaseNavigator):
         if mode == self.mode:
             return
         if mode == 'narrow':
-            self.log('回避', tr('どの向きも狭いため、いちばん空いている向きへその場で回ります', 'Every direction is narrow, so turning on the spot toward the most open one'))
+            self.log('回避', tr('どの向きも狭いため、いちばん空いている向きへその場で回ります', 'Little clearance in every direction, so turning in place toward the most open one'))
         elif mode == 'avoid':
             side = tr('左', 'left') if wrap(choice - bearing) > 0 else tr('右', 'right')
             self.log('回避', tr(f'ゴールの方向がふさがっているため、{side}へ {abs(math.degrees(wrap(choice - bearing))):.0f}° '

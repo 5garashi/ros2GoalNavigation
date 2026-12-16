@@ -3,7 +3,7 @@
   概要 / Description: ROS 2 でゴールを探して向かうロボットのルールを、WSL2 上の Gazebo シミュレーションで学ぶ環境の説明と使い方
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-13
-  版 / Version: 2.2.0
+  版 / Version: 2.2.1
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -896,6 +896,7 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/scri
 | `--time-limit 秒` | この時間（シミュレーション時間）で着かなければ、時間切れで止める | 300 |
 | `--no-viewer` | ログを見る窓を開かない | 開く |
 | `--robot 名前` | Gazebo に置くロボット。`turtlebot3_burger` か `mentorpi_m1_sim`（Hiwonder MentorPi M1）。世界は pentagon か five | `turtlebot3_burger` |
+| `--lang ja` | 表示（ターミナル・ログの窓・ログのファイル）を日本語にする。`--lang en` で英語。環境変数 `GOALNAV_LANG` でも同じ | 英語 |
 
 - **例の 1 行目**: 「5」の世界で、explore が乱数の種 3 のゴールを探します。300 秒で着かなければ止めます。
 - **例の 2 行目**: 正五角形の世界で、gridmap が (1.5, 1.0) のゴールへ向かいます。ログの窓は開きません。
@@ -916,6 +917,7 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/miss
 | `--g1 X Y`・`--g2 X Y` | G1・G2 を、この位置（世界の座標、単位 m）に置く。2 つは一緒に指定する。座標はロボットのルールに渡さない | ランダム |
 | `--time-limit 秒` | この時間（シミュレーション時間）で完了しなければ、時間切れで止める | 600 |
 | `--no-viewer` | ログを見る窓を開かない | 開く |
+| `--lang ja` | 表示（ターミナル・ログの窓・ログのファイル）を日本語にする。`--lang en` で英語。環境変数 `GOALNAV_LANG` でも同じ | 英語 |
 
 - **例の 1 行目**: 「5」の世界で、乱数の種 1 の配置で、G1 → G2 の順にタッチさせます。
 - **例の 2 行目**: G1 を (0.3, 2.1)、G2 を (0.7, −2.0) に置きます。ログの窓は開きません。
@@ -938,6 +940,7 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/miss
 | `--spacing m` | G2・G3 の棒の間（中心から中心、単位 m）。0.10〜0.25 | 0.20 |
 | `--time-limit 秒` | この時間（シミュレーション時間）で終わらなければ、時間切れで止める | 900 |
 | `--no-viewer` | ログを見る窓を開かない | 開く |
+| `--lang ja` | 表示（ターミナル・ログの窓・ログのファイル）を日本語にする。`--lang en` で英語。環境変数 `GOALNAV_LANG` でも同じ | 英語 |
 
 - **例の 1 行目**: 「5」の世界で、乱数の種 3 の配置で、棒の間を 10 cm にして、置かれたゴールに順にタッチさせます。
 - **例の 2 行目**: G1 を (0.3, 2.1)、G3 を (0.5, −1.5) に置き、G2 は置きません。G2 を飛ばして G1 → G3 の順にタッチするかを試せます。ログの窓は開きません。
@@ -967,6 +970,7 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/miss
 | `--g1 X Y`〜`--g3 X Y`・`--none`・`--seed`・`--spacing`・`--world`・`--no-viewer` | three_goals と同じ | three_goals と同じ |
 | `--time-limit 秒` | 時間切れ | gridmap は 900、reactive は「ゴールの数 × `--give-up` + 300」 |
 | `--robot 名前` | Gazebo に置くロボット。`turtlebot3_burger` か `mentorpi_m1_sim`（Hiwonder MentorPi M1）。世界は pentagon か five | `turtlebot3_burger` |
+| `--lang ja` | 表示（ターミナル・ログの窓・ログのファイル）を日本語にする。`--lang en` で英語。環境変数 `GOALNAV_LANG` でも同じ | 英語 |
 
 今までの課題との対応と、くわしい決まりは [missions/goals/README.md](missions/goals/README.md) にあります。
 
@@ -981,6 +985,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File C:\5garashi.com.programs\ros
 | `-Path ファイル` | 見るログのファイル（必ず指定する） | — |
 | `-NoStatus` | 2 秒ごとの `[状態]` の行を出さない | 出す |
 | `-AutoClose` | `[終了]` の行まで出したら、15 秒で窓を閉じる | Enter を押すまで開いておく |
+| `-Lang ja` | 窓そのものの案内を日本語にする（ログの行は書かれたとおりに出す） | `en` |
 
 ### 自動で確かめる（Ubuntu の中で）
 

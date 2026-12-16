@@ -94,7 +94,7 @@ def actions(x, y, use_sim_time):
             Node(package='robot_state_publisher', executable='robot_state_publisher', output='screen',
                  parameters=[{'use_sim_time': True, 'robot_description': _mentorpi_urdf()}]),
         ]
-    raise RuntimeError(tr(f'gz_model {model} を置く方法がありません (common/robot_spawn.py)', f'No way to place gz_model {model} (common/robot_spawn.py)'))
+    raise RuntimeError(tr(f'gz_model {model} を置く方法がありません (common/robot_spawn.py)', f'No spawn method for gz_model {model} (common/robot_spawn.py)'))
 
 
 def resource_path():

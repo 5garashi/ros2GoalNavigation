@@ -3,7 +3,7 @@
   概要 / Description: ROS 2 学習環境の確かめ方
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-13
-  版 / Version: 2.2.0
+  版 / Version: 2.2.1
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -157,6 +157,7 @@ OPTS="--count 3" bash missions/goals/verify.sh five 3
 | 2026-12-16 | 1.18.0 | Gazebo の MentorPi M1 を足した後: 2-2.（33 項目）。2-3.（ROBOT_PROFILE=mentorpi_m1_sim）の 4 つ。TurtleBot3 で verify_sim five、verify_nav gridmap five 1、three_goals の verify.sh five 3、goals の verify.sh `--count 3` five 3 | すべて OK。MentorPi: gridmap 32.8 秒、reactive 34.2 秒、explore 56.7 秒で到着（差 0.104 m）、goals 完了 135.0 秒。TurtleBot3: gridmap 24.8 秒、three_goals 完了 112.5 秒、goals 完了 109.6 秒。手で動かすと、MentorPi は前進 0.40 m（指令どおり）、その場で回る速さは指令の約 8 割（メカナムの滑り） |
 | 2026-12-16 | 2.0.0 | 新しい置き場所（ros2GoalNavigation）で: verify_robot_profile、verify_sim five、gridmap（five、種 1）、three_goals（five、種 3）、gridmap（five、種 1、`ROBOT_PROFILE=mentorpi_m1_sim`） | すべて `RESULT: OK`。three_goals は審判の判定で完了（G1 → G2 → G3、110.4 秒） |
 | 2026-12-16 | 2.2.0 | 表示の言語（英語が省略時、`--lang ja`）: verify_robot_profile、verify_sim five、gridmap・explore（five、種 1）、two_goals（種 1）、three_goals（種 3）を英語で。goals（種 3）を英語と日本語で | すべて RESULT: OK。ログの印・結果の行が英語と日本語で切り替わることを確かめた |
+| 2026-12-16 | 2.2.1 | 訳の見直しの反映（表示の文言と README）: verify_robot_profile、Python のコンパイル、全シェルの bash -n、md の相対リンク | すべて OK（リンク切れ 0）。Gazebo は流していない（文言だけの変更のため） |
 
 ---
 

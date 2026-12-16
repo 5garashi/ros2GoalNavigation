@@ -3,7 +3,7 @@
   概要 / Description: 統合したゴールのルールの版ごとの変更 / Changes in each version
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-16
-  版 / Version: 1.3.0
+  版 / Version: 1.3.1
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -11,6 +11,11 @@
 # 変更の記録 / Changelog（missions/goals）
 
 この区画の版は、リポジトリ全体の版（最上位の VERSION）とは別に数えます。
+
+## 1.3.1 — 2026-12-16
+
+- 英語の表示と英語版 README の訳を、Codex の見直しに沿って直した（言い回しと用語。動きは変わらない）。
+  Revised the English messages and the English README after a translation review by Codex (wording and terms only; behaviour unchanged).
 
 ## 1.3.0 — 2026-12-16
 

@@ -71,7 +71,7 @@ class Referee:
                         self.log('審判', tr(f'G{k} にタッチ (経過 {t:.1f} 秒、本当の位置 ({x:.2f}, {y:.2f})){rest}', f'G{k} touched (elapsed {t:.1f} s, true position ({x:.2f}, {y:.2f})){rest}'))
                     elif i > self.next:
                         self.early.append((k, t))
-                        self.log('審判', tr(f'G{k} に順番より先にタッチ (経過 {t:.1f} 秒)。数えません', f'G{k} touched out of order (elapsed {t:.1f} s). Not counted'))
+                        self.log('審判', tr(f'G{k} に順番より先にタッチ (経過 {t:.1f} 秒)。数えません', f'G{k} touched before its turn (elapsed {t:.1f} s). Not counted'))
                 if now_in:
                     self.inside.add(k)
                 else:

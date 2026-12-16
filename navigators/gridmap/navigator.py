@@ -136,7 +136,7 @@ class GridNavigator(nav_base.BaseNavigator):
         ok = (ix >= 0) & (ix < N) & (iy >= 0) & (iy < N)
         free = np.zeros((N, N), bool)
         free[iy[ok], ix[ok]] = True
-        # 当たった升目。ゴールの目印の棒は除く / hit cells, except the goal marker's pole
+        # 当たった升目。ゴールの目印の棒は除く / hit cells, except the goal markerer's pole
         hx = ox + r[hit] * ca[hit]
         hy = oy + r[hit] * sa[hit]
         mk = self.marker_o()
@@ -245,7 +245,7 @@ class GridNavigator(nav_base.BaseNavigator):
         return self.goal_o
 
     def marker_o(self):
-        """The point whose scan hits are not obstacles (the goal marker's pole), or None."""
+        """The point whose scan hits are not obstacles (the goal markerer's pole), or None."""
         return self.goal_o
 
     # ---- 走らせる / drive -------------------------------------------------------------
@@ -270,7 +270,7 @@ class GridNavigator(nav_base.BaseNavigator):
 
     def forget_map(self):
         self.forgets += 1
-        self.log('地図', tr(f'{LOST_TIME:.0f} 秒で {LOST_MOVE} m も進めなかったため、地図を消して見直します ({self.forgets} 回目)', f'Moved less than {LOST_MOVE} m in {LOST_TIME:.0f} s, so clearing the map and starting over (time {self.forgets})'))
+        self.log('地図', tr(f'{LOST_TIME:.0f} 秒で {LOST_MOVE} m も進めなかったため、地図を消して見直します ({self.forgets} 回目)', f'Moved less than {LOST_MOVE} m in {LOST_TIME:.0f} s, so clearing and rebuilding the map (reset {self.forgets})'))
         self.plan_why = tr('地図を消した後', 'after clearing the map')
         self.score[:] = 0
         self.blocked[:] = False

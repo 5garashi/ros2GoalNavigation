@@ -273,7 +273,7 @@ class GoalsNavigator(explore.ExploreNavigator):
         if k is None:
             return tr('終わり', 'finished')
         if self.view_pt is not None:
-            return tr(f'G{k}の本数を確かめる', f'check G{k} poles')
+            return tr(f'G{k}の本数を確かめる', f'count G{k} poles')
         return tr(f'G{k}へ向かう', f'to G{k}') if self.known(k) else tr(f'G{k}を探す', f'find G{k}')
 
     # ---- gridmap の差し替え / gridmap hooks -------------------------------------------
@@ -293,7 +293,7 @@ class GoalsNavigator(explore.ExploreNavigator):
         self.explored_all = False
         self.retried = False
         self.none_since = None
-        self.log('地図', tr('見つけたゴールの位置は覚えています', 'Keeping the positions of the goals found'))
+        self.log('地図', tr('見つけたゴールの位置は覚えています', 'Keeping the positions of the goals already found'))
 
     # ---- 棒の見分け / pole grouping -----------------------------------------------------
     def detect_pole(self):
@@ -435,9 +435,9 @@ class GoalsNavigator(explore.ExploreNavigator):
                     self.log('棒', tr(f'G{k} の棒 ({markers.LABELS[k]}) が、渡された座標 {self.w(g)} から '
                      f'{math.hypot(c.x - g[0], c.y - g[1]):.2f} m の {self.w((c.x, c.y))} に見えました。'
                      '棒の位置に合わせます',
-                     f'The poles of G{k} ({markers.LABELS[k]}) were seen at {self.w((c.x, c.y))}, '
-                     f'{math.hypot(c.x - g[0], c.y - g[1]):.2f} m from the coordinates passed {self.w(g)}. '
-                     'Using the pole position'))
+                     f'The marker of G{k} ({markers.LABELS[k]}) was seen at {self.w((c.x, c.y))}, '
+                     f'{math.hypot(c.x - g[0], c.y - g[1]):.2f} m from the coordinates given {self.w(g)}. '
+                     'Using the marker position'))
                     break
 
     def classify(self):
@@ -460,7 +460,7 @@ class GoalsNavigator(explore.ExploreNavigator):
                     self.warned.add((m, id(c)))
                     self.log('注意', tr(f'G{m} らしい目印が別の場所 {self.w((c.x, c.y))} にも見えました。'
                      f'先に見つけた {self.w((other.x, other.y))} を G{m} とします',
-                     f'A mark like G{m} was also seen at another place {self.w((c.x, c.y))}. '
+                     f'Another possible G{m} marker was seen at {self.w((c.x, c.y))}. '
                      f'Keeping {self.w((other.x, other.y))}, found first, as G{m}'))
                 continue
             old = c.kind
@@ -468,12 +468,12 @@ class GoalsNavigator(explore.ExploreNavigator):
                 del self.by_kind[old]
             c.kind = m
             self.by_kind[m] = c
-            seen = tr(f'{m} 本並んで {c.n[m]} 回見えた', f'seen as {m} pole{"s" if m != 1 else ""} in a row {c.n[m]} times')
+            seen = tr(f'{m} 本並んで {c.n[m]} 回見えた', f'observations as {m} pole{"s" if m != 1 else ""} side by side: {c.n[m]}')
             if old is not None and old > 0:
                 self.log('見直し', tr(f'G{old} と思っていた目印は G{m} でした ({seen})。位置 {self.w((c.x, c.y))}'
                      + (f'。G{old} にはタッチ済みと判断していました' if old in self.touched else ''),
-                     f'The mark taken for G{old} is G{m} ({seen}). Position {self.w((c.x, c.y))}'
-                     + (f'. G{old} had been judged as touched' if old in self.touched else '')))
+                     f'The marker taken for G{old} is G{m} ({seen}). Position {self.w((c.x, c.y))}'
+                     + (f'. The robot had already recorded G{old} as touched' if old in self.touched else '')))
                 if old in self.touched:
                     self.undo_touch(old)
                 self.view_ok.discard(id(c))
@@ -483,7 +483,7 @@ class GoalsNavigator(explore.ExploreNavigator):
                 turn = self.current()
                 note = ''
                 if turn is not None and m > turn:
-                    note = tr('。順番がまだなので、位置を覚えて近づきません', '. Not its turn yet, so remembering the position and not going near it')
+                    note = tr('。順番がまだなので、位置を覚えて近づきません', '. Not its turn yet, so saving its position and not going near it')
                 elif m in self.touched or m in self.missing or m in self.unreachable or (turn is None or m < turn):
                     note = tr('。順番は過ぎています', '. Its turn has passed')
                 self.log('発見', tr(f'G{m}（{markers.LABELS[m]}）を見つけました: 位置 {self.w((c.x, c.y))}、{seen}{note}', f'Found G{m} ({markers.LABELS[m]}): position {self.w((c.x, c.y))}, {seen}{note}'))
@@ -542,7 +542,7 @@ class GoalsNavigator(explore.ExploreNavigator):
         if el > self.time_limit:
             self.send(0, 0, ramp=False)
             self.done = 'timeout'
-            self.log('停止', tr(f'{self.time_limit:.0f} 秒たっても終わらなかったため、止めました', f'Not finished after {self.time_limit:.0f} s, so stopped'))
+            self.log('停止', tr(f'{self.time_limit:.0f} 秒たっても終わらなかったため、止めました', f'Stopped: not finished within {self.time_limit:.0f} s'))
             return
         if t - self.last_print >= STATUS_EVERY:
             self.last_print = t
@@ -558,7 +558,7 @@ class GoalsNavigator(explore.ExploreNavigator):
         true = []
         for k in GOALS:
             g = self.goals_o[k]
-            true.append(f'G{k} {math.hypot(g[0] - x, g[1] - y):.2f} m' if g else tr(f'G{k} 無し', f'G{k} none'))
+            true.append(f'G{k} {math.hypot(g[0] - x, g[1] - y):.2f} m' if g else tr(f'G{k} 無し', f'G{k}: not placed'))
         plans = tr(f'計画 {self.plans} 回  ', f'plans {self.plans}  ') if NAV == 'gridmap' else ''
         who = '' if KNOWN else tr('(ロボットは知らない) ', '(unknown to the robot) ')
         self.log('状態', tr(f'{self.phase():8s}  推定位置 {self.w((x, y))}  位置の分かったゴール {found}  '
@@ -619,18 +619,18 @@ class GoalsNavigator(explore.ExploreNavigator):
 
         if goal is not None:
             self.none_since = None
-            how = (tr('渡された座標', 'coordinates passed') if KNOWN and k not in self.refined
-               else tr('見つけた位置', 'position found') if not KNOWN else tr('棒に合わせた位置', 'position matched to the poles'))
+            how = (tr('渡された座標', 'coordinates given') if KNOWN and k not in self.refined
+               else tr('見つけた位置', 'position found') if not KNOWN else tr('棒に合わせた位置', 'position adjusted to the poles'))
             self.announce(('go', k), '目標', tr(f'G{k} へ向かいます: {how} {self.w(goal)}', f'Heading for G{k}: {how} {self.w(goal)}'))
             if not self.checked(k, t):
                 self.move_to(t, new_scan)
                 return
             if math.hypot(goal[0] - x, goal[1] - y) < TOUCH_ROBOT:
                 self.touched[k] = self.el()
-                basis = (tr('棒の位置で判断', 'judged by the pole position') if (not KNOWN or k in self.refined) else tr('渡された座標で判断', 'judged by the coordinates passed'))
+                basis = (tr('棒の位置で判断', 'based on the pole position') if (not KNOWN or k in self.refined) else tr('渡された座標で判断', 'based on the coordinates given'))
                 self.log('タッチ', tr(f'G{k} にタッチしたと判断しました ({basis}): 推定位置 {self.w((x, y))}、'
                      f'G{k} の位置 {self.w(goal)}',
-                     f'Judged that G{k} was touched ({basis}): estimated position {self.w((x, y))}, '
+                     f'The robot judged that it touched G{k} ({basis}): estimated position {self.w((x, y))}, '
                      f'position of G{k} {self.w(goal)}'))
                 self.next_stage(t)
                 return
@@ -656,7 +656,7 @@ class GoalsNavigator(explore.ExploreNavigator):
                 self.log('探索', tr(f'境目 {self.w(self.frontier)} に {explore.FRONTIER_GIVEUP:.0f} 秒で着けないため、'
                      'あきらめます',
                      f'Cannot reach the frontier {self.w(self.frontier)} in {explore.FRONTIER_GIVEUP:.0f} s, '
-                     'so giving it up'), echo=False)
+                     'so abandoning it'), echo=False)
                 self.failed.append(self.frontier)
                 self.frontier = None
             elif near:
@@ -671,7 +671,7 @@ class GoalsNavigator(explore.ExploreNavigator):
         if self.frontier is None:
             if self.none_since is None:
                 self.none_since = t
-                self.log('探索', tr('見ていない所の境目が見つかりません。その場で見回して確かめます', 'No frontier with unseen space. Looking around on the spot to make sure'))
+                self.log('探索', tr('見ていない所の境目が見つかりません。その場で見回して確かめます', 'No frontier bordering unexplored space. Turning in place to make sure'))
             if t - self.none_since < NONE_WAIT:
                 self.watch_progress(t)
                 self.send(0.0, 0.5)
@@ -679,17 +679,17 @@ class GoalsNavigator(explore.ExploreNavigator):
             if self.failed and not self.retried:
                 self.retried = True
                 self.none_since = None
-                self.log('探索', tr(f'着けずにあきらめた境目 {len(self.failed)} 個を、もう一度確かめます', f'Checking again the {len(self.failed)} frontiers given up before'))
+                self.log('探索', tr(f'着けずにあきらめた境目 {len(self.failed)} 個を、もう一度確かめます', f'Rechecking the frontiers given up as unreachable: {len(self.failed)}'))
                 self.failed = []
                 return
             self.explored_all = True
-            self.log('探索', tr('全域を調べ終えました（見ていない所の境目がありません）', 'Searched the whole area (no frontier with unseen space left)'))
+            self.log('探索', tr('全域を調べ終えました（見ていない所の境目がありません）', 'Searched the whole area (no frontier bordering unexplored space left)'))
             self.skip(k, tr('全域を調べ終えた', 'searched the whole area'))
             return
         self.none_since = None
         self.drive(t, new_scan)
         if self.no_path:
-            self.log('探索', tr(f'境目 {self.w(self.frontier)} への道がないため、あきらめます', f'No path to the frontier {self.w(self.frontier)}, so giving it up'), echo=False)
+            self.log('探索', tr(f'境目 {self.w(self.frontier)} への道がないため、あきらめます', f'No path to the frontier {self.w(self.frontier)}, so abandoning it'), echo=False)
             self.failed.append(self.frontier)
             self.frontier = None
 
@@ -720,8 +720,8 @@ class GoalsNavigator(explore.ExploreNavigator):
             return
         self.give_up(k, tr(f'まだ見ていない所を通れるとしても、道がない状態が {NOPATH_WAIT:.0f} 秒続いた（地図を作り直しても同じ）。'
                          'まわりを壁で囲まれている',
-                         f'no path for {NOPATH_WAIT:.0f} s even when unseen space counts as passable (same after rebuilding the map). '
-                         'It is walled in'))
+                         f'no path for {NOPATH_WAIT:.0f} s even when unexplored space is treated as passable, also after rebuilding the map. '
+                         'The goal is surrounded by walls'))
 
     # ---- 地図なしで動く / moving without a map -------------------------------------------
     def points(self, ignore=None):
@@ -748,7 +748,7 @@ class GoalsNavigator(explore.ExploreNavigator):
             self.r_best, self.r_best_t = dist, t + 3.0
             self.log('行き詰まり', tr(f'{ESCAPE_TIME:.0f} 秒近づけなかったため、少し下がって'
                          f'{"左" if self.escape_turn > 0 else "右"}へ向きを変えます (目指す点まで {dist:.2f} m)',
-                         f'No progress for {ESCAPE_TIME:.0f} s, so backing up a little and turning '
+                         f'No progress toward the target for {ESCAPE_TIME:.0f} s, so backing up a little and turning '
                          f'{"left" if self.escape_turn > 0 else "right"} ({dist:.2f} m to the target)'))
         if self.escape_until is not None:
             if t < self.escape_until - 1.5:
@@ -802,7 +802,7 @@ class GoalsNavigator(explore.ExploreNavigator):
             self.w_until = t + random.uniform(*WANDER_STRAIGHT)
         front = fl(pts, 0.0, WANDER_FREE)
         if front < WANDER_FRONT or t > self.w_until:
-            why = tr('壁が近づいた', 'a wall came close') if front < WANDER_FRONT else tr('しばらくまっすぐ進んだ', 'went straight for a while')
+            why = tr('壁が近づいた', 'the robot came close to a wall') if front < WANDER_FRONT else tr('しばらくまっすぐ進んだ', 'went straight for a while')
             free = [math.radians(d) for d in range(-180, 180, 15)
                     if abs(math.radians(d)) > math.radians(30) and fl(pts, math.radians(d), WANDER_FREE) >= WANDER_FREE - 1e-6]
             if not free:
@@ -810,7 +810,7 @@ class GoalsNavigator(explore.ExploreNavigator):
             a = random.choice(free)
             self.w_heading = wrap(yaw + a)
             self.w_state = 'turn'
-            self.log('歩き回り', tr(f'{why}ので、ランダムに選んだ向き（今から {math.degrees(a):+.0f}°）へ変えます', f'{why}, so turning to a random direction ({math.degrees(a):+.0f}° from now)'), echo=False)
+            self.log('歩き回り', tr(f'{why}ので、ランダムに選んだ向き（今から {math.degrees(a):+.0f}°）へ変えます', f'{why}, so turning in a random direction ({math.degrees(a):+.0f}° from the current heading)'), echo=False)
             self.send(0.0, 0.0)
             return
         self.send(WANDER_V * min(1.0, (front - ROBOT_R) / 0.5), 0.0)
@@ -853,8 +853,8 @@ class GoalsNavigator(explore.ExploreNavigator):
             self.view_ok.add(id(c))
             self.log('確認', tr(f'G{k} の本数を、向きが {math.degrees(c.span()):.0f}° 違う所から確かめました: '
                      f'{c.m} 本 (近くで {len(c.views)} 回見た)',
-                     f'Checked the poles of G{k} from directions {math.degrees(c.span()):.0f}° apart: '
-                     f'{c.m} pole{"s" if c.m != 1 else ""} (seen {len(c.views)} times nearby)'))
+                     f'Counted the poles of G{k} from viewing directions {math.degrees(c.span()):.0f}° apart: '
+                     f'{c.m} pole{"s" if c.m != 1 else ""} (close-up observations: {len(c.views)})'))
             self.end_view()
             return True
         if self.view_pt is None:
@@ -869,7 +869,7 @@ class GoalsNavigator(explore.ExploreNavigator):
                 self.log('注意', tr(f'G{k} を別の向きから見られませんでした (広がり {math.degrees(c.span()):.0f}°)。'
                      f'{c.m} 本として進みます',
                      f'Could not see G{k} from another direction (spread {math.degrees(c.span()):.0f}°). '
-                     f'Going on with {c.m} pole{"s" if c.m != 1 else ""}'))
+                     f'Going on, assuming {c.m} pole{"s" if c.m != 1 else ""}'))
                 self.view_ok.add(id(c))
                 self.end_view()
                 return True
@@ -894,8 +894,8 @@ class GoalsNavigator(explore.ExploreNavigator):
         if self.view_side == 1:
             self.log('確認', tr(f'G{k} らしい目印 ({c.m} 本) に近づきました。棒が重なって隠れていないか確かめるため、'
                      f'横の {self.w(p)} へ回って、別の向きから見ます',
-                     f'Near a mark like G{k} ({c.m} pole{"s" if c.m != 1 else ""}). To check that no pole is hidden behind another, '
-                     f'moving to the side point {self.w(p)} to look from another direction'))
+                     f'Near a possible G{k} marker ({c.m} pole{"s" if c.m != 1 else ""}). To check that no pole is hidden behind another, '
+                     f'moving sideways to {self.w(p)} to look from another direction'))
 
     def end_view(self):
         self.view_pt = None
@@ -910,7 +910,7 @@ class GoalsNavigator(explore.ExploreNavigator):
         if self.stage > back:
             self.stage = back
         self.begin_stage(self.now())
-        self.log('取り消し', tr(f'G{old} へのタッチを取り消します (その目印は G{old} ではなかった)。G{old} を探し直します', f'Cancelling the touch of G{old} (that mark was not G{old}). Searching for G{old} again'))
+        self.log('取り消し', tr(f'G{old} へのタッチを取り消します (その目印は G{old} ではなかった)。G{old} を探し直します', f'Removing the recorded touch of G{old} (that marker was not G{old}). Searching for G{old} again'))
 
     def begin_stage(self, t):
         self.stage_t = t
@@ -948,7 +948,7 @@ class GoalsNavigator(explore.ExploreNavigator):
         rest = ''.join([tr(f'（{miss} は無し）', f' ({miss} missing)') if miss else '', tr(f'（{unr} は行けない）', f' ({unr} unreachable)') if unr else ''])
         if not self.touched:
             self.done = 'no_goals'
-            self.log('停止', tr('タッチできるゴールが 1 つもありませんでした。ここで停止します', 'There was no goal to touch. Stopping here') + rest)
+            self.log('停止', tr('タッチできるゴールが 1 つもありませんでした。ここで停止します', 'No goal could be touched. Stopping here') + rest)
         else:
             order = ' → '.join(f'G{k}' for k in sorted(self.touched))
             self.done = 'reached'
@@ -1008,25 +1008,25 @@ def pick_goals(spec, start, rng, all_present):
             goals[k] = g
         if ok:
             return goals, angles
-    raise RuntimeError(tr('ゴールを置ける場所が見つかりませんでした', 'Found no place to put the goals'))
+    raise RuntimeError(tr('ゴールを置ける場所が見つかりませんでした', 'Could not find a place for the goals'))
 
 
 def main():
     global GOALS, KNOWN, NAV, WANDER, GIVE_UP
-    ap = argparse.ArgumentParser(description=tr('ゴールの数・置き方・座標を渡すか・動き方を選び、行けるゴールに G1→G2→G3 の順にタッチする', 'Choose the number of goals, the layout, whether to pass coordinates and the driving style, and touch the reachable goals in the order G1->G2->G3'))
+    ap = argparse.ArgumentParser(description=tr('ゴールの数・置き方・座標を渡すか・動き方を選び、行けるゴールに G1→G2→G3 の順にタッチする', 'Choose the number of goals, the layout, whether to pass coordinates and the navigation strategy, and touch the reachable goals in the order G1->G2->G3'))
     ap.add_argument('--count', type=int, default=3, choices=(1, 2, 3), help=tr('ゴールの数 (G1〜GN)。省略時 3', 'number of goals (G1 to GN), default 3'))
     ap.add_argument('--all-present', action='store_true', help=tr('ゴールを必ず置く (省略時は、それぞれ 70%% の確率で置く)', 'always place every goal (default: each with a 70%% chance)'))
     ap.add_argument('--known', action='store_true', help=tr('置いたゴールの座標を、ロボットのルールに渡す', 'pass the coordinates of the placed goals to the rule'))
     ap.add_argument('--no-pole', action='store_true', help=tr('棒を置かず、床の円だけにする (--known のときだけ)', 'no poles, only circles on the floor (with --known only)'))
-    ap.add_argument('--nav', choices=('gridmap', 'reactive'), default='gridmap', help=tr('動き方。省略時 gridmap', 'driving style, default gridmap'))
+    ap.add_argument('--nav', choices=('gridmap', 'reactive'), default='gridmap', help=tr('動き方。省略時 gridmap', 'navigation strategy, default gridmap'))
     ap.add_argument('--wander', choices=('random', 'wall'), default='random',
-                    help=tr('reactive で探すときの歩き回り方: random (ランダムに進む) / wall (壁に沿って進む)。省略時 random', 'how reactive wanders while searching: random (random walk) / wall (wall following), default random'))
+                    help=tr('reactive で探すときの歩き回り方: random (ランダムに進む) / wall (壁に沿って進む)。省略時 random', 'how the robot wanders while searching with reactive: random (random walk) / wall (wall following), default random'))
     ap.add_argument('--give-up', type=float, default=GIVE_UP,
-                    help=tr('reactive で、1 つのゴールに使う時間の上限 [s]。過ぎたら「無い」か「行けない」とみなす。省略時 300', 'with reactive, time limit per goal [s]; after it the goal counts as missing or unreachable, default 300'))
+                    help=tr('reactive で、1 つのゴールに使う時間の上限 [s]。過ぎたら「無い」か「行けない」とみなす。省略時 300', 'with reactive, time limit per goal [s]; after the limit the goal is treated as missing or unreachable, default 300'))
     ap.add_argument('--fence', default='', help=tr('塀で囲むゴールの番号 (例: 2 や 1,3)', 'numbers of the goals to fence in (for example 2 or 1,3)'))
     ap.add_argument('--seed', type=int, help=tr('乱数の種 (同じ値で同じ配置)', 'random seed (the same value gives the same layout)'))
     for k in (1, 2, 3):
-        ap.add_argument(f'--g{k}', type=float, nargs=2, metavar=('X', 'Y'), help=tr(f'G{k} を置く (世界の座標 [m])', f'place G{k} at (world coordinates [m])'))
+        ap.add_argument(f'--g{k}', type=float, nargs=2, metavar=('X', 'Y'), help=tr(f'G{k} を置く (世界の座標 [m])', f'place G{k} at this position (world coordinates [m])'))
     ap.add_argument('--none', action='store_true', help=tr('ゴールを 1 つも置かない', 'place no goal at all'))
     ap.add_argument('--spacing', type=float, default=markers.SPACING,
                     help=tr(f'G2・G3 の棒の間 (中心から中心) [m]。{SPACING_RANGE[0]}〜{SPACING_RANGE[1]}、省略時 {markers.SPACING}', f'spacing of the G2 and G3 poles (center to center) [m], {SPACING_RANGE[0]} to {SPACING_RANGE[1]}, default {markers.SPACING}'))
@@ -1034,12 +1034,12 @@ def main():
     ap.add_argument('--time-limit', type=float,
                     help=tr('あきらめるまでの秒数 (シミュレーション時間)。省略時は gridmap 900、reactive は ゴールの数 × --give-up + 300', 'seconds before giving up (simulation time); default 900 for gridmap, number of goals x --give-up + 300 for reactive'))
     ap.add_argument('--log-dir', default=os.path.join(HERE, 'logs'), help=tr('記録を書くフォルダー', 'folder for the records'))
-    ap.add_argument('--log-name', help=tr('記録のファイル名 (拡張子なし)。省略時は始めた日時', 'record file name without extension (default: the start time)'))
+    ap.add_argument('--log-name', help=tr('記録のファイル名 (拡張子なし)。省略時は始めた日時', 'record file name without extension (default: the start date and time)'))
     ap.add_argument('--no-wait', action='store_true', help=tr('実物で、ゴールの棒を置くのを待たない', 'on a real robot, do not wait for the goal poles to be placed'))
     args = ap.parse_args()
     real = nav_base.REAL
     if real and not args.world:
-        ap.error(tr('実物のロボットでは、--world で部屋の世界 (例: room) を指定してください', 'On a real robot, give the room world with --world (for example room)'))
+        ap.error(tr('実物のロボットでは、--world で部屋の世界 (例: room) を指定してください', 'On a real robot, specify the room world with --world (for example --world room)'))
     if not SPACING_RANGE[0] <= args.spacing <= SPACING_RANGE[1]:
         ap.error(tr(f'--spacing は {SPACING_RANGE[0]}〜{SPACING_RANGE[1]} m にしてください', f'--spacing must be {SPACING_RANGE[0]} to {SPACING_RANGE[1]} m'))
     if args.no_pole and not args.known:
@@ -1067,7 +1067,7 @@ def main():
     spec = world_spec.load(world)
     sx, sy, syaw = world_spec.spawn(spec)
     if abs(syaw) > 1e-9:
-        print(tr('中止: 出発点の向きが 0 以外の世界には、まだ対応していません。', 'Aborted: worlds whose start heading is not 0 are not supported yet.'))
+        print(tr('中止: 出発点の向きが 0 以外の世界には、まだ対応していません。', 'Aborted: worlds with a nonzero initial heading are not supported yet.'))
         return 2
     spawn = (sx, sy)
 
@@ -1082,14 +1082,14 @@ def main():
     if 'odom' not in got:
         print(tr(f'中止: {nav_base.TOPICS["odom"]} を受け取れませんでした。'
                  + ('ロボットを動かす部分 (bringup) を起動してください。' if real else 'ロボットのいる世界を起動してください。'),
-                 f'Aborted: no message on {nav_base.TOPICS["odom"]}. '
-                 + ('Start the robot driver (bringup).' if real else 'Start a world with the robot in it.')))
+                 f'Aborted: no messages received on {nav_base.TOPICS["odom"]}. '
+                 + ('Start the robot bringup.' if real else 'Start a world with the robot in it.')))
         return 2
     if others > 0:
         print(tr(f'中止: ほかに {nav_base.TOPICS["cmd_vel"]} を送っているものがあります ({others} 個)。'
                  + ('ロボットのアプリの自動起動などを止めてください (robots/README.md)。' if real else 'teleop_keyboard を止めてください。'),
-                 f'Aborted: something else publishes {nav_base.TOPICS["cmd_vel"]} ({others}). '
-                 + ('Stop the robot app that starts on boot (robots/README.en.md).' if real else 'Stop teleop_keyboard.')))
+                 f'Aborted: another publisher is sending on {nav_base.TOPICS["cmd_vel"]} ({others}). '
+                 + ('Stop the app of the robot (and its automatic start) (robots/README.en.md).' if real else 'Stop teleop_keyboard.')))
         return 2
     p = got['odom'].pose.pose.position
     start_w = (p.x + spawn[0], p.y + spawn[1])
@@ -1114,13 +1114,13 @@ def main():
     log('配置', tr('ロボットのルールに渡すもの: ' + ('置いたゴールの座標（置かなかったゴールは、座標を渡さない）' if KNOWN
                                                 else 'なし（どのゴールがあるかも、その座標も渡さない）'),
                   'Passed to the rule: ' + ('the coordinates of the placed goals (none for goals not placed)' if KNOWN
-                                           else 'nothing (neither which goals exist nor their coordinates)')))
+                                           else 'nothing (the robot is not told which goals exist or where they are)')))
     nav_text = (tr('gridmap（地図を作り、A* で道を計画する）', 'gridmap (builds a map and plans paths with A*)') if NAV == 'gridmap'
                 else tr(f'reactive（地図を作らない。探すときは{"ランダムに進む" if WANDER == "random" else "壁に沿って進む"}。'
                         f'1 つのゴールに {GIVE_UP:.0f} 秒まで）',
                         f'reactive (no map; searches by {"random walk" if WANDER == "random" else "wall following"}, '
                         f'up to {GIVE_UP:.0f} s per goal)'))
-    log('配置', tr(f'動き方: {nav_text}。時間切れ {time_limit:.0f} 秒', f'driving style: {nav_text}. Time limit {time_limit:.0f} s'))
+    log('配置', tr(f'動き方: {nav_text}。時間切れ {time_limit:.0f} 秒', f'navigation strategy: {nav_text}. Time limit {time_limit:.0f} s'))
     log('配置', tr('ロボット', 'robot') + f': {nav_base.ROBOT["label"]} (robots/{nav_base.ROBOT["name"]}.yaml)')
     for k in GOALS:
         g = goals[k]
@@ -1128,7 +1128,7 @@ def main():
                 + (tr('、塀で囲む', ', fenced in') if k in fenced else ''))
     log('配置', (tr('棒は置かない（床の円だけ）', 'no poles (circles on the floor only)') if args.no_pole
                 else tr(f'G2・G3 の棒の間: {markers.SPACING * 100:.0f} cm (ロボットも知っている目印の形)',
-                        f'spacing of the G2 and G3 poles: {markers.SPACING * 100:.0f} cm (a mark shape the robot also knows)')))
+                        f'spacing of the G2 and G3 poles: {markers.SPACING * 100:.0f} cm (the robot also knows this marker shape)')))
     log('配置', tr('行けるゴールに G1 → G2 → G3 の順にタッチします。無いゴールと行けないゴールは飛ばします', 'Touching the reachable goals in the order G1 -> G2 -> G3. Missing and unreachable goals are skipped'))
     log('記録', tr(f'このログ: {log.path}  位置の記録 (1 秒ごと): {log.csv_path}', f'This log: {log.path}  position record (every second): {log.csv_path}'))
     if real:
@@ -1144,7 +1144,7 @@ def main():
     else:
         markers.remove_all()
         if not markers.spawn(goals, angles, with_poles=not args.no_pole):
-            log('注意', tr('Gazebo にゴールの目印を置けませんでした', 'Could not place the goal marks in Gazebo'))
+            log('注意', tr('Gazebo にゴールの目印を置けませんでした', 'Could not place the goal markers in Gazebo'))
         for k in sorted(fenced):
             if not markers.spawn_fence(k, goals[k]):
                 log('注意', tr(f'Gazebo に G{k} の塀を置けませんでした', f'Could not place the fence of G{k} in Gazebo'))
@@ -1160,7 +1160,7 @@ def main():
     if ref:
         ref_holder['ref'] = ref
     if ref and not ref.ok:
-        log('注意', tr('審判が Gazebo の位置を受け取れません。審判の判定は出ません', 'The referee gets no positions from Gazebo. There will be no referee judgement'))
+        log('注意', tr('審判が Gazebo の位置を受け取れません。審判の判定は出ません', 'The referee receives no positions from Gazebo. There will be no referee result'))
     try:
         while rclpy.ok() and nav.done is None:
             rclpy.spin_once(nav, timeout_sec=0.1)
@@ -1178,7 +1178,7 @@ def main():
     fmt = lambda v: '—' if v is None else tr(f'{v:.1f} 秒', f'{v:.1f} s')  # noqa: E731
     log('結果', (tr(f'かかった時間: {el_wall:.1f} 秒、', f'time taken: {el_wall:.1f} s, ') if real
                 else tr(f'かかった時間: シミュレーション時間 {el_sim:.1f} 秒 / 実際の時間 {el_wall:.1f} 秒、',
-                        f'time taken: simulation time {el_sim:.1f} s / real time {el_wall:.1f} s, '))
+                        f'time taken: simulation time {el_sim:.1f} s / wall-clock time {el_wall:.1f} s, '))
                 + tr(f'走った距離 {nav.path_len:.2f} m', f'distance driven {nav.path_len:.2f} m'))
     wrong = False
     for k in GOALS:
@@ -1187,7 +1187,7 @@ def main():
         found = (tr('使った位置 ', 'position used ') + nav.w(p)) if p else tr('見つけていない', 'not found')
         if g and p:
             err = math.hypot(p[0] + spawn[0] - g[0], p[1] + spawn[1] - g[1])
-            found += tr(f' ({"置いた位置" if real else "本当の位置"}との差 {err:.2f} m)', f' (off the {"placed" if real else "true"} position by {err:.2f} m)')
+            found += tr(f' ({"置いた位置" if real else "本当の位置"}との差 {err:.2f} m)', f' (distance from the {"placed" if real else "true"} position: {err:.2f} m)')
         robot = (tr(f'タッチ {fmt(nav.touched[k])}', f'touched {fmt(nav.touched[k])}') if k in nav.touched
                  else tr(f'無いと判断 {fmt(nav.missing[k])}', f'judged missing {fmt(nav.missing[k])}') if k in nav.missing
                  else tr(f'行けないと判断 {fmt(nav.unreachable[k])}', f'judged unreachable {fmt(nav.unreachable[k])}') if k in nav.unreachable else '—')
@@ -1209,7 +1209,7 @@ def main():
                      f'G{k}: {"placed" if real else "true"} {truth}, {found}, robot: {robot}, referee: {judge}')
                 + ('' if ok_k else tr('  ← 判断が本当の配置と違う', '  <- the judgement differs from the true layout')))
     if ref and ref.early:
-        log('結果', tr('順番より先のタッチ (数えない): ', 'touches out of order (not counted): ') + tr('、', ', ').join(tr(f'G{k} {t:.1f} 秒', f'G{k} {t:.1f} s') for k, t in ref.early))
+        log('結果', tr('順番より先のタッチ (数えない): ', 'touches before their turn (not counted): ') + tr('、', ', ').join(tr(f'G{k} {t:.1f} 秒', f'G{k} {t:.1f} s') for k, t in ref.early))
     finished = nav.done in ('reached', 'no_goals')
     if real:
         ok = finished and not wrong
@@ -1219,8 +1219,8 @@ def main():
                      + ('。飛ばしたゴールの判断が、置いた配置と違う' if wrong else ''),
                      f'Result (robot judgement): {"done" if ok else "not done"}. A real robot has no referee, '
                      'so check by eye that the robot really went to the goal poles'
-                     + ('' if finished else '. The robot did not judge that it had finished')
-                     + ('. A skipped goal was judged differently from the placed layout' if wrong else '')))
+                     + ('' if finished else '. The robot did not judge the task complete')
+                     + ('. The robot judged a skipped goal differently from the placed layout' if wrong else '')))
         log('記録', tr(f'このログ: {log.path}', f'This log: {log.path}'))
         log.close()
         nav.destroy_node()
@@ -1235,8 +1235,8 @@ def main():
                      f'Result (referee): {"done" if ok else "not done"}  reachable goals '
                      + (' -> '.join(f'G{k}' for k in ref.order) or 'none')
                      + f', touched in the right order {len(ref.touched)} / {len(ref.order)}'
-                     + ('' if finished else ', the robot did not judge that it had finished')
-                     + (', a skipped goal was judged wrongly' if wrong else '')))
+                     + ('' if finished else ', the robot did not judge the task complete')
+                     + (', a skipped goal was misjudged' if wrong else '')))
     log('記録', tr(f'このログ: {log.path}', f'This log: {log.path}'))
     log.close()
     nav.destroy_node()

@@ -3,7 +3,7 @@
   概要 / Description: 2 つのゴールのルール (G1 にタッチしてから G2 にタッチする) の決まり・仕様・使い方
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-15
-  版 / Version: 1.2.0
+  版 / Version: 1.2.1
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->

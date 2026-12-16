@@ -29,7 +29,7 @@ echo "== 世界 / world: $WORLD"
 # 前の Gazebo が残っていると、新しい世界ではなくそちらにつながるため、先に止めてもらう
 # (通信を分けて流すとき (GZ_PARTITION を設定) は調べない)
 if [ -z "${GZ_PARTITION:-}" ] && pgrep -f "gz sim" >/dev/null; then
-  echo "$(T "中止: 別の Gazebo が動いています。止めてから流してください (README「動かないとき」)。" "Aborted: another Gazebo is running. Stop it first (README, "When it does not work").")"
+  echo "$(T "中止: 別の Gazebo が動いています。止めてから流してください (README「動かないとき」)。" "Aborted: another Gazebo instance is running. Stop it first (see \"7. Troubleshooting\" in README.en.md).")"
   pgrep -a -f "gz sim" | cut -c1-150
   exit 2
 fi

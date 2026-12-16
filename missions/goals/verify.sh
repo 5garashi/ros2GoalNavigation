@@ -30,7 +30,7 @@ if [ ! -f "$ROOT/worlds/$WORLD/launch.py" ]; then
 fi
 source "$ROOT/common/robot_select.sh"   # ROBOT_PROFILE (環境変数) を確かめ、Gazebo の中のモデルの名前 GZM を決める
 if [ -z "${GZ_PARTITION:-}" ] && pgrep -f "gz sim" >/dev/null; then
-  echo "$(T "中止: 別の Gazebo が動いています。止めるか、GZ_PARTITION・ROS_DOMAIN_ID を分けて流してください。" "Aborted: another Gazebo is running. Stop it, or run with a different GZ_PARTITION and ROS_DOMAIN_ID.")"
+  echo "$(T "中止: 別の Gazebo が動いています。止めるか、GZ_PARTITION・ROS_DOMAIN_ID を分けて流してください。" "Aborted: another Gazebo instance is running. Stop it, or run with different values of both GZ_PARTITION and ROS_DOMAIN_ID.")"
   exit 2
 fi
 LOG=/tmp/goals_verify_${GZ_PARTITION:-default}

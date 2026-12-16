@@ -14,7 +14,7 @@
 
 The robot knows neither the walls nor the goal. It explores with the gridmap
 occupancy grid: it drives to the nearest frontier (a known free cell next to
-an unknown cell). On every scan it looks for the goal marker's pole: a thin
+an unknown cell). On every scan it looks for the goal markerer's pole: a thin
 object (a few beams, under 9 cm wide) standing in front of what is behind it
 on both sides. A candidate is accepted after it has been seen at the same
 place several times and the map around it is empty (so it is not the end of
@@ -88,7 +88,7 @@ class ExploreNavigator(gridmap.GridNavigator):
         if self.pole is not None:
             return tr(f'  ゴールを見つけた ({self.found_at:.1f} 秒)。向かっています  計画 {self.plans} 回', f'  goal found ({self.found_at:.1f} s), heading there  plans {self.plans}')
         n = max((c[2] for c in self.cands), default=0)
-        return tr(f'  探しています (候補 {len(self.cands)}、最多 {n} 回)  計画 {self.plans} 回', f'  searching (candidates {len(self.cands)}, most seen {n} times)  plans {self.plans}')
+        return tr(f'  探しています (候補 {len(self.cands)}、最多 {n} 回)  計画 {self.plans} 回', f'  searching (candidates {len(self.cands)}, highest observation count {n})  plans {self.plans}')
 
     # ---- 棒を見分ける / pole detection ------------------------------------------------
     def detect_pole(self):
@@ -140,15 +140,15 @@ class ExploreNavigator(gridmap.GridNavigator):
                         self.rejected.add(id(c))
                         self.log('候補', tr(f'細い物を ({self.wx(c)}) に {c[2]} 回見ましたが、まわりに壁があるため、'
                          '壁の端と判断しました (ゴールにしない)',
-                         f'Saw a thin object at ({self.wx(c)}) {c[2]} times, but there is wall around it, '
-                         'so it is the end of a wall (not the goal)'))
+                         f'Saw a thin object at ({self.wx(c)}) {c[2]} times, but there is a wall next to it, '
+                         'so it was classified as the end of a wall (not the goal)'))
                 return
         self.cands.append([ox, oy, 1])
         if len(self.cands) == 1 or len(self.cands) % 10 == 0:
             self.log('候補', tr(f'細い物を ({ox + self.spawn[0]:.2f}, {oy + self.spawn[1]:.2f}) に見ました。'
                          f'同じ場所で {POLE_CONFIRM} 回見たら棒と決めます (候補 {len(self.cands)} 個目)',
                          f'Saw a thin object at ({ox + self.spawn[0]:.2f}, {oy + self.spawn[1]:.2f}). '
-                         f'Seen {POLE_CONFIRM} times at the same place, it counts as a pole (candidate {len(self.cands)})'), echo=False)
+                         f'After {POLE_CONFIRM} sightings at the same place, it counts as a pole (candidate {len(self.cands)})'), echo=False)
 
     def wx(self, p):
         """An odom point as world-coordinate text."""
@@ -267,7 +267,7 @@ class ExploreNavigator(gridmap.GridNavigator):
             if d < REACHED:
                 self.send(0, 0, ramp=False)
                 self.done = 'reached'
-                self.log('到着', tr(f'見つけた棒まで {d:.2f} m になったので、着いたと判断して止まりました', f'Within {d:.2f} m of the pole found, so judged arrived and stopped'))
+                self.log('到着', tr(f'見つけた棒まで {d:.2f} m になったので、着いたと判断して止まりました', f'Stopped {d:.2f} m from the pole found, judging that the goal was reached'))
                 return
             self.drive(t, new_scan)
             return
@@ -292,7 +292,7 @@ class ExploreNavigator(gridmap.GridNavigator):
                 self.frontier_since = t
                 self.log('境目', tr(f'まだ見ていない所との境目 ({self.wx(f)}) へ向かいます '
                          f'(ロボットから {math.hypot(f[0] - x, f[1] - y):.2f} m)',
-                         f'Heading for the frontier with unseen space ({self.wx(f)}) '
+                         f'Heading for the frontier bordering unexplored space ({self.wx(f)}) '
                          f'({math.hypot(f[0] - x, f[1] - y):.2f} m from the robot)'))
             explored = f is None and self.frontier is None
             if explored and not self.explored:

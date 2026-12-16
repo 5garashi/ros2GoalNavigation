@@ -3,7 +3,7 @@
   Description: English edition: rules, specification and usage of the combined goal task (choose the number of goals, how they are placed, whether coordinates are passed, and how to move)
   Author: 5garashi.com Design Office
   Created: 2026-12-16
-  Version: 1.3.0
+  Version: 1.3.1
   License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -12,9 +12,9 @@
 
 [日本語](README.md) | English
 
-Version: 1.3.0 · Changes: [CHANGELOG.md](CHANGELOG.md) · How it is checked: [TESTING.md](TESTING.md) (Japanese)
+Version: 1.3.0 · Changes: [CHANGELOG.md](CHANGELOG.md) · Testing: [TESTING.md](TESTING.md) (Japanese)
 
-This task folder combines, in one program, the task of going to one goal (gridmap and explore in navigators/) and the tasks of touching several goals in order ([two_goals](../two_goals/README.en.md), [three_goals](../three_goals/README.en.md)). It is built on three_goals. These four things are chosen with parameters:
+This program combines single-goal navigation (gridmap and explore in navigators/) with multi-goal navigation, in which the robot touches several goals in order ([two_goals](../two_goals/README.en.md), [three_goals](../three_goals/README.en.md)). It is built on three_goals. These four things are chosen with parameters:
 
 | What to choose | Parameter |
 | :--- | :--- |
@@ -37,7 +37,7 @@ two_goals, three_goals and navigators/ are kept as they are. This folder loads a
 | gridmap (head for the goal with its coordinates passed) | `--count 1 --all-present --known` |
 | reactive (head for the goal with its coordinates passed, without a map) | `--count 1 --all-present --known --nav reactive` |
 
-There is one difference. Arrival here is always "the robot judges within 0.06 m, and the referee counts within 0.15 m" (gridmap, explore and reactive in navigators/ use under 0.12 m).
+There is one difference. Here, in every mode, the robot considers a goal reached when its estimated distance is less than 0.06 m, and the referee counts a touch when the true distance is 0.15 m or less (gridmap, explore and reactive in navigators/ use under 0.12 m).
 
 ## 2. Rules
 
@@ -45,14 +45,14 @@ There is one difference. Arrival here is always "the robot judges within 0.06 m,
 | :--- | :--- |
 | Goals | G1 to GN (N is `--count`). When placed at random, each is placed with a 70% chance (always with `--all-present`). Placed goals are at least 1.5 m from the start point and from each other |
 | G1 marker | A red circle and one thin red pole (3 cm thick) |
-| G2 marker | A blue circle and two thin blue poles (20 cm apart; `--spacing` changes this to 10–25 cm; random direction) |
-| G3 marker | A yellow circle and three thin yellow poles (at the corners of an equilateral triangle with 20 cm sides; random direction) |
+| G2 marker | A blue circle and two thin blue poles (20 cm apart; `--spacing` changes this to 10–25 cm; randomly chosen orientation) |
+| G3 marker | A yellow circle and three thin yellow poles (at the corners of an equilateral triangle with 20 cm sides; randomly chosen orientation) |
 | `--no-pole` | No poles, only the circle on the floor. The laser cannot see the floor, so the robot judges only by the coordinates it was given (use with `--known`) |
 | Fence (`--fence`) | A closed fence 0.35 m high around the goal (radius 0.29 m, 3 cm thick). It cannot be passed. It is higher than the laser (0.171 m above the floor), so the robot cannot see the pole inside |
 | Touch | The robot's centre comes within 0.15 m of the goal centre (inside the circle on the floor) |
 | Order | Touch the reachable goals (placed and not fenced) in the order G1 → G2 → G3. Touching out of turn does not count |
 | Complete | All reachable goals have been touched in order and the robot has judged that it is finished. If its judgement on a skipped goal (table below) does not match the true placement, it is not complete |
-| Judging | The referee ([referee.py](referee.py)) judges with the true positions in Gazebo, separately from the robot's own judgement |
+| Judging | The referee ([referee.py](referee.py)) uses the ground-truth positions in Gazebo to decide whether a goal was touched, independently of the robot's own judgement |
 | Time | Time-out if not finished within 900 s for gridmap, or "number of goals × `--give-up` + 300" s for reactive (simulation time). Change with `--time-limit` |
 
 Whether the robot was right to skip a goal is decided as follows.
@@ -79,7 +79,7 @@ The only thing it knows in advance about the building is the start point (`spawn
 
 1. If the right number of poles for that goal is seen 5 times (3 times for G2 and G3) near the given coordinates (within 0.30 m), the robot uses the position of the poles it saw, and writes `[pole]` (`[棒]`) to the log.
 2. If not, it uses the given coordinates as they are (always so with `--no-pole`).
-3. When the robot's estimated position comes within 0.06 m of the position used, it judges that it touched. `[タッチ]` in the log says whether it judged "by the pole position" or "by the given coordinates".
+3. When the robot's estimated position comes within 0.06 m of the position used, it considers the goal touched. `[タッチ]` in the log says whether it judged "by the pole position" or "by the given coordinates".
 
 Why it uses the poles: when heading for a pole it can see, both the pole position and the robot position are expressed in coordinates with the same dead-reckoning drift, so the drift cancels out. When heading only for given coordinates, only the robot position drifts, so the longer it drives, the farther it ends up from the true position.
 
@@ -87,13 +87,13 @@ Why it uses the poles: when heading for a pole it can see, both the pole positio
 
 | | `--nav gridmap` (default) | `--nav reactive` |
 | :--- | :--- | :--- |
-| Map | Built (remembers the walls it sees in a grid map) | Not built (moves using only the current laser values) |
-| Heading for a goal | Plans a path with A* | Tries free directions in order of closeness to the goal direction (as reactive) |
+| Map | Built (remembers the walls it sees in a grid map) | Not built (navigates using only the latest laser scan) |
+| Heading for a goal | Plans a path with A* | Tries unobstructed directions in order of increasing angle from the direction to the goal (as reactive) |
 | Searching (without `--known`) | Visits every frontier on the map, nearest first (as explore) | Wanders. `--wander random`: drives straight and, when a wall comes close or after 6–14 s, turns to a randomly chosen free direction (the way many robot vacuums move). `--wander wall`: drives straight until it finds a wall, then follows it keeping 0.35 m from the wall on its left (the maze method of keeping your left hand on the wall) |
 | Judging "absent" | Not found after checking the whole area | Not found after searching for `--give-up` seconds (default 300) |
 | Judging "unreachable" | For a goal whose position is known, there is no path for 10 s even treating unseen places as passable, and after rebuilding the map there is again no path for 10 s | It cannot touch a goal whose position is known within `--give-up` seconds |
-| Confirming pole recognition | Checks on the map that there is no wall around. For G1 and G2, touches only after seeing from directions at least 30° apart | No map, so for every goal it touches only after seeing from directions at least 30° apart (to avoid confusing a wall end with a pole) |
-| Goals not yet in turn | Makes the area within 0.40 m impassable | Avoids them by placing invisible points within 0.40 m |
+| Confirming pole recognition | Checks on the map that there is no wall around. For G1 and G2, touches the goal only after observing its marker from directions at least 30° apart | No map, so for every goal it touches only after seeing from directions at least 30° apart (to avoid confusing a wall end with a pole) |
+| Goals to be visited later | Makes the area within 0.40 m impassable | Avoids them by placing invisible points within 0.40 m |
 
 The `--give-up` time is counted from when that goal's turn comes.
 
@@ -117,7 +117,7 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/miss
 | `--seed NUMBER` | Random seed; the same number gives the same placement | A different placement each time |
 | `--g1 X Y`, `--g2 X Y`, `--g3 X Y` | Place that goal here (world coordinates, m). If any is given, only the given goals are placed | Random |
 | `--none` | Place no goals at all | |
-| `--spacing M` | Spacing of the poles of G2 and G3 (0.10–0.25) | 0.20 |
+| `--spacing METRES` | Distance between the poles of G2 and G3, in metres (0.10–0.25) | 0.20 |
 | `--world NAME` | World | `five` |
 | `--time-limit SECONDS` | Time-out | 900 for gridmap; the formula above for reactive |
 | `--no-viewer` | Do not open the log window | Opens |
@@ -131,7 +131,7 @@ python3 missions/goals/navigator.py --robot mentorpi_m1 --world room --count 1 -
 
 - The Gazebo markers, fences and referee are not used. The goal positions appear in `[setup]` (`[配置]`) in the log as "○ m forward and ○ m left of the start point"; a person places the poles (and fences) and then presses Enter (`--no-wait` skips the wait).
 - The result is reported as "結果（ロボットの判断）" (result, the robot's own judgement). A person checks whether it really touched.
-- On a real robot the options are the same as in the table above, plus `--robot`, `--world` (required) and `--no-wait` (`--no-viewer` belongs to run.sh and is not used). Set `--spacing` to match the spacing of the G2 and G3 poles you place.
+- On a real robot, use the options in the table above, with these differences: choose the robot with `--robot`, `--world` is required, and `--no-wait` is also available (`--no-viewer` belongs to run.sh and is not used). Set `--spacing` to match the spacing of the G2 and G3 poles you place.
 
 Examples:
 
@@ -165,13 +165,13 @@ The log is kept as `logs/DATETIME.log` and the position every second as `logs/DA
 | [run.sh](run.sh) | Restarts the world and RViz2 and runs with one command |
 | [verify.sh](verify.sh) | Runs listed seeds or placements one after another and checks the referee's verdicts ([TESTING.md](TESTING.md), Japanese) |
 
-## 8. Parts used (from the original software)
+## 8. Reused components (from the original software)
 
 | Part | How it is used |
 | :--- | :--- |
-| `navigators/explore` (and `navigators/gridmap`, which it builds on) | Map, A*, frontier search. The robot rule class inherits the explore class |
+| `navigators/explore` (and `navigators/gridmap`, which it builds on) | Map, A*, frontier search. The navigator class inherits the explore class |
 | `navigators/reactive` | Choosing free directions when heading for a goal without a map (`free_length` and the speed values) |
-| `common/nav_base.py`, `common/world_spec.py` | Position estimation, speed commands, reading the world values (building layout and start point), choosing goals |
+| `common/nav_base.py`, `common/world_spec.py` | Position estimation, velocity commands, loading the world parameters (building layout and start point), choosing goals |
 | `common/log_viewer.sh`, `common/log_viewer.ps1` | The log window |
 
 ---

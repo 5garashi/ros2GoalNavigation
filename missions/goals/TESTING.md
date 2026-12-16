@@ -3,7 +3,7 @@
   概要 / Description: 統合したゴールのルールの確かめ方
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-16
-  版 / Version: 1.3.0
+  版 / Version: 1.3.1
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->

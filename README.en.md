@@ -3,7 +3,7 @@
   Description: English edition of README.md: a learning environment for robot rules that search for goals and drive to them, using ROS 2 and Gazebo on WSL2
   Author: 5garashi.com Design Office
   Created: 2026-12-16
-  Version: 2.2.0
+  Version: 2.2.1
   License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -38,7 +38,7 @@ This is the task in [missions/three_goals](missions/three_goals/README.en.md). G
 
 ![three_goals in progress, Gazebo seen from directly above. In the "5" world there are red, blue and yellow goal poles, and the robot approaching the red pole](docs/images/three_goals_gazebo.png)
 
-**RViz2 (the data the robot received)**: the same run, seen from the robot's side.
+**RViz2 (the data the robot received)**: the same run, as the robot sees it (its map and sensor data).
 
 ![three_goals in progress in RViz2. A grey map, black walls, red arrows for the trajectory, and blue and yellow circles for the goals](docs/images/three_goals_rviz.png)
 
@@ -50,7 +50,7 @@ This is the task in [missions/three_goals](missions/three_goals/README.en.md). G
 | Rows of red arrows | The record of the robot's position and heading (from the wheels and the gyro) |
 | Blue and yellow circles | Positions of goals found (G2, G3), remembered until their turn |
 
-**Log window**: while the robot runs, what it decided appears in a Windows window with time stamps. `[found]` (`[発見]`) is written when it finds a goal pole, `[plan]` (`[計画]`) when it replans its path, and `[status]` (`[状態]`) every 2 seconds. The log is also saved to a file ("5. Log" in [missions/three_goals](missions/three_goals/README.en.md)).
+**Log window**: while the robot runs, what it decided appears in a separate window (PowerShell) with time stamps. `[found]` (`[発見]`) is written when it finds a goal pole, `[plan]` (`[計画]`) when it replans its path, and `[status]` (`[状態]`) every 2 seconds. The log is also saved to a file ("5. Log" in [missions/three_goals](missions/three_goals/README.en.md)).
 
 ![The log window. Lines coloured by type, with time and elapsed seconds; the line reporting that G3 was found is shown in green](docs/images/three_goals_log.png)
 
@@ -72,7 +72,7 @@ The commands for each thing you may want to do. The right-hand column points to 
 | Drive with the keyboard (original world) | Start Gazebo, teleop_keyboard and RViz2 in three terminals | 1. |
 | Zoom, rotate and pan the Gazebo and RViz2 views | Mouse wheel and buttons (Gazebo and RViz2 assign them differently) | 1. |
 | Drive with the keyboard (pentagon world) | Only in terminal 1 of section 1, use `ros2 launch /mnt/c/5garashi.com.programs/ros2GoalNavigation/worlds/pentagon/launch.py` instead | 2. |
-| The position drifted or something went wrong | Restart (goal_demo.sh restarts every time) | 7. |
+| The position drifted or something went wrong | Restart (goal_demo.sh starts a fresh simulation for each run) | 7. |
 | Stop | Ctrl+C in each terminal. To give the memory back, run `wsl --shutdown` in PowerShell | 4. |
 | Add worlds or rules | Copy an existing folder in worlds/ or navigators/ | 9. |
 | Check automatically that everything works | Inside Ubuntu: `bash tools/verify_sim.sh pentagon`, `bash tools/verify_nav.sh pentagon 1 2 3` | [TESTING.md](TESTING.md) (Japanese) |
@@ -191,7 +191,7 @@ Drag with the left button while holding Shift. This rotates in Gazebo and pans i
 
 ## 2. Start in the regular pentagon world
 
-You can also use a world in which the hexagonal wall is replaced by a regular pentagon and "5garashi.com" is cut into the outer face of the wall on the −x side ([worlds/pentagon](worlds/pentagon/README.en.md)). Green pentagonal pillars stand at the five corners of the wall, each with one side (its base) facing the centre. The nine cylinders inside and the robot's start point (x −2.0 m, y −0.5 m) are the same as in the original world. The detailed specification and how to rebuild the world are in [worlds/pentagon/README.en.md](worlds/pentagon/README.en.md).
+You can also use a world in which the hexagonal wall is replaced by a regular pentagon and "5garashi.com" is cut into the outer face of the wall on the −x side ([worlds/pentagon](worlds/pentagon/README.en.md)). Green pentagonal pillars stand at the five corners of the wall, each turned so that one of its five vertical faces points to the centre. The nine cylinders inside and the robot's start point (x −2.0 m, y −0.5 m) are the same as in the original world. The detailed specification and how to rebuild the world are in [worlds/pentagon/README.en.md](worlds/pentagon/README.en.md).
 
 As in "1. Start", use three terminals. Only terminal 1 (Gazebo) changes; run the following. Terminal 2 (teleop_keyboard) and terminal 3 (RViz2) use the same commands as in "1. Start".
 
@@ -273,7 +273,7 @@ Each line has the form below. Each `[type]` has its own colour, but the `[type]`
 
 two_goals and three_goals write their logs to the same window (their types are in their own READMEs).
 
-To view an earlier log in the window later, run the following in PowerShell. `-NoStatus` hides the `[状態]` lines.
+To view an earlier log in the window later, run the following in PowerShell. `-NoStatus` hides the `[status]` (`[状態]`) lines.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File C:\5garashi.com.programs\ros2GoalNavigation\common\log_viewer.ps1 -Path C:\5garashi.com.programs\ros2GoalNavigation\logs\<log file>
@@ -296,21 +296,21 @@ A "rule" is the program that decides how the robot moves (`navigator.py` under `
 
 #### Comparison
 
-| Item | reactive (reactive, no map) | gridmap (plans a path while building a map; default) | explore (searches knowing neither the layout nor the goal position) |
+| Item | reactive (reactive, no map) | gridmap (plans a path while building a map; default) | explore (searches without prior knowledge of the layout or the goal position) |
 | :--- | :--- | :--- | :--- |
 | Knows the building layout in advance | No | No | No |
 | Knows the goal position in advance | Yes (goal coordinates are passed) | Yes (goal coordinates are passed) | No; searches for it |
 | Walls it has seen | Not remembered (only avoided at the moment) | Remembered in a grid map | Remembered in a grid map (as gridmap) |
 | How it chooses where to go | Among the directions visible now, the free one closest to the goal | Plans the shortest path to the goal on the map | Until it finds the goal, to places not yet seen; then plans a path to the goal |
 | Dead ends | May enter the same dead end again and again | Never enters a dead end it has already been in | Same as gridmap |
-| Arrival | Within 0.12 m of the goal coordinates it was given | Within 0.12 m of the goal coordinates it was given | Within 0.12 m of the pole position it found itself |
+| Arrival | Less than 0.12 m from the goal coordinates it was given | Less than 0.12 m from the goal coordinates it was given | Less than 0.12 m from the pole position it found itself |
 | Good for | Learning the basics of robot motion; seeing what a map improves | Reliably reaching a goal | Trying a robot that searches for an object without being given its coordinates |
 
-All three find their own position by adding up the distance driven by the wheels (/odom) and the heading from the gyro (/imu) (dead reckoning). They do not correct the position against the map, so after long runs or collisions the position drifts. All of them also forget what they learned at the end of each run; there is no learning.
+All three estimate their own position by combining the distance travelled, from wheel odometry (/odom), with the heading from the gyro (/imu). This is called dead reckoning. They do not correct the position against the map, so after long runs or collisions the position drifts. All of them also discard what they collected at the end of each run; none of them learns from earlier runs.
 
 #### reactive (reactive, no map)
 
-**Known in advance**: not the building layout; the goal position, yes (the goal coordinates are passed to the robot's rule).
+**Known in advance**: the goal position (the goal coordinates are passed to the robot's rule), but not the building layout.
 
 It reacts on the spot to the obstacles it sees, much as a person walks towards the goal and steps around any wall in the way.
 
@@ -326,7 +326,7 @@ Specification: [navigators/reactive/README.en.md](navigators/reactive/README.en.
 
 #### gridmap (plans a path while building a map; the default rule)
 
-**Known in advance**: not the building layout (it builds a map while driving); the goal position, yes (the goal coordinates are passed to the robot's rule).
+**Known in advance**: the goal position (the goal coordinates are passed to the robot's rule), but not the building layout (it builds a map while driving).
 
 It remembers the walls it sees in a map and plans a path to the goal on that map, much as a person sketches a floor plan while walking and works out the way from it.
 
@@ -341,19 +341,19 @@ It remembers the walls it sees in a map and plans a path to the goal on that map
 
 Specification: [navigators/gridmap/README.en.md](navigators/gridmap/README.en.md), [diagrams](navigators/gridmap/ALGORITHM.md) (Japanese)
 
-#### explore (searches knowing neither the layout nor the goal position)
+#### explore (searches without prior knowledge of the layout or the goal position)
 
-**Known in advance**: not the building layout (it builds a map while driving), and not the goal position (it searches for it).
+**Known in advance**: neither the building layout (it builds a map while driving) nor the goal position (it searches for it).
 
 The goal coordinates are not passed to the robot's rule; the robot searches by itself. All it knows is what the goal looks like: "one thin pole (3 cm thick) standing". It is like a person walking around an unfamiliar building looking for a landmark. The map building and path following of gridmap are used as they are.
 
 1. Build the same map as gridmap.
 2. Head for the nearest "frontier" on the map (free cells adjacent to cells not yet seen). Reaching a frontier reveals what lies beyond and extends the map. Repeating this visits the building part by part.
-3. With the laser, look for thin objects (9 cm wide or less) with beams passing far beyond them on both sides. If it is seen at the same place 3 times and there is no wall around it, decide that it is the goal pole (so as not to mistake a wall end or a pillar corner for it).
-4. Once decided, head for the pole. Within 0.12 m of it, judge "arrived" by itself and stop.
+3. With the laser, look for a thin object (9 cm wide or less) with beams passing far beyond it on both sides. If it is seen at the same place 3 times and there is no wall around it, decide that it is the goal pole (so as not to mistake a wall end or a pillar corner for it).
+4. Once the pole is identified, head for it. When the distance falls below 0.12 m, the robot judges that it has arrived and stops.
 
 - **Strengths**: it finds the goal by looking around the building, without being given its coordinates.
-- **Weaknesses**: it always visits the nearest frontier next, which can cause detours. A standing object as thin as the pole would be mistaken for it (there is none in the current worlds). It does not look for poles farther than 3 m, the range the laser is trusted to.
+- **Weaknesses**: it always visits the nearest frontier next, which can cause detours. A standing object as thin as the pole would be mistaken for it (there is none in the current worlds). It does not look for poles beyond 3 m, the range the laser reaches.
 
 Specification: [navigators/explore/README.en.md](navigators/explore/README.en.md), [diagrams](navigators/explore/ALGORITHM.md) (Japanese)
 
@@ -393,7 +393,7 @@ python3 /mnt/c/5garashi.com.programs/ros2GoalNavigation/navigators/gridmap/navig
 
 To try the reactive rule without a map, replace `gridmap` with `reactive`.
 
-Example output (the program prints Japanese):
+Example output (with `--lang ja`, so the messages are in Japanese):
 
 ```text
 世界: pentagon  ゴール: x 1.00 m, y 1.91 m
@@ -406,11 +406,11 @@ Example output (the program prints Japanese):
 
 (World, goal; elapsed time and distance to the goal; "arrived"; time taken in simulation time and real time; distance driven and straight-line distance.)
 
-- A red circle and pole are placed in Gazebo as the goal marker (they are replaced on the next run). When running the steps separately, add Add → By topic → `/goal_marker` Marker at the bottom left of RViz2 to see it in RViz2 too.
+- A red circle and pole are placed in Gazebo as the goal marker (they are replaced on the next run). When running the steps separately, click Add at the bottom left of RViz2, then By topic, then Marker under `/goal_marker`, to see it in RViz2 too.
 - Two times are shown. Simulation time is Gazebo's internal clock; real time is the PC clock. On the author's PC Gazebo runs slower than real time, so the real time is longer.
 - If you run it after driving the robot by hand or bumping into something, the remaining odom drift makes the robot stop away from the goal. In that case, restart as described in "Starting over (reset)" in "7. Troubleshooting" and run it again.
 - When finished, restart teleop_keyboard if you want to drive by hand.
-- The rule specifications (what the robot knows and does not know, how it moves, problems met along the way) are in [navigators/gridmap/README.en.md](navigators/gridmap/README.en.md) and [navigators/reactive/README.en.md](navigators/reactive/README.en.md).
+- The rule specifications (what the robot knows and does not know, how it moves, problems encountered along the way) are in [navigators/gridmap/README.en.md](navigators/gridmap/README.en.md) and [navigators/reactive/README.en.md](navigators/reactive/README.en.md).
 
 ## 4. Stop
 
@@ -461,7 +461,7 @@ ros2 topic pub -r 10 /cmd_vel geometry_msgs/msg/TwistStamped "{twist: {linear: {
 | Everything is slow | The WSL2 display may not use the GPU fully, so the simulation runs slower than real time (on the author's PC /scan runs at about 4 Hz against a setting of 5 Hz). This does not matter for learning. |
 | RViz2 exits with `exit code -11` when stopping | A known issue that occurs only when stopping, not a display fault ([TESTING.md](TESTING.md)). |
 | After hitting a pillar, the robot keeps spinning on the spot and in RViz2 the building appears to rotate | The robot may tilt in the collision and keep turning inside Gazebo even with a zero command. The wheels are not turning, so odom stays still; RViz2 draws the robot fixed relative to odom, so the building seen by the laser appears to rotate instead. This is thought to come from the simulator's contact calculation (cause not confirmed). If pressing s does not stop it, do "Starting over (reset)" below. Pressing s as soon as a collision looks likely makes it less frequent. |
-| In RViz2 the robot's position or heading stays off from Gazebo | The position computed from wheel rotation (odom) does not correct itself after wheel slip or the spinning above. This is the specified behaviour under the ROS convention (REP-105). The offset stays until the simulation is restarted ("Starting over (reset)" below). |
+| The robot's position or heading in RViz2 stays different from Gazebo | The position computed from wheel rotation (odom) does not correct itself after wheel slip or the spinning above. This is the specified behaviour under the ROS convention (REP-105). The offset stays until the simulation is restarted ("Starting over (reset)" below). |
 | A different world (one opened earlier) is shown | A previous Gazebo did not shut down fully, and the new window connected to it. Inside Ubuntu, run `pgrep -a -f "gz sim"` and stop what is left with `kill NUMBER` (the number at the start of each line). When nothing is listed any more, start again (checked 2026-12-14). |
 | Using Gazebo's reset made the robot disappear | Gazebo's reset (the `reset` of `/world/default/control`, which returns the world to its initial state) removes the robot that was placed after start-up. Do not use it; use "Starting over (reset)" below (checked 2026-12-14). |
 
@@ -487,7 +487,7 @@ ros2GoalNavigation/
 ├─ worlds/                Worlds (one world = one folder)
 │   ├─ pentagon/          The regular pentagon wall world
 │   │   ├─ README.md      Specification of this world
-│   │   ├─ world.yaml     The master copy of the shape values (walls, pillars, start point, lettering)
+│   │   ├─ world.yaml     The authoritative source for the world geometry (walls, pillars, start point, lettering)
 │   │   ├─ make_world.py  Builds world.sdf from world.yaml
 │   │   ├─ world.sdf      The generated world
 │   │   └─ launch.py      Launch file
@@ -504,7 +504,7 @@ ros2GoalNavigation/
 │   └─ goals/             Combines the tasks above. Number of goals, whether coordinates are passed, whether a map is built, and fences are chosen by options
 │                         (mission logs are kept in each mission's logs/)
 ├─ robots/                Robot settings (one robot = one YAML: size, speed, topics). Default turtlebot3_burger. ugv_rover and mentorpi_m1 hold provisional values for real robots; mentorpi_m1_sim is the MentorPi M1 in Gazebo. README.md (how to run on a real robot)
-│   └─ mentorpi_m1/       The MentorPi M1 model for Gazebo (model.sdf, bridge.yaml, Hiwonder's official 3D data)
+│   └─ mentorpi_m1/       The MentorPi M1 model for Gazebo (model.sdf, bridge.yaml, Hiwonder's official meshes)
 ├─ common/                Parts used by every rule
 │   ├─ nav_base.py        Base of the rules (position estimate, markers, time display, log, options, exit codes)
 │   ├─ world_spec.py      Reads world.yaml and returns the inside of the walls, obstacles, the start point and how to pick goals
@@ -597,7 +597,7 @@ This README and the rule documents use everyday words where possible instead of 
 
 | Wording here | Robotics term | Notes |
 | :--- | :--- | :--- |
-| Dead reckoning (adding up the wheel distance and the gyro heading) | Dead reckoning, odometry | In ROS 2 the wheels and the IMU are often fused with the EKF of robot_localization |
+| Dead reckoning (combining the distance travelled from wheel odometry with the heading from the gyro) | Dead reckoning, odometry | In ROS 2 wheel odometry and IMU measurements are often fused with the EKF (extended Kalman filter) of robot_localization |
 | Position drift | Odometry drift | Correcting it against a map is localization; not done here |
 | Grid map | Occupancy grid map | ROS 2 type nav_msgs/OccupancyGrid |
 | Wall score (add when hit, subtract when passed through) | Occupancy probability update, usually kept as log-odds | Close; simplified here to integer addition and subtraction |
@@ -623,7 +623,7 @@ This README and the rule documents use everyday words where possible instead of 
 | Backing up a little when it cannot get closer | Recovery behaviour; BackUp in Nav2 | |
 | Clearing the map when it is judged broken | Clear costmap, a Nav2 recovery behaviour | |
 | Checking that it moved a certain distance in a certain time | Progress checker | Nav2 has a mechanism with the same name |
-| Arrival test (within 0.12 m) | Goal tolerance | xy_goal_tolerance in Nav2 |
+| Arrival test (less than 0.12 m) | Goal tolerance | xy_goal_tolerance in Nav2 |
 | Speed command | Velocity command; topic /cmd_vel | |
 
 #### Exploration and landmarks
@@ -637,11 +637,11 @@ This README and the rule documents use everyday words where possible instead of 
 | Finished checking the whole area | Exploration complete | |
 | Goal marker (thin pole) | Landmark, target object | |
 | Splitting laser points into objects at jumps in distance | Scan segmentation, breakpoint detection, jump distance | |
-| Telling a thin object to be a pole | Feature extraction, object detection | |
+| Identifying a thin object as a pole | Feature extraction, object detection | |
 | Deciding it is a pole after seeing it 3 times | Multi-frame confirmation | |
 | Mistaking a wall end or a pillar corner for a pole | False positive | |
-| Deciding which earlier pole a newly seen pole is | Data association | |
-| Recounting poles and correcting the number, cancelling a touch | Re-identification | Close |
+| Matching a newly seen pole to a pole seen earlier | Data association | |
+| Recounting the poles and correcting the goal number, cancelling a recorded touch | Re-identification | Close |
 | Remembering the positions of goals found | Object memory, semantic map | Close |
 
 #### Testing and records
@@ -651,7 +651,7 @@ This README and the rule documents use everyday words where possible instead of 
 | Referee (judges with the true position in Gazebo) | Ground truth evaluation | |
 | True position | Ground truth | |
 | Simulation time | Simulation time; use_sim_time in ROS 2 | |
-| Real time is longer | Real time factor below 1 | Shown at the bottom of the Gazebo window |
+| Real time is longer | Real-time factor (RTF) below 1 | Shown at the bottom of the Gazebo window |
 | Seed (`--seed`) | Random seed | The same seed gives the same goal |
 | Time out | Timeout | |
 | Position recorded every second (CSV) | Trajectory record | |
@@ -683,7 +683,7 @@ These are the algorithms, common in robotics and computing, that the rules here 
 #### 2. Interpolating the position by time (binary search and linear interpolation)
 
 - **In general**: in a sequence of records, the two on either side of a given time are found by binary search, and the value is obtained by joining them with a straight line (linear interpolation). It is often used to match the times of sensor readings and positions.
-- **Here**: a laser scan arrives 0.02 to 0.12 seconds after it was measured. When the robot turns, that delay spread the walls into fans on the map. So up to 150 robot positions are kept, and the position at the time of the scan is interpolated. The heading is interpolated correctly across the −180°/180° boundary.
+- **Here**: a laser scan arrives 0.02 to 0.12 seconds after it was measured. While the robot was turning, this delay made the walls fan out on the map. So up to 150 robot positions are kept, and the position at the time of the scan is interpolated. The heading is interpolated correctly across the −180°/180° boundary.
 
 #### 3. Occupancy grid mapping
 
@@ -702,7 +702,7 @@ These are the algorithms, common in robotics and computing, that the rules here 
 #### 5. A* search
 
 - **In general**: a way to find the shortest path from start to goal on a map (shown by Hart, Nilsson and Raphael in 1968). It examines places in order of the smallest sum of "length so far" and "estimated length from here to the goal". If the estimate never exceeds the true length, the shortest path is guaranteed. It is Dijkstra's algorithm sped up with the estimate.
-- **Here**: moves go in 8 directions (up, down, left, right and the diagonals), with a diagonal step counting as 1.414 cells. The estimate is the straight-line distance to the goal. The weight from step 4 multiplies the length so far. Cells not yet seen are planned as passable. It replans every 0.5 seconds and whenever newly seen walls block the path.
+- **Here**: moves go in 8 directions (up, down, left, right and the diagonals), with a diagonal step counting as 1.414 cells. The estimate is the straight-line distance to the goal. The cost of each cell from step 4 is included in the accumulated path cost. Cells not yet seen are planned as passable. It replans every 0.5 seconds and whenever newly seen walls block the path.
 - **Difference from the usual approach**: each replan searches from scratch; faster replanning methods such as D* Lite are not used.
 
 #### 6. Path following towards a point ahead (close to pure pursuit)
@@ -714,7 +714,7 @@ These are the algorithms, common in robotics and computing, that the rules here 
 #### 7. Obstacle avoidance by trying directions in turn (reactive)
 
 - **In general**: a direction in which the robot can move without collision is chosen from the current laser values only. Well-known examples are the Vector Field Histogram (VFH), which counts obstacles per direction, and Follow the Gap, which picks the middle of a gap.
-- **Here**: directions from −120° to 120° in 5° steps are sorted by closeness to the goal direction, and the first one whose robot-wide corridor (half-width about 0.21 m) is free for 0.8 m ahead is chosen. Directions close to the previous choice are slightly preferred, to avoid dithering left and right. If no direction is free, it turns towards the one that is free farthest. If it cannot get closer to the goal for 20 seconds, it backs up a little and turns.
+- **Here**: directions from −120° to 120° in 5° steps are sorted by closeness to the goal direction, and the first one whose robot-wide corridor (half-width about 0.21 m) is free for 0.8 m ahead is chosen. Directions close to the previous choice are slightly preferred, to avoid dithering left and right. If no direction is free, it turns towards the direction with the most clearance. If it cannot get closer to the goal for 20 seconds, it backs up a little and turns.
 - **Difference from the usual approach**: it simply tries candidate directions in turn. Without a map it may be unable to escape a local minimum.
 
 #### 8. Frontier detection and connected components
@@ -729,18 +729,18 @@ These are the algorithms, common in robotics and computing, that the rules here 
 
 #### 10. Scan segmentation (splitting at jumps in distance)
 
-- **In general**: the laser points are examined in order and split where the distance to the neighbouring point jumps, separating individual objects (breakpoint detection, jump-distance segmentation). The width and shape of each object tell what it is (feature extraction).
+- **In general**: the laser points are examined in order and split where the measured range changes sharply between neighbouring laser beams, separating individual objects (breakpoint detection, jump-distance segmentation). The width and shape of each object tell what it is (feature extraction).
 - **Here**:
   - **explore**: neighbouring beams whose distances differ by 6 cm or less belong to the same object. An object of 4 beams or fewer, with an apparent width of 9 cm or less and with the beams on both sides reaching at least 30 cm farther, is a pole candidate.
-  - **missions/three_goals**: with poles 10 cm apart, beams passing between the two front poles hit the pole behind, and explore's method cannot tell them apart. So a group of nearby objects is first found as one marker, and then split into individual poles at jumps in distance and counted.
+  - **missions/three_goals**: with poles 10 cm apart, beams passing between the two front poles hit the pole behind, and the method of explore cannot tell them from poles. So a group of nearby objects is first found as one marker, and then split into individual poles at jumps in distance and counted.
 - **Difference from the usual approach**: shapes are not fitted to lines or circles (line fitting, circle fitting); only width and depth are used.
 
 #### 11. Grouping nearby observations and confirming after several (data association and confirmation)
 
 - **In general**: deciding whether objects seen at different times are the same one is called data association; linking to the nearest one (nearest neighbour) is the simplest method. To avoid deciding on one misreading, confirming after several sightings (multi-frame confirmation, M-of-N) is also common.
-- **Here**: a newly seen pole candidate within 0.20 m of an earlier candidate is treated as the same one, and the sightings are counted. After 3 sightings, if there are almost no wall cells in the map within 0.25 m (that is, it is not a wall end or a pillar corner), it is decided to be the goal pole. missions/three_goals also looks from a direction at least 30° different before touching, and corrects the number if more poles turn up later.
+- **Here**: a newly seen pole candidate within 0.20 m of an earlier candidate is treated as the same one, and the sightings are counted. After 3 sightings, if there are almost no wall cells in the map within 0.25 m (that is, it is not a wall end or a pillar corner), it is decided to be the goal pole. missions/three_goals also looks at the marker from a second direction at least 30° apart before touching it, and corrects the goal number if more poles turn up later.
 
-### Ready-made modules used
+### External packages, libraries and tools used
 
 These are the things used here that were not written for this repository (ROS 2, Gazebo and TurtleBot3 packages, Python libraries, OS tools). How the robot moves (mapping, path planning, exploration, pole recognition) is all written here. The versions are those installed in WSL on the author's PC (checked 2026-12-16). How to install them and the overall versions are in "6. What is installed".
 
@@ -753,7 +753,7 @@ These are the things used here that were not written for this repository (ROS 2,
 | ros_gz_bridge | 1.0.25 | Connects Gazebo topics and ROS 2 topics | Passes /scan, /imu, /odom, /cmd_vel, /clock and /tf between Gazebo and ROS 2 (runs inside the turtlebot3_gazebo launch file) |
 | turtlebot3_gazebo | 2.3.7 | Robot model, launch files and the original world for TurtleBot3 in Gazebo | Places the burger robot (`spawn_turtlebot3.launch.py`). The hexagon world is this package's original turtlebot3_world. Each world's launch.py is this package's turtlebot3_world.launch.py with only the world file changed |
 | turtlebot3_description | 2.3.7 | The shape of TurtleBot3 (URDF) | Read by robot_state_publisher |
-| robot_state_publisher | 3.3.4 | Publishes the relative positions of the robot's parts (/tf) from its shape | Run so that RViz2 can show the robot |
+| robot_state_publisher | 3.3.4 | Publishes the coordinate transforms between the robot's parts (/tf) from its model (URDF) | Run so that RViz2 can show the robot |
 | turtlebot3_teleop | 2.3.7 | Drives the robot with the keyboard | Terminal 2 of "1. Start" (`teleop_keyboard`) |
 | turtlebot3_bringup | 2.3.7 | Starting the real robot, and RViz2 settings | Opens RViz2 in terminal 3 of "1. Start". goal_demo.sh uses its own rviz/goal_demo.rviz |
 | RViz2 | 14.1.24 | Shows ROS 2 topics graphically | Shows the laser points, the map, the planned path and the goal marker |
@@ -764,10 +764,10 @@ Installed but not used: turtlebot3_navigation2 (Nav2) and turtlebot3_cartographe
 
 | Module | What it does | How it is used here |
 | :--- | :--- | :--- |
-| rclpy (7.1.13) | Uses ROS 2 from Python | Makes each rule program a ROS 2 node that receives and sends topics. `use_sim_time` uses Gazebo's clock. /scan and /imu are received with the sensor QoS (`qos_profile_sensor_data`) |
+| rclpy (7.1.13) | Uses ROS 2 from Python | Makes each rule program a ROS 2 node that subscribes to and publishes messages on topics. `use_sim_time` uses Gazebo's clock. /scan and /imu are received with the sensor QoS (`qos_profile_sensor_data`) |
 | sensor_msgs (LaserScan, Imu) | Types for sensor values | Receives /scan (laser distances) and /imu (gyro heading) |
-| nav_msgs (Odometry, OccupancyGrid, Path) | Types for navigation | Receives /odom (wheel progress); sends the map and the planned path to RViz2 |
-| geometry_msgs (TwistStamped, PoseStamped) | Types for position and speed | Sends speed commands on /cmd_vel; represents path points |
+| nav_msgs (Odometry, OccupancyGrid, Path) | Types for navigation | Receives wheel odometry on /odom; sends the map and the planned path to RViz2 |
+| geometry_msgs (TwistStamped, PoseStamped) | Message types for poses and velocities | Sends velocity commands on /cmd_vel; represents path points |
 | visualization_msgs (Marker) | Type for drawing shapes in RViz2 | Shows the goal marker in RViz2 on /goal_marker |
 | launch, ament_index_python | Writing launch files, finding package locations | Each world's launch.py |
 | gz.transport13, gz.msgs10 | Reads Gazebo topics directly from Python | The mission referee (referee.py) reads the robot's true position in Gazebo (not through ROS 2, so the robot's rule cannot see it) |
@@ -805,7 +805,7 @@ goal_demo.sh --world WORLD --nav RULE
 Robot in Gazebo ──/scan (distances measured by the laser)──→ navigator.py
                 ──/odom (position and speed from the wheels)─→ navigator.py
                 ──/imu (heading measured by the gyro)───────→ navigator.py
-navigator.py ──/cmd_vel (speed command)─────────────────→ robot in Gazebo
+navigator.py ──/cmd_vel (velocity cmd)──────────────────→ robot in Gazebo
 navigator.py ──/goal_marker (goal marker)───────────────→ RViz2
 navigator.py ──/nav_map, /nav_path (map and path, gridmap)→ RViz2
 ```
@@ -821,12 +821,12 @@ navigator.py ──/nav_map, /nav_path (map and path, gridmap)→ RViz2
 | [common/make_polygon_world.py](common/make_polygon_world.py) | Writes the regular pentagon wall, the corner pillars, the lettering and the walls joining pillars (`inner_walls`) from world.yaml into world.sdf |
 | [common/goal_marker.py](common/goal_marker.py) | Places and removes the goal marker (red circle and pole) in Gazebo |
 | [common/runlog.py](common/runlog.py) | Writes the event log: time, elapsed time, `[type]` and message on each line, to a file and the screen. The last line is `[end]` (`[終了]`) |
-| [common/log_viewer.ps1](common/log_viewer.ps1) | A window (Windows PowerShell) that reads the log file while the robot runs and streams it, coloured by type. It stops at the `[終了]` line |
+| [common/log_viewer.ps1](common/log_viewer.ps1) | A window (Windows PowerShell) that reads the log file while the robot runs and streams it, coloured by type. It stops at the `[end]` (`[終了]`) line |
 | [common/log_viewer.sh](common/log_viewer.sh) | `open_viewer`, a function that opens that window from WSL without waiting. Does nothing when `VIEWER=0` (`--no-viewer`) |
 | [ros2_env.sh](ros2_env.sh) | Makes ROS 2 usable and sets the robot model to `burger`. The source of `~/ros2_env.sh` in Ubuntu |
-| [tools/verify_sim.sh](tools/verify_sim.sh) | Checks automatically that the world starts, /scan comes, the robot drives forward and RViz2 works (`bash tools/verify_sim.sh WORLD`) |
+| [tools/verify_sim.sh](tools/verify_sim.sh) | Checks automatically that the world starts, messages arrive on /scan, the robot drives forward and RViz2 works (`bash tools/verify_sim.sh WORLD`) |
 | [tools/verify_nav.sh](tools/verify_nav.sh) | Checks automatically, with the true position in Gazebo, that a rule really reaches the goal (`bash tools/verify_nav.sh --nav RULE WORLD SEED...`) |
-| [tools/verify_robot_profile.py](tools/verify_robot_profile.py) | Checks without Gazebo how robot settings are chosen, the values the rules read and the type of the speed command (`python3 tools/verify_robot_profile.py`) |
+| [tools/verify_robot_profile.py](tools/verify_robot_profile.py) | Checks without Gazebo how robot settings are chosen, the values the rules read and the type of the velocity command (`python3 tools/verify_robot_profile.py`) |
 | [TESTING.md](TESTING.md) | How to check, and the records of checks (Japanese) |
 | [CHANGELOG.md](CHANGELOG.md), `VERSION` | Changes in each version, and the current version |
 | [LICENSE](LICENSE), [NOTICE](NOTICE), [LICENSES/](LICENSES/) | Licences ("License" below) |
@@ -866,19 +866,19 @@ Choosing a real robot (`simulated: false`) switches the rules to real-robot mode
 
 ### Adding or changing a rule
 
-- **Small fixes** (tuning values, dealing with a problem): fix it in the same folder and note it in the README's "problems met" section and the CHANGELOG.
+- **Small fixes** (tuning values, dealing with a problem): fix it in the same folder and note it in the README's "problems encountered" section and the CHANGELOG.
 - **When the approach changes** (using a map, learning and so on): make a new folder (for example `navigators/slam_nav2/`). Keep the old rule so that both can be compared in the same world with the same seeds.
 
 A new rule folder contains:
 
-1. `navigator.py`: inherits `BaseNavigator` from common/nav_base.py and describes the motion in `control(t, dist)`, which is called every 0.1 seconds. It ends with `sys.exit(nav_base.run(CLASS, DESCRIPTION))`. nav_base handles the options (`--seed`, `--goal X Y`, `--world`, `--time-limit`, `--log-dir`, `--log-name`), position estimation, the goal marker, the display, the log (`[配置]`, `[開始]`, `[状態]`, `[到着]`, `[結果]`, `[終了]`) and the exit codes (0 arrived, 1 timed out, 2 could not start). Write rule events with `self.log('type', 'message')`; when using a new type, add its colour to common/log_viewer.ps1.
-2. `README.md`: what the robot knows and does not know, how it moves, how to use it, problems met.
+1. `navigator.py`: inherits `BaseNavigator` from common/nav_base.py and describes the motion in `control(t, dist)`, which is called every 0.1 seconds. It ends with `sys.exit(nav_base.run(CLASS, DESCRIPTION))`. nav_base handles the options (`--seed`, `--goal X Y`, `--world`, `--time-limit`, `--log-dir`, `--log-name`), position estimation, the goal marker, the display, the log (`[setup]`, `[start]`, `[status]`, `[arrived]`, `[result]`, `[end]`; written in Japanese in the code and translated by common/i18n.py) and the exit codes (0 arrived, 1 timed out, 2 could not start). Write rule events with `self.log('type', 'message')`; when using a new type, add its colour to common/log_viewer.ps1.
+2. `README.md`: what the robot knows and does not know, how it moves, how to use it, problems encountered.
 
 To check it, run `bash tools/verify_nav.sh --nav NEW_NAME pentagon 1 2 3` (`goal:X,Y` can be given instead of a seed to fix the goal) and add a line to "Rules" in this README.
 
 ## 10. Command examples (all options)
 
-Examples with every available option, and what each means. Type each as one line in Windows PowerShell or Command Prompt. Inside Ubuntu, drop the leading `wsl -d Ubuntu-24.04 --` and start from `bash /mnt/c/...`. Every option can be omitted; the "Default" column shows what is used then.
+Examples with the available options, and what each means. Type each as one line in Windows PowerShell or Command Prompt. Inside Ubuntu, drop the leading `wsl -d Ubuntu-24.04 --` and start from `bash /mnt/c/...`. Every option can be omitted unless marked as required; the "Default" column shows what is used then.
 
 Every script stops any running Gazebo, RViz2, teleop_keyboard and earlier rule program, then starts again. The log window opens automatically.
 
@@ -898,6 +898,7 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/scri
 | `--time-limit SECONDS` | Stop with a time-out if the goal is not reached within this time (simulation time) | 300 |
 | `--no-viewer` | Do not open the log window | Opens |
 | `--robot NAME` | The robot placed in Gazebo: `turtlebot3_burger` or `mentorpi_m1_sim` (Hiwonder MentorPi M1). The world must be pentagon or five | `turtlebot3_burger` |
+| `--lang ja` | Show the messages (terminal, log window, log file) in Japanese. `--lang en` for English. The environment variable `GOALNAV_LANG` does the same | English |
 
 - **First example**: in the "5" world, explore searches for the goal of seed 3, stopping if it does not arrive within 300 seconds.
 - **Second example**: in the regular pentagon world, gridmap drives to the goal at (1.5, 1.0). No log window is opened.
@@ -918,6 +919,7 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/miss
 | `--g1 X Y`, `--g2 X Y` | Place G1 and G2 here (world coordinates, m). Give both together. The coordinates are not passed to the robot's rule | Random |
 | `--time-limit SECONDS` | Stop with a time-out if not completed within this time (simulation time) | 600 |
 | `--no-viewer` | Do not open the log window | Opens |
+| `--lang ja` | Show the messages (terminal, log window, log file) in Japanese. `--lang en` for English. The environment variable `GOALNAV_LANG` does the same | English |
 
 - **First example**: in the "5" world, with the placement of seed 1, touch G1 → G2 in order.
 - **Second example**: place G1 at (0.3, 2.1) and G2 at (0.7, −2.0). No log window is opened.
@@ -937,9 +939,10 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/miss
 | `--seed NUMBER` | Random seed. The same number places the same goals at the same positions | A different placement each time |
 | `--g1 X Y`, `--g2 X Y`, `--g3 X Y` | Place that goal here (world coordinates, m). If any is given, only the given goals are placed. The coordinates are not passed to the robot's rule | Random (each placed with a 70% chance) |
 | `--none` | Place no goal at all, to test whether the robot checks the whole area, concludes there are none and stops | Random |
-| `--spacing M` | Distance between the poles of G2 and G3 (centre to centre, m), 0.10 to 0.25 | 0.20 |
+| `--spacing M` | Centre-to-centre spacing of the poles within the G2 and G3 markers (centre to centre, m), 0.10 to 0.25 | 0.20 |
 | `--time-limit SECONDS` | Stop with a time-out if not finished within this time (simulation time) | 900 |
 | `--no-viewer` | Do not open the log window | Opens |
+| `--lang ja` | Show the messages (terminal, log window, log file) in Japanese. `--lang en` for English. The environment variable `GOALNAV_LANG` does the same | English |
 
 - **First example**: in the "5" world, with the placement of seed 3 and poles 10 cm apart, touch the placed goals in order.
 - **Second example**: place G1 at (0.3, 2.1) and G3 at (0.5, −1.5), and no G2, to test whether the robot skips G2 and touches G1 → G3. No log window is opened.
@@ -954,7 +957,7 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/miss
 wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/missions/goals/run.sh --world five --count 1 --all-present --nav reactive --wander wall --give-up 300 --seed 1 --no-viewer
 ```
 
-The first line passes the coordinates of two goals to the robot's rule and surrounds G2 with a fence; after touching G1, the robot judges G2 unreachable and stops. The second line places no poles and touches using only the given coordinates. The third line passes no coordinates and builds no map, and searches for G1 by following the walls.
+The first line passes the coordinates of two goals to the robot's rule and surrounds G2 with a fence; after touching G1, the robot judges G2 unreachable and stops. In the second line no poles are placed; the robot touches each goal using only the coordinates given. The third line passes no coordinates and builds no map, and searches for G1 by following the walls.
 
 | Option | Meaning | Default |
 | :--- | :--- | :--- |
@@ -963,12 +966,13 @@ The first line passes the coordinates of two goals to the robot's rule and surro
 | `--known` | Pass the coordinates of the placed goals to the robot's rule | Not passed (the robot searches) |
 | `--no-pole` | Place no poles, only the circles on the floor. Use with `--known` | Poles placed |
 | `--nav gridmap`, `--nav reactive` | Build a map (gridmap) or not (reactive) | gridmap |
-| `--wander random`, `--wander wall` | How reactive wanders when searching (straight with random turns, or following a wall) | random |
+| `--wander random`, `--wander wall` | How reactive wanders when searching (moving randomly or following a wall) | random |
 | `--give-up SECONDS` | With reactive, the time limit for one goal | 300 |
 | `--fence NUMBERS` | Goals to surround with a fence (for example `2`, `1,3`) | None |
 | `--g1 X Y` to `--g3 X Y`, `--none`, `--seed`, `--spacing`, `--world`, `--no-viewer` | As in three_goals | As in three_goals |
 | `--time-limit SECONDS` | Time-out | 900 for gridmap; for reactive, "number of goals × `--give-up` + 300" |
 | `--robot NAME` | The robot placed in Gazebo: `turtlebot3_burger` or `mentorpi_m1_sim` (Hiwonder MentorPi M1). The world must be pentagon or five | `turtlebot3_burger` |
+| `--lang ja` | Show the messages (terminal, log window, log file) in Japanese. `--lang en` for English. The environment variable `GOALNAV_LANG` does the same | English |
 
 How this relates to the earlier tasks, and the detailed rules, are in [missions/goals/README.en.md](missions/goals/README.en.md).
 
@@ -982,7 +986,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File C:\5garashi.com.programs\ros
 | :--- | :--- | :--- |
 | `-Path FILE` | The log file to view (required) | — |
 | `-NoStatus` | Hide the `[status]` (`[状態]`) lines written every 2 seconds | Shown |
-| `-AutoClose` | Close the window 15 seconds after the `[終了]` line | Stays open until Enter is pressed |
+| `-AutoClose` | Close the window 15 seconds after the `[end]` (`[終了]`) line | Stays open until Enter is pressed |
+| `-Lang ja` | Show the window's own messages in Japanese (the log lines are shown as written) | `en` |
 
 ### Automatic checks (inside Ubuntu)
 
@@ -997,7 +1002,7 @@ OPTS="--count 2 --all-present --known" bash missions/goals/verify.sh --no-rviz f
 
 | Command | Meaning |
 | :--- | :--- |
-| `tools/verify_sim.sh WORLD` | Starts the world and checks that the robot drives, /scan comes and RViz2 works. Without a world, `hexagon` |
+| `tools/verify_sim.sh WORLD` | Starts the world and checks that the robot drives, messages arrive on /scan and RViz2 works. Without a world, `hexagon` |
 | `tools/verify_nav.sh --nav RULE WORLD SEED…` | Runs the rule once for each listed seed's goal and checks that it arrives. Without arguments, `--nav reactive pentagon 1 2 3` |
 | `missions/three_goals/verify.sh --no-rviz WORLD SEED…` | Runs three_goals once for each listed seed and checks the referee's verdict. `--no-rviz` opens neither RViz2 nor the log window. A leading `SPACING=0.10` changes the pole spacing. Without arguments, `five 1 2 3` |
 | `missions/goals/verify.sh --no-rviz WORLD SEED…` | Checks goals the same way. A leading `OPTS="..."` passes the rule options (`--count`, `--known` and so on) |

@@ -74,7 +74,7 @@ if [ $ok = 0 ]; then
 fi
 
 # 3. RViz2 を起動する (地図・道・3 つのゴールの印を表示) / launch RViz2
-say "$(T "3/4 RViz2 を起動します（地図・計画した道・ゴールの印 G1 赤・G2 青・G3 黄を表示します）" "3/4 Starting RViz2 (shows the map, the planned path and the goal marks: G1 red, G2 blue, G3 yellow)")"
+say "$(T "3/4 RViz2 を起動します（地図・計画した道・ゴールの印 G1 赤・G2 青・G3 黄を表示します）" "3/4 Starting RViz2 (shows the map, the planned path and the goal markers: G1 red, G2 blue, G3 yellow)")"
 cp "$ROOT/rviz/goal_demo.rviz" "$LOG/three_goals.rviz"    # RViz2 が設定のファイルを書き換えることがあるため、写しを使う
 setsid nohup rviz2 -d "$LOG/three_goals.rviz" > "$LOG/rviz.log" 2>&1 < /dev/null &
 sleep 8

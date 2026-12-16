@@ -20,7 +20,7 @@ The values are in [world.yaml](world.yaml). They were measured from the original
 | Item | Value |
 | :--- | :--- |
 | Wall | Regular hexagon. 2.93 m from the centre to the corners of the inner face; corners at ±x |
-| Inner pillars | 9 cylinders (radius 0.15 m, at every combination of x and y in −1.1, 0, 1.1) |
+| Inner pillars | 9 cylinders (radius 0.15 m, at all nine combinations of x and y taken from {−1.1, 0, 1.1} m) |
 | Green blocks | 5 hexagonal blocks, approximated by circles when picking goals ((3.5, 0) radius 1.17 m, (±1.8, ±2.7) radius 0.81 m) |
 | Start point | (−2.0, −0.5), heading 0 (+x) |
 | Gazebo model name | `turtlebot3_world` |

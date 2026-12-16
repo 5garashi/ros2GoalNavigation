@@ -3,7 +3,7 @@
   概要 / Description: 3 つのゴールのルール (置かれたゴールに G1→G2→G3 の順にタッチする) の決まり・仕様・使い方・ログ
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-15
-  版 / Version: 1.2.0
+  版 / Version: 1.2.1
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -165,7 +165,7 @@ run.sh は、走らせる前に Windows 側に「ロボットのログ」とい�
 `[状態]` の行だけを除いて読むと、出来事だけが追えます。
 
 ```bash
-grep -v "\[状態\]" /mnt/c/5garashi.com.programs/ros2GoalNavigation/missions/three_goals/logs/日時.log
+grep -Ev '\[(status|状態)\]' /mnt/c/5garashi.com.programs/ros2GoalNavigation/missions/three_goals/logs/日時.log
 ```
 
 ## 6. ファイル

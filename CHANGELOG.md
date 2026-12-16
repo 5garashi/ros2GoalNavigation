@@ -3,12 +3,21 @@
   概要 / Description: ros2GoalNavigation の版ごとの変更 / Changes in each version
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-13
-  版 / Version: 2.2.0
+  版 / Version: 2.2.1
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
 
 # 変更の記録 / Changelog
+
+## 2.2.1 — 2026-12-16
+
+- 英語の表示と英語版 README の訳を、Codex の見直しに沿って直した（言い回しと用語: velocity command、ground truth、occupancy grid、「未満」の距離の書き方など）。two_goals 1.2.1、three_goals 1.2.1、goals 1.3.1。
+  Revised the English messages and English READMEs after a translation review by Codex (wording and terms such as velocity command, ground truth, occupancy grid, and "less than" for distance thresholds). two_goals 1.2.1, three_goals 1.2.1, goals 1.3.1.
+- tools/verify_nav.sh と tools/verify_sim.sh の英語の中止の文が、引用符の誤りで途中で切れていたのを直した。
+  Fixed the English abort message of tools/verify_nav.sh and tools/verify_sim.sh, which was cut short by unescaped quotes.
+- README のスクリプトの引数の表に `--lang`（log_viewer は `-Lang`）を足した。three_goals の README のログを読む例が英語の `[status]` も除くようにした。goals の README の「0.06 m 以内」を、コードに合わせて「未満」に直した。
+  Added `--lang` (`-Lang` for log_viewer) to the option tables. The three_goals log filter example now also removes English `[status]` lines. goals README now says "less than 0.06 m", matching the code.
 
 ## 2.2.0 — 2026-12-16
 

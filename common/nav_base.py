@@ -173,7 +173,7 @@ class BaseNavigator(Node):
         """Scan points in the robot frame (x forward) as (x, y).
 
         ignore_near: a point (robot frame) whose surroundings within MARKER_IGNORE
-        are dropped. The lidar sees the goal marker's pole; without this the
+        are dropped. The lidar sees the goal markerer's pole; without this the
         goal itself becomes an obstacle.
         """
         s = self.scan
@@ -257,11 +257,11 @@ class BaseNavigator(Node):
         if el > self.time_limit:
             self.send(0, 0, ramp=False)
             self.done = 'timeout'
-            self.log('時間切れ', tr(f'{self.time_limit:.0f} 秒たっても着けなかったので、あきらめて止まりました', f'Gave up and stopped: not there after {self.time_limit:.0f} s'))
+            self.log('時間切れ', tr(f'{self.time_limit:.0f} 秒たっても着けなかったので、あきらめて止まりました', f'Stopped: goal not reached after {self.time_limit:.0f} s'))
             return
         if t - self.last_print >= 2.0:
             self.last_print = t
-            label = tr('ゴールまで', 'to the goal') if self.KNOWS_GOAL else tr('(ロボットは知らない) 本当のゴールまで', '(unknown to the robot) to the true goal')
+            label = tr('ゴールまで', 'to the goal') if self.KNOWS_GOAL else tr('(ロボットは知らない) 本当のゴールまで', 'to the true goal (unknown to the robot)')
             print(tr(f'  経過 {el:6.1f} 秒  {label} {dist:5.2f} m{self.status()}', f'  elapsed {el:6.1f} s  {label} {dist:5.2f} m{self.status()}'), flush=True)
             self.log('状態', tr('推定位置', 'estimated position') + f' ({x + self.spawn[0]:.2f}, {y + self.spawn[1]:.2f})  {label} {dist:.2f} m'
                            f'{self.status()}', echo=False)
@@ -290,11 +290,11 @@ def run(navigator_cls, description):
     ap.add_argument('--world', choices=world_spec.names(), help=tr('世界 (省略時は、動いている世界を自動で判定)', 'world (default: detect the running world)'))
     ap.add_argument('--time-limit', type=float, default=300.0, help=tr('あきらめるまでの秒数 (シミュレーション時間)', 'seconds before giving up (simulation time)'))
     ap.add_argument('--log-dir', default=os.path.join(ROOT, 'logs'), help=tr('ログを書くフォルダー', 'folder for the log'))
-    ap.add_argument('--log-name', help=tr('ログのファイル名 (拡張子なし)。省略時は「ルール-始めた日時」', 'log file name without extension (default: rule-start time)'))
+    ap.add_argument('--log-name', help=tr('ログのファイル名 (拡張子なし)。省略時は「ルール-始めた日時」', 'log file name without extension (default: <rule>-<start date and time>)'))
     ap.add_argument('--no-wait', action='store_true', help=tr('実物で、ゴールの棒を置くのを待たない', 'on a real robot, do not wait for the goal pole to be placed'))
     args = ap.parse_args()
     if REAL and not args.world:
-        ap.error(tr('実物のロボットでは、--world で部屋の世界 (例: room) を指定してください', 'On a real robot, give the room world with --world (for example room)'))
+        ap.error(tr('実物のロボットでは、--world で部屋の世界 (例: room) を指定してください', 'On a real robot, specify the room world with --world (for example --world room)'))
 
     world = args.world or world_spec.detect()
     if world is None:
@@ -303,7 +303,7 @@ def run(navigator_cls, description):
     spec = world_spec.load(world)
     sx, sy, syaw = world_spec.spawn(spec)
     if abs(syaw) > 1e-9:
-        print(tr('中止: 出発点の向き (world.yaml の spawn.yaw) が 0 以外の世界には、まだ対応していません。', 'Aborted: worlds whose start heading (spawn.yaw in world.yaml) is not 0 are not supported yet.'))
+        print(tr('中止: 出発点の向き (world.yaml の spawn.yaw) が 0 以外の世界には、まだ対応していません。', 'Aborted: worlds with a nonzero initial heading (spawn.yaw in world.yaml) are not supported yet.'))
         return 2
     spawn = (sx, sy)
 
@@ -318,15 +318,15 @@ def run(navigator_cls, description):
     if 'odom' not in got:
         print(tr(f'中止: {TOPICS["odom"]} を受け取れませんでした。'
                  + ('ロボットを動かす部分 (bringup) を起動してください。' if REAL else 'ロボットのいる世界を起動してください。'),
-                 f'Aborted: no message on {TOPICS["odom"]}. '
-                 + ('Start the robot driver (bringup).' if REAL else 'Start a world with the robot in it.')))
+                 f'Aborted: no messages received on {TOPICS["odom"]}. '
+                 + ('Start the robot bringup.' if REAL else 'Start a world with the robot in it.')))
         return 2
     if others > 0:
         print(tr(f'中止: ほかに {TOPICS["cmd_vel"]} を送っているものがあります ({others} 個)。'
                  + ('ロボットのアプリの自動起動などを止めてから実行してください (robots/README.md)。' if REAL
                     else 'teleop_keyboard を Ctrl+C で止めてから実行してください。'),
-                 f'Aborted: something else publishes {TOPICS["cmd_vel"]} ({others}). '
-                 + ('Stop the robot app that starts on boot, then run again (robots/README.en.md).' if REAL
+                 f'Aborted: another publisher is sending on {TOPICS["cmd_vel"]} ({others}). '
+                 + ('Stop the app of the robot (and its automatic start), then run again (robots/README.en.md).' if REAL
                     else 'Stop teleop_keyboard with Ctrl+C, then run again.')))
         return 2
     p = got['odom'].pose.pose.position
@@ -351,13 +351,13 @@ def run(navigator_cls, description):
         log('配置', tr(f'実物: ゴールは、出発点から前へ {dx:.2f} m、左へ {dy:.2f} m'
                       + ('。そこにゴールの棒を立ててください' if not navigator_cls.KNOWS_GOAL else ''),
                       f'Real robot: the goal is {dx:.2f} m ahead of and {dy:.2f} m to the left of the start'
-                      + ('. Stand the goal pole there' if not navigator_cls.KNOWS_GOAL else '')))
+                      + ('. Set up the goal pole there' if not navigator_cls.KNOWS_GOAL else '')))
         if not navigator_cls.KNOWS_GOAL and not args.no_wait:
-            input(tr('ゴールの棒を立て、ロボットを出発点に正面を前へ向けて置いてから、Enter を押してください: ', 'Stand the goal pole, put the robot at the start facing forward, then press Enter: '))
+            input(tr('ゴールの棒を立て、ロボットを出発点に正面を前へ向けて置いてから、Enter を押してください: ', 'Set up the goal pole, put the robot at the start facing forward, then press Enter: '))
     else:
         goal_marker.remove()
         if not goal_marker.spawn(goal, REACHED):
-            log('注意', tr('Gazebo にゴールの目印を置けませんでした (移動は続けます)', 'Could not place the goal mark in Gazebo (the robot keeps going)'))
+            log('注意', tr('Gazebo にゴールの目印を置けませんでした (移動は続けます)', 'Could not place the goal marker in Gazebo (the robot keeps going)'))
 
     nav = navigator_cls(goal, spawn, args.time_limit)
     nav.log = log
@@ -377,20 +377,20 @@ def run(navigator_cls, description):
     msg = {'reached': tr('到着しました', 'Arrived'), 'timeout': tr('時間切れで止めました', 'Stopped: time limit reached'), 'interrupted': tr('中断しました', 'Interrupted')}[nav.done]
     print(f'\n{msg}')
     print(tr(f'  かかった時間: シミュレーション時間 {el_sim:.1f} 秒 / 実際の時間 {el_wall:.1f} 秒',
-             f'  Time taken: simulation time {el_sim:.1f} s / real time {el_wall:.1f} s') if not REAL
+             f'  Time taken: simulation time {el_sim:.1f} s / wall-clock time {el_wall:.1f} s') if not REAL
           else tr(f'  かかった時間: {el_wall:.1f} 秒', f'  Time taken: {el_wall:.1f} s'))
-    print(tr(f'  走った距離: {nav.path_len:.2f} m (直線距離 ', f'  Distance driven: {nav.path_len:.2f} m (straight line ')
+    print(tr(f'  走った距離: {nav.path_len:.2f} m (直線距離 ', f'  Distance driven: {nav.path_len:.2f} m (straight-line distance ')
           + f'{math.hypot(goal[0] - start_w[0], goal[1] - start_w[1]):.2f} m)')
-    print(tr('  止まった位置 (車輪と IMU から)', '  Stop position (from the wheels and IMU)') + f': x {x + spawn[0]:.2f} m, y {y + spawn[1]:.2f} m', flush=True)
+    print(tr('  止まった位置 (車輪と IMU から)', '  Stop position (estimated from wheel odometry and the IMU)') + f': x {x + spawn[0]:.2f} m, y {y + spawn[1]:.2f} m', flush=True)
     if nav.imu_yaw is None:
-        print(tr('  注意: /imu を受け取れなかったため、向きは odom だけから求めました (ずれやすい)。', '  Warning: no /imu, so the heading came from odom only (drifts easily).'))
-        log('注意', tr('/imu を受け取れなかったため、向きは odom だけから求めました', 'No /imu, so the heading came from odom only'), echo=False)
+        print(tr('  注意: /imu を受け取れなかったため、向きは odom だけから求めました (ずれやすい)。', '  Warning: no messages received on /imu, so the heading was estimated from odometry alone (it drifts easily).'))
+        log('注意', tr('/imu を受け取れなかったため、向きは odom だけから求めました', 'No messages received on /imu, so the heading was estimated from odometry alone'), echo=False)
     straight = math.hypot(goal[0] - start_w[0], goal[1] - start_w[1])
     log('結果', tr(f'{msg}。シミュレーション時間 {el_sim:.1f} 秒 / 実際の時間 {el_wall:.1f} 秒、'
                   f'走った距離 {nav.path_len:.2f} m (直線距離 {straight:.2f} m)、'
                   f'止まった位置 (推定) ({x + spawn[0]:.2f}, {y + spawn[1]:.2f})',
-                  f'{msg}. Simulation time {el_sim:.1f} s / real time {el_wall:.1f} s, '
-                  f'distance driven {nav.path_len:.2f} m (straight line {straight:.2f} m), '
+                  f'{msg}. Simulation time {el_sim:.1f} s / wall-clock time {el_wall:.1f} s, '
+                  f'distance driven {nav.path_len:.2f} m (straight-line distance {straight:.2f} m), '
                   f'stop position (estimated) ({x + spawn[0]:.2f}, {y + spawn[1]:.2f})'), echo=False)
     log('終了', tr(f'このログ: {log.path}', f'This log: {log.path}'))
     log.close()

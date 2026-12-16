@@ -28,7 +28,7 @@ if [ ! -f "$NAV_PY" ]; then
   echo "$(T "ルール $NAV がありません。使えるルール: $(ls "$ROOT/navigators")" "There is no rule $NAV. Rules: $(ls "$ROOT/navigators")")"; exit 2
 fi
 if [ -z "${GZ_PARTITION:-}" ] && pgrep -f "gz sim" >/dev/null; then
-  echo "$(T "中止: 別の Gazebo が動いています。止めてから流してください (README「動かないとき」)。" "Aborted: another Gazebo is running. Stop it first (README, "When it does not work").")"
+  echo "$(T "中止: 別の Gazebo が動いています。止めてから流してください (README「動かないとき」)。" "Aborted: another Gazebo instance is running. Stop it first (see \"7. Troubleshooting\" in README.en.md).")"
   pgrep -a -f "gz sim" | cut -c1-150
   exit 2
 fi

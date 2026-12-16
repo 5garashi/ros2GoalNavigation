@@ -228,7 +228,7 @@ class TwoGoalNavigator(explore.ExploreNavigator):
         if el > self.time_limit:
             self.send(0, 0, ramp=False)
             self.done = 'timeout'
-            self.log('時間切れ', tr(f'{self.time_limit:.0f} 秒たっても終わらなかったため、止めました', f'Not finished after {self.time_limit:.0f} s, so stopped'))
+            self.log('時間切れ', tr(f'{self.time_limit:.0f} 秒たっても終わらなかったため、止めました', f'Stopped: not finished within {self.time_limit:.0f} s'))
             return
         if t - self.last_print >= 2.0:
             self.last_print = t
@@ -274,14 +274,14 @@ class TwoGoalNavigator(explore.ExploreNavigator):
                 if self.g1_touched_at is None:
                     self.g1_touched_at = el
                     self.log('タッチ', tr('G1 にタッチしたと判断しました。' + ('覚えておいた G2 へ向かいます' if self.g2 else 'G2 を探します'),
-                              'Judged that G1 was touched. ' + ('Heading for the remembered G2' if self.g2 else 'Searching for G2')))
+                              'The robot judged that it touched G1. ' + ('Heading for the saved position of G2' if self.g2 else 'Searching for G2')))
                     self.pause_until = t + TOUCH_PAUSE
                     self.frontier = None
                     self.failed = []                  # 探し直すので、あきらめた境目を忘れる
                     self.send(0, 0, ramp=False)
                 else:
                     self.g2_touched_at = el
-                    self.log('タッチ', tr('G2 にタッチしたと判断しました。完了', 'Judged that G2 was touched. Done'))
+                    self.log('タッチ', tr('G2 にタッチしたと判断しました。完了', 'The robot judged that it touched G2. Done'))
                     self.send(0, 0, ramp=False)
                     self.done = 'reached'
                 return
@@ -333,7 +333,7 @@ def pick_goals(spec, start, rng):
         g2 = world_spec.random_goal(spec, g1, rng, nav_base.GOAL_MARGIN, nav_base.GOAL_MIN_DIST)
         if math.hypot(g2[0] - start[0], g2[1] - start[1]) >= nav_base.GOAL_MIN_DIST:
             return g1, g2, rng.uniform(0, math.pi)
-    raise RuntimeError(tr('ゴールを置ける場所が見つかりませんでした', 'Found no place to put the goals'))
+    raise RuntimeError(tr('ゴールを置ける場所が見つかりませんでした', 'Could not find a place for the goals'))
 
 
 def main():
@@ -344,7 +344,7 @@ def main():
     ap.add_argument('--world', choices=world_spec.names(), help=tr('世界 (省略時は、動いている世界を自動で判定)', 'world (default: detect the running world)'))
     ap.add_argument('--time-limit', type=float, default=TIME_LIMIT, help=tr('あきらめるまでの秒数 (シミュレーション時間)', 'seconds before giving up (simulation time)'))
     ap.add_argument('--log-dir', default=os.path.join(HERE, 'logs'), help=tr('ログを書くフォルダー', 'folder for the log'))
-    ap.add_argument('--log-name', help=tr('ログのファイル名 (拡張子なし)。省略時は始めた日時', 'log file name without extension (default: the start time)'))
+    ap.add_argument('--log-name', help=tr('ログのファイル名 (拡張子なし)。省略時は始めた日時', 'log file name without extension (default: the start date and time)'))
     args = ap.parse_args()
     if (args.g1 is None) != (args.g2 is None):
         print(tr('中止: --g1 と --g2 は両方とも指定してください。', 'Aborted: give both --g1 and --g2.'))
@@ -357,7 +357,7 @@ def main():
     spec = world_spec.load(world)
     sx, sy, syaw = world_spec.spawn(spec)
     if abs(syaw) > 1e-9:
-        print(tr('中止: 出発点の向きが 0 以外の世界には、まだ対応していません。', 'Aborted: worlds whose start heading is not 0 are not supported yet.'))
+        print(tr('中止: 出発点の向きが 0 以外の世界には、まだ対応していません。', 'Aborted: worlds with a nonzero initial heading are not supported yet.'))
         return 2
     spawn = (sx, sy)
 
@@ -370,10 +370,10 @@ def main():
         rclpy.spin_once(probe, timeout_sec=0.5)
     others = probe.count_publishers(nav_base.TOPICS['cmd_vel'])
     if 'odom' not in got:
-        print(tr('中止: /odom を受け取れませんでした。ロボットのいる世界を起動してください。', 'Aborted: no message on /odom. Start a world with the robot in it.'))
+        print(tr('中止: /odom を受け取れませんでした。ロボットのいる世界を起動してください。', 'Aborted: no messages received on /odom. Start a world with the robot in it.'))
         return 2
     if others > 0:
-        print(tr(f'中止: ほかに /cmd_vel を送っているものがあります ({others} 個)。teleop_keyboard を止めてください。', f'Aborted: something else publishes /cmd_vel ({others}). Stop teleop_keyboard.'))
+        print(tr(f'中止: ほかに /cmd_vel を送っているものがあります ({others} 個)。teleop_keyboard を止めてください。', f'Aborted: another publisher is sending on /cmd_vel ({others}). Stop teleop_keyboard.'))
         return 2
     p = got['odom'].pose.pose.position
     start_w = (p.x + spawn[0], p.y + spawn[1])
@@ -398,14 +398,14 @@ def main():
     log('記録', tr(f'このログ: {log.path}', f'This log: {log.path}'))
     markers.remove_all()
     if not markers.spawn(g1, g2, angle):
-        log('注意', tr('Gazebo にゴールの目印を置けませんでした', 'Could not place the goal marks in Gazebo'))
+        log('注意', tr('Gazebo にゴールの目印を置けませんでした', 'Could not place the goal markers in Gazebo'))
 
     nav = TwoGoalNavigator(g1, g2, spawn, args.time_limit)
     nav.log = log
     log.clock = lambda: (nav.now() - nav.t0_sim) if nav.t0_sim else None
     ref = referee.Referee(g1, g2, lambda: (nav.now() - nav.t0_sim) if nav.t0_sim else None)
     if not ref.ok:
-        log('注意', tr('審判が Gazebo の位置を受け取れません。審判の判定は出ません', 'The referee gets no positions from Gazebo. There will be no referee judgement'))
+        log('注意', tr('審判が Gazebo の位置を受け取れません。審判の判定は出ません', 'The referee receives no positions from Gazebo. There will be no referee result'))
 
     def judge(e):
         log('審判', e.split(': ', 1)[1] if e.startswith(('審判: ', 'referee: ')) else e)
@@ -431,7 +431,7 @@ def main():
     msg = {'reached': tr('ロボットは、G1 → G2 の順にタッチしたと判断して止まりました', 'The robot judged that it touched G1 -> G2 in order, and stopped'),
            'timeout': tr('時間切れで止めました', 'Stopped: time limit reached'), 'interrupted': tr('中断しました', 'Interrupted')}[nav.done]
     print(f'\n{msg}')
-    print(tr(f'  かかった時間: シミュレーション時間 {el_sim:.1f} 秒 / 実際の時間 {el_wall:.1f} 秒', f'  Time taken: simulation time {el_sim:.1f} s / real time {el_wall:.1f} s'))
+    print(tr(f'  かかった時間: シミュレーション時間 {el_sim:.1f} 秒 / 実際の時間 {el_wall:.1f} 秒', f'  Time taken: simulation time {el_sim:.1f} s / wall-clock time {el_wall:.1f} s'))
     print(tr(f'  走った距離: {nav.path_len:.2f} m', f'  Distance driven: {nav.path_len:.2f} m'))
     fmt = lambda v: '—' if v is None else tr(f'{v:.1f} 秒', f'{v:.1f} s')  # noqa: E731
     print(tr(f'  ロボットの判断: G1 タッチ {fmt(nav.g1_touched_at)} / G2 タッチ {fmt(nav.g2_touched_at)}', f'  Robot judgement: G1 touch {fmt(nav.g1_touched_at)} / G2 touch {fmt(nav.g2_touched_at)}'))
@@ -440,11 +440,11 @@ def main():
              + (f' / G1 より先の G2 タッチ {len(ref.g2_early)} 回（数えない）' if ref.g2_early else '')
              + (f'  止まった本当の位置 ({tp[0]:.2f}, {tp[1]:.2f})' if tp else ''),
              f'  Referee:            G1 touch {fmt(ref.g1_at)} / G2 touch {fmt(ref.g2_at)}'
-             + (f' / G2 touched before G1 {len(ref.g2_early)} times (not counted)' if ref.g2_early else '')
+             + (f' / G2 touches before G1: {len(ref.g2_early)} (not counted)' if ref.g2_early else '')
              + (f'  true stop position ({tp[0]:.2f}, {tp[1]:.2f})' if tp else '')))
     result = tr('完了', 'done') if ref.complete else tr('未完了', 'not done')
     print(tr(f'  結果（審判）: {result}', f'  Result (referee): {result}'), flush=True)
-    log('結果', tr(f'{msg}。シミュレーション時間 {el_sim:.1f} 秒 / 実際の時間 {el_wall:.1f} 秒、走った距離 {nav.path_len:.2f} m', f'{msg}. Simulation time {el_sim:.1f} s / real time {el_wall:.1f} s, distance driven {nav.path_len:.2f} m'), echo=False)
+    log('結果', tr(f'{msg}。シミュレーション時間 {el_sim:.1f} 秒 / 実際の時間 {el_wall:.1f} 秒、走った距離 {nav.path_len:.2f} m', f'{msg}. Simulation time {el_sim:.1f} s / wall-clock time {el_wall:.1f} s, distance driven {nav.path_len:.2f} m'), echo=False)
     log('結果', tr(f'ロボットの判断: G1 タッチ {fmt(nav.g1_touched_at)} / G2 タッチ {fmt(nav.g2_touched_at)}、'
                   f'審判の判定: G1 タッチ {fmt(ref.g1_at)} / G2 タッチ {fmt(ref.g2_at)}',
                   f'robot judgement: G1 touch {fmt(nav.g1_touched_at)} / G2 touch {fmt(nav.g2_touched_at)}, '

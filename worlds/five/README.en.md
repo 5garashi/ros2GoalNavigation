@@ -11,7 +11,7 @@
 
 [日本語](README.md) | English
 
-Walls joining the pillars are added to the same outer wall, corner pillars, nine inner pillars and lettering as the regular pentagon world ([pentagon](../pentagon/README.en.md)). Seen from above, they form the digit "5".
+Walls joining the pillars are added to the same outer wall, pentagonal corner pillars, nine inner pillars and lettering as the regular pentagon world ([pentagon](../pentagon/README.en.md)). Seen from above, they form the digit "5".
 
 ## Pillar numbers and how they are joined
 
@@ -33,7 +33,7 @@ x = −1.1     7 ─── 8 ─── 9      6-9: right stroke, 7-8-9: bottom b
 | Start point | (−2.0, −0.5), heading 0 (+x) |
 | Gazebo model name | `five_world` |
 
-The master copy of the values is [world.yaml](world.yaml).
+The authoritative source for the dimensions is [world.yaml](world.yaml).
 
 ## What makes it hard for the robot
 
@@ -48,7 +48,7 @@ Both the opening and the inside of each pocket are 0.8 m wide. A rule without a 
 
 | File | Purpose |
 | :--- | :--- |
-| [world.yaml](world.yaml) | Master copy of the shape values. The order of `pillars` gives the pillar numbers; `inner_walls.connect` lists the pairs of pillars to join |
+| [world.yaml](world.yaml) | Authoritative source for the world geometry. The order of `pillars` gives the pillar numbers; `inner_walls.connect` lists the pairs of pillars to join |
 | [make_world.py](make_world.py) | Builds world.sdf from world.yaml (using [common/make_polygon_world.py](../../common/make_polygon_world.py)) |
 | [world.sdf](world.sdf) | The generated world (do not edit by hand) |
 | [launch.py](launch.py) | Starts TurtleBot3 in this world |

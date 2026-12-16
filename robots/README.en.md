@@ -28,17 +28,17 @@ The robot-specific values and topics used by the robot rules (navigator.py in na
 | `simulated` | true: use Gazebo's simulation time (/clock). false: use real time | use_sim_time of the node |
 | `gz_model` | Model name inside Gazebo (`burger` or `mentorpi`). Only when simulated is true. Default `burger` | The robot placed by the world launch file; the model whose position the referee and tests read |
 | `radius` | Robot radius [m], from the centre to the farthest corner seen from above | Distance kept from walls (gridmap: radius + 0.08 m), whether the way ahead is free, corridor width (reactive: radius + 0.10 m) |
-| `lidar_x` | Mounting position of the laser, forward of the robot centre [m] (negative is behind) | Converting laser points to the robot's position |
+| `lidar_x` | Mounting position of the laser, forward of the robot centre [m] (negative is behind) | Transforming laser scan points into the robot's coordinate frame |
 | `lidar_height` | Height of the laser above the floor [m] | Recorded for reference (fences and poles lower than this are invisible to the laser) |
 | `max_speed`, `max_turn` | Upper limits of driving speed [m/s] and turning speed [rad/s] | Speeds of gridmap and reactive. The wandering speed in goals is 0.9 × `max_speed` |
-| `accel`, `turn_accel` | Upper limits of the change in speed [m/s²], [rad/s²] | Changing the speed command gradually (abrupt changes make the wheels slip) |
-| `topics.cmd_vel` | Topic for speed commands | |
+| `accel`, `turn_accel` | Maximum linear acceleration [m/s²] and angular acceleration [rad/s²] | Changing the velocity command gradually (abrupt changes make the wheels slip) |
+| `topics.cmd_vel` | Topic for velocity commands | |
 | `topics.cmd_vel_type` | `TwistStamped` (TurtleBot3 on ROS 2 Jazzy) or `Twist` | |
-| `topics.odom`, `topics.scan`, `topics.imu` | Topics for wheel distance, laser and gyro | Position estimation, mapping, pole recognition |
+| `topics.odom`, `topics.scan`, `topics.imu` | Topics for wheel odometry, laser scans and IMU data | Position estimation, mapping, pole recognition |
 
 ## 2. How to switch
 
-Choose with either of the following. If both are given, `--robot` wins. The default is `turtlebot3_burger`.
+Choose with either of the following. If both are specified, `--robot` takes precedence. The default is `turtlebot3_burger`.
 
 ```bash
 python3 navigators/gridmap/navigator.py --robot ugv_rover --goal 1.0 0.5 --world five
@@ -67,7 +67,7 @@ Choosing a robot with `simulated: false` puts the robot rules into "real-robot m
 | | Gazebo (simulated: true) | Real robot (simulated: false) |
 | :--- | :--- | :--- |
 | World | Detected automatically from the running Gazebo | Given with `--world` (for example [worlds/room](../worlds/room/README.en.md)); stops if missing |
-| Goal markers and fences | Placed in Gazebo | Not placed. The rule writes "○ m forward and ○ m left of the start point" to the log, and a person places the pole (and fence) and presses Enter (`--no-wait` skips the wait) |
+| Goal markers and fences | Placed in Gazebo | The program does not place them. It logs their positions relative to the start point ("○ m forward and ○ m left"), so that you place the pole (and fence) by hand and press Enter (`--no-wait` skips the wait) |
 | Referee (goals) | Judges with the true position in Gazebo | Not used. The result is reported as "結果（ロボットの判断）" (result, the robot's own judgement), for a person to check |
 | Time | Simulation time | Real time |
 
@@ -91,7 +91,7 @@ These steps were written from Hiwonder's documentation (MentorPi on wiki.hiwonde
 
 **4-2. Stop the robot's auto-started app**
 
-When powered on, the robot automatically runs Hiwonder's app (handheld control and so on), which sends speed commands. These would conflict with the rule's commands, so stop it first.
+When powered on, the robot automatically runs Hiwonder's app (handheld control and so on), which sends velocity commands. These would conflict with the rule's commands, so stop it first.
 
 ```bash
 ~/.stop_ros.sh
@@ -105,7 +105,7 @@ Start the nodes for the motors, wheel distance, gyro and LiDAR. These are the la
 
 ```bash
 ros2 launch ros_robot_controller ros_robot_controller.launch.py   # motor board and gyro
-ros2 launch controller controller.launch.py                        # speed commands to the wheels; wheel distance
+ros2 launch controller controller.launch.py                        # velocity commands to the wheels; wheel odometry
 ros2 launch controller odom_publisher.launch.py                    # /odom (wheels and gyro combined with an EKF)
 ros2 launch peripherals lidar.launch.py                            # LiDAR
 ```
@@ -118,7 +118,7 @@ ros2 topic info -v /controller/cmd_vel
 ros2 topic echo --once /odom --field pose.pose.position
 ```
 
-- Make the `topics` names and the speed command type (Twist or TwistStamped) match [mentorpi_m1.yaml](mentorpi_m1.yaml). In the official source code (Hiwonder/MentorPi-ROS), speed commands go to `/controller/cmd_vel` as Twist, and the laser is `/scan` (the LiDAR driver's `scan_raw` with the points that hit the robot's body removed).
+- Update the topic names and the velocity command message type (Twist or TwistStamped) in [mentorpi_m1.yaml](mentorpi_m1.yaml) to match those on the robot. In the official source code (Hiwonder/MentorPi-ROS), velocity commands go to `/controller/cmd_vel` as Twist, and the laser is `/scan` (the LiDAR driver's `scan_raw` with the points that hit the robot's body removed).
 - Measure the LiDAR mounting position and height and the robot radius with a tape measure, and fix `lidar_x`, `lidar_height` and `radius`.
 
 **4-5. Install the program**
@@ -134,8 +134,8 @@ python3 navigators/gridmap/navigator.py --robot mentorpi_m1 --world room --goal 
 python3 missions/goals/navigator.py --robot mentorpi_m1 --world room --count 1 --all-present --known
 ```
 
-- Ctrl+C stops it at any time; on stopping, the rule sends a zero-speed command. To be safe, stay where you can switch the robot off at once.
-- Make the goal pole taller than the LiDAR (`lidar_height`). A thin pole (3 cm) is hard for the laser to hit at a distance; about 5 cm is more reliable.
+- Ctrl+C stops it at any time; on stopping, the rule sends a zero-velocity command. To be safe, stay where you can switch the robot off at once.
+- Make the goal pole taller than the LiDAR (`lidar_height`). A pole 3 cm in diameter can be hard to detect at a distance; a diameter of about 5 cm is more reliable.
 - To see the robot's map and laser in RViz2 on the PC, give the PC and the robot the same `ROS_DOMAIN_ID`. The PC runs Jazzy and the robot Humble, so if they do not connect, check the robot's log (its terminal).
 
 ## 5. Adding a new robot

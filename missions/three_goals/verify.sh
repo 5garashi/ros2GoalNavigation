@@ -29,7 +29,7 @@ if [ ! -f "$ROOT/worlds/$WORLD/launch.py" ]; then
   echo "$(T "世界 $WORLD がありません。使える世界: $(ls "$ROOT/worlds")" "There is no world $WORLD. Worlds: $(ls "$ROOT/worlds")")"; exit 2
 fi
 if [ -z "${GZ_PARTITION:-}" ] && pgrep -f "gz sim" >/dev/null; then
-  echo "$(T "中止: 別の Gazebo が動いています。止めるか、GZ_PARTITION・ROS_DOMAIN_ID を分けて流してください。" "Aborted: another Gazebo is running. Stop it, or run with a different GZ_PARTITION and ROS_DOMAIN_ID.")"
+  echo "$(T "中止: 別の Gazebo が動いています。止めるか、GZ_PARTITION・ROS_DOMAIN_ID を分けて流してください。" "Aborted: another Gazebo instance is running. Stop it, or run with different values of both GZ_PARTITION and ROS_DOMAIN_ID.")"
   exit 2
 fi
 LOG=/tmp/three_goals_verify_${GZ_PARTITION:-default}

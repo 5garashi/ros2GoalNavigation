@@ -27,21 +27,21 @@ This is the default rule of `goal_demo.sh` (since 1.7.0). Diagrams (state transi
 | Item | Known? | Explanation |
 | :--- | :--- | :--- |
 | Goal position | Yes | Given as coordinates by the program (random, or `--goal`) |
-| Start point | Yes | Read from `spawn` in the world's world.yaml |
-| Its current position | Works it out | Adds up the distance from /odom and the heading from /imu from the start point (dead reckoning), as reactive does |
-| Shapes and positions of the building and pillars | Not at first; learns them while driving | No map in advance. Walls seen with /scan are written into a map of 5 cm cells |
+| Start point | Yes | Read from `spawn` in the world's `world.yaml` file |
+| Its current position | Estimated by the robot | Estimates its position by dead reckoning from the start point, using the distance travelled from `/odom` and the heading from `/imu`, as reactive does |
+| Shapes and positions of the building and pillars | Not at first; learns them while driving | No map in advance. Walls detected with /scan are recorded on an occupancy grid with 5 cm × 5 cm cells |
 | Places not yet seen | Treated as passable | So the first plan is a straight path to the goal |
 | Experience | Remembered only within the run | The map disappears when a run ends; the next run starts knowing nothing again (no learning) |
 
-The world.yaml shape is used only when picking a goal (as in reactive), not while driving.
+The world geometry defined in `world.yaml` is used only when picking a goal (as in reactive), not while driving.
 
 ## How it moves
 
 Every 0.1 s (simulation time) it repeats:
 
 1. **Find its position**: as in reactive.
-2. **Check for arrival**: within 0.12 m of the goal, stop, show the time and finish.
-3. **Write the map**: using its position at the time the laser measured, for each /scan point the cell hit counts as "probably a wall" (+3) and the cells the beam passed through as "probably free" (−1). A cell at 4 or more is a wall. Because each cell is confirmed by repeated observations, one misreading does not spoil the map. The goal marker pole is not written.
+2. **Check for arrival**: when less than 0.12 m from the goal, stop, show the time and finish.
+3. **Update the map**: using the robot's pose at the time the laser scan was acquired, for each /scan point the cell hit counts as "probably a wall" (+3) and the cells the beam passed through as "probably free" (−1). A cell at 4 or more is a wall. Because each cell is confirmed by repeated observations, one misreading does not spoil the map. The goal marker pole is not written.
 4. **Plan a path**: walls inflated by 0.185 m are impassable, and cells within 0.35 m of a wall are weighted so that the path avoids them where possible; the shortest path to the goal is found with the A* ("A-star") search. It replans every 0.5 s and whenever newly seen walls block the path.
 5. **Follow the path**: aim at a point 0.35 m ahead on the path. If the heading is more than 25° off, turn on the spot. If a wall appears right in front, stop and replan. The speed limit is 0.20 m/s.
 6. **If stuck**: if it cannot get closer for 15 s, back up a little and replan. If no path is found, turn on the spot to look around. If it has not moved 0.5 m after 45 s, it treats the map as broken, clears it and looks again. If it has not arrived after 300 s, it gives up and stops.
@@ -52,7 +52,7 @@ The main values can be changed with the constants at the top of navigator.py (`R
 
 When started with `goal_demo.sh`, RViz2 shows these two from the start ([rviz/goal_demo.rviz](../../rviz/goal_demo.rviz)):
 
-- **/nav_map**: the map the robot built. Black is wall, white is free, grey is not yet seen. Updated every second.
+- **/nav_map**: the map the robot built. Black cells are occupied (walls), white cells are free, and grey cells are unknown. Updated every second.
 - **/nav_path**: the planned path (a line).
 
 The origin of the map is the start point (odom coordinates). Restarting clears the map.

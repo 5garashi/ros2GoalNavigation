@@ -85,8 +85,8 @@ if [ $ok = 0 ]; then
   exit 2
 fi
 
-# 3. RViz2 を起動する (ゴールの目印も表示) / launch RViz2 with the goal marker display
-say "$(T "3/4 RViz2 を起動します（ゴールの目印も表示します）" "3/4 Starting RViz2 (also shows the goal mark)")"
+# 3. RViz2 を起動する (ゴールの目印も表示) / launch RViz2 with the goal markerer display
+say "$(T "3/4 RViz2 を起動します（ゴールの目印も表示します）" "3/4 Starting RViz2 (also shows the goal marker)")"
 # RViz2 は終わるときに設定のファイルを上書きすることがあるため、写しを使う
 cp "$ROOT/rviz/goal_demo.rviz" "$LOG/goal_demo.rviz"
 setsid nohup rviz2 -d "$LOG/goal_demo.rviz" > "$LOG/rviz.log" 2>&1 < /dev/null &
