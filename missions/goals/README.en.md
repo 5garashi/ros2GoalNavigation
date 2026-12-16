@@ -3,7 +3,7 @@
   Description: English edition: rules, specification and usage of the combined goal task (choose the number of goals, how they are placed, whether coordinates are passed, and how to move)
   Author: 5garashi.com Design Office
   Created: 2026-12-16
-  Version: 1.2.1
+  Version: 1.3.0
   License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -12,7 +12,7 @@
 
 [日本語](README.md) | English
 
-Version: 1.2.1 · Changes: [CHANGELOG.md](CHANGELOG.md) · How it is checked: [TESTING.md](TESTING.md) (Japanese)
+Version: 1.3.0 · Changes: [CHANGELOG.md](CHANGELOG.md) · How it is checked: [TESTING.md](TESTING.md) (Japanese)
 
 This task folder combines, in one program, the task of going to one goal (gridmap and explore in navigators/) and the tasks of touching several goals in order ([two_goals](../two_goals/README.en.md), [three_goals](../three_goals/README.en.md)). It is built on three_goals. These four things are chosen with parameters:
 
@@ -77,7 +77,7 @@ The only thing it knows in advance about the building is the start point (`spawn
 
 ### With `--known`: poles or coordinates?
 
-1. If the right number of poles for that goal is seen 5 times (3 times for G2 and G3) near the given coordinates (within 0.30 m), the robot uses the position of the poles it saw, and writes `[棒]` (pole) to the log.
+1. If the right number of poles for that goal is seen 5 times (3 times for G2 and G3) near the given coordinates (within 0.30 m), the robot uses the position of the poles it saw, and writes `[pole]` (`[棒]`) to the log.
 2. If not, it uses the given coordinates as they are (always so with `--no-pole`).
 3. When the robot's estimated position comes within 0.06 m of the position used, it judges that it touched. `[タッチ]` in the log says whether it judged "by the pole position" or "by the given coordinates".
 
@@ -129,7 +129,7 @@ On a real robot, run navigator.py directly instead of run.sh ("3. Real-robot mod
 python3 missions/goals/navigator.py --robot mentorpi_m1 --world room --count 1 --all-present --known
 ```
 
-- The Gazebo markers, fences and referee are not used. The goal positions appear in `[配置]` (setup) in the log as "○ m forward and ○ m left of the start point"; a person places the poles (and fences) and then presses Enter (`--no-wait` skips the wait).
+- The Gazebo markers, fences and referee are not used. The goal positions appear in `[setup]` (`[配置]`) in the log as "○ m forward and ○ m left of the start point"; a person places the poles (and fences) and then presses Enter (`--no-wait` skips the wait).
 - The result is reported as "結果（ロボットの判断）" (result, the robot's own judgement). A person checks whether it really touched.
 - On a real robot the options are the same as in the table above, plus `--robot`, `--world` (required) and `--no-wait` (`--no-viewer` belongs to run.sh and is not used). Set `--spacing` to match the spacing of the G2 and G3 poles you place.
 
@@ -148,12 +148,12 @@ The log is kept as `logs/DATETIME.log` and the position every second as `logs/DA
 
 | Type | Written when |
 | :--- | :--- |
-| `[棒]` (pole) | With `--known`, poles for that goal were seen near the given coordinates, and their position is used |
-| `[到達不能]` (unreachable) | It judged that it cannot reach a goal whose position is known (gridmap: no path; reactive: the `--give-up` time passed). With gridmap it is also written when the map is rebuilt |
-| `[歩き回り]` (wander) | With reactive, it changed direction while searching (written to the file only) |
-| `[行き詰まり]` (stuck) | With reactive, it could not get closer to its target point for 20 s, backed up a little and turned |
+| `[pole]` (`[棒]`) | With `--known`, poles for that goal were seen near the given coordinates, and their position is used |
+| `[unreachable]` (`[到達不能]`) | It judged that it cannot reach a goal whose position is known (gridmap: no path; reactive: the `--give-up` time passed). With gridmap it is also written when the map is rebuilt |
+| `[wander]` (`[歩き回り]`) | With reactive, it changed direction while searching (written to the file only) |
+| `[stuck]` (`[行き詰まり]`) | With reactive, it could not get closer to its target point for 20 s, backed up a little and turned |
 
-`[配置]` (setup) also records what was passed to the robot's rule (whether coordinates were passed), how it moves, and which goals have fences.
+`[setup]` (`[配置]`) also records what was passed to the robot's rule (whether coordinates were passed), how it moves, and which goals have fences.
 
 ## 7. Files
 

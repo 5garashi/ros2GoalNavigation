@@ -14,6 +14,8 @@ import os
 import subprocess
 import time
 
+from i18n import tr
+
 import yaml
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -120,7 +122,7 @@ def random_goal(spec, start, rng, margin, min_dist):
         if math.hypot(p[0] - start[0], p[1] - start[1]) < min_dist:
             continue
         return p
-    raise RuntimeError('ゴールを置ける場所が見つかりませんでした')
+    raise RuntimeError(tr('ゴールを置ける場所が見つかりませんでした', 'Found no place to put the goal'))
 
 
 def detect(tries=4):

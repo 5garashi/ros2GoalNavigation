@@ -25,6 +25,7 @@
 # continuing in a running world inherits the odom drift (seen with the removed --again option).
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 source "$ROOT/ros2_env.sh"
+source "$ROOT/common/lang.sh" "$@"   # 表示の言語 / display language (--lang en|ja)
 
 WORLD=pentagon
 NAV=gridmap
@@ -40,12 +41,12 @@ while [ $# -gt 0 ]; do
   esac
 done
 if [ ! -f "$ROOT/worlds/$WORLD/launch.py" ]; then
-  echo "世界 $WORLD がありません。使える世界: $(ls "$ROOT/worlds" | tr '\n' ' ')"; exit 2
+  echo "$(T "世界 $WORLD がありません。使える世界: $(ls "$ROOT/worlds" | tr '\n' ' ')" "There is no world $WORLD. Worlds: $(ls "$ROOT/worlds" | tr '\n' ' ')")"; exit 2
 fi
 source "$ROOT/common/robot_select.sh"   # ROBOT_PROFILE を確かめ、Gazebo の中のモデルの名前 GZM を決める
 NAV_PY="$ROOT/navigators/$NAV/navigator.py"
 if [ ! -f "$NAV_PY" ]; then
-  echo "ルール $NAV がありません。使えるルール: $(ls "$ROOT/navigators" | tr '\n' ' ')"; exit 2
+  echo "$(T "ルール $NAV がありません。使えるルール: $(ls "$ROOT/navigators" | tr '\n' ' ')" "There is no rule $NAV. Rules: $(ls "$ROOT/navigators" | tr '\n' ' ')")"; exit 2
 fi
 LOG=/tmp/goal_demo
 mkdir -p "$LOG"
@@ -54,7 +55,7 @@ source "$ROOT/common/log_viewer.sh"    # open_viewer: ログを見る窓を開�
 
 # 1. 動いているものを止める / stop what is running
 if pgrep -f "gz sim|rviz2|teleop_keyboard|navigators/.*/navigator.py" >/dev/null; then
-  say "1/4 動いている Gazebo・RViz2・teleop_keyboard・前のルールのプログラムを止めます"
+  say "$(T "1/4 動いている Gazebo・RViz2・teleop_keyboard・前のルールのプログラムを止めます" "1/4 Stopping the running Gazebo, RViz2, teleop_keyboard and the previous rule program")"
   pkill -INT -f teleop_keyboard
   pkill -INT -f "navigators/.*/navigator.py"
   pkill -INT -f "ros2 launch"
@@ -65,47 +66,47 @@ if pgrep -f "gz sim|rviz2|teleop_keyboard|navigators/.*/navigator.py" >/dev/null
   sleep 2
   pkill -9 -f "gz sim"; pkill -9 -x rviz2
   if pgrep -f "gz sim" >/dev/null; then
-    say "中止: Gazebo を止められませんでした。pgrep -a -f \"gz sim\" で確かめてください。"
+    say "$(T "中止: Gazebo を止められませんでした。pgrep -a -f \"gz sim\" で確かめてください。" "Aborted: could not stop Gazebo. Check with pgrep -a -f \"gz sim\".")"
     exit 2
   fi
 else
-  say "1/4 止めるものはありません"
+  say "$(T "1/4 止めるものはありません" "1/4 Nothing to stop")"
 fi
 ros2 daemon stop >/dev/null 2>&1
 
 # 2. 世界を起動する / launch the world
-say "2/4 世界（$WORLD）を起動します。Gazebo の窓が開きます"
+say "$(T "2/4 世界（$WORLD）を起動します。Gazebo の窓が開きます" "2/4 Starting the world ($WORLD). The Gazebo window opens")"
 setsid nohup ros2 launch "$ROOT/worlds/$WORLD/launch.py" > "$LOG/world.log" 2>&1 < /dev/null &
 ok=0
 for _ in $(seq 1 60); do ros2 topic list --no-daemon 2>/dev/null | grep -qx /scan && { ok=1; break; }; sleep 2; done
 for _ in $(seq 1 30); do timeout 20 gz model --list 2>/dev/null | grep -q -- "- $GZM" && break; sleep 2; done
 if [ $ok = 0 ]; then
-  say "中止: 世界が起動しませんでした。記録: $LOG/world.log"
+  say "$(T "中止: 世界が起動しませんでした。記録: $LOG/world.log" "Aborted: the world did not start. Log: $LOG/world.log")"
   exit 2
 fi
 
 # 3. RViz2 を起動する (ゴールの目印も表示) / launch RViz2 with the goal marker display
-say "3/4 RViz2 を起動します（ゴールの目印も表示します）"
+say "$(T "3/4 RViz2 を起動します（ゴールの目印も表示します）" "3/4 Starting RViz2 (also shows the goal mark)")"
 # RViz2 は終わるときに設定のファイルを上書きすることがあるため、写しを使う
 cp "$ROOT/rviz/goal_demo.rviz" "$LOG/goal_demo.rviz"
 setsid nohup rviz2 -d "$LOG/goal_demo.rviz" > "$LOG/rviz.log" 2>&1 < /dev/null &
 sleep 8
 
 # 4. ゴールへ向かう / drive to the goal
-say "4/4 ルール $NAV で、ランダムなゴールへ向かいます（Ctrl+C で止められます）"
+say "$(T "4/4 ルール $NAV で、ランダムなゴールへ向かいます（Ctrl+C で止められます）" "4/4 Driving to a random goal with rule $NAV (Ctrl+C stops it)")"
 NAME="$NAV-$(date +%Y%m%d-%H%M%S)"
 open_viewer "$ROOT/logs/$NAME.log"
 python3 -u "$NAV_PY" --log-name "$NAME" "${NAV_ARGS[@]}"
 RC=$?
 echo
-say "終わりました。Gazebo と RViz2 は開いたままです。"
+say "$(T "終わりました。Gazebo と RViz2 は開いたままです。" "Finished. Gazebo and RViz2 stay open.")"
 AGAIN=""
 [ "$WORLD" != pentagon ] && AGAIN+=" --world $WORLD"
 [ "$NAV" != gridmap ] && AGAIN+=" --nav $NAV"
 [ "$ROBOT_PROFILE" != turtlebot3_burger ] && AGAIN+=" --robot $ROBOT_PROFILE"
-echo "  次のゴールへ (PowerShell・コマンド プロンプト):  wsl -d Ubuntu-24.04 -- bash $ROOT/scripts/goal_demo.sh$AGAIN"
-echo "  次のゴールへ (Ubuntu):                          bash $ROOT/scripts/goal_demo.sh$AGAIN"
-echo "  (同じ世界とルールで。毎回起動し直して、ずれのない状態から始めます)"
-echo "  手で動かす (Ubuntu):        source ~/ros2_env.sh; ros2 run turtlebot3_teleop teleop_keyboard"
-echo "  すべて止める (Ubuntu):      pkill -INT -f \"gz sim\"; pkill -INT -x rviz2"
+echo "$(T "  次のゴールへ (PowerShell・コマンド プロンプト):  wsl -d Ubuntu-24.04 -- bash $ROOT/scripts/goal_demo.sh$AGAIN" "  Next goal (PowerShell, Command Prompt):  wsl -d Ubuntu-24.04 -- bash $ROOT/scripts/goal_demo.sh$AGAIN")"
+echo "$(T "  次のゴールへ (Ubuntu):                          bash $ROOT/scripts/goal_demo.sh$AGAIN" "  Next goal (Ubuntu):                      bash $ROOT/scripts/goal_demo.sh$AGAIN")"
+echo "$(T "  (同じ世界とルールで。毎回起動し直して、ずれのない状態から始めます)" "  (Same world and rule. Each run restarts everything, so it starts with no drift)")"
+echo "$(T "  手で動かす (Ubuntu):        source ~/ros2_env.sh; ros2 run turtlebot3_teleop teleop_keyboard" "  Drive by hand (Ubuntu):     source ~/ros2_env.sh; ros2 run turtlebot3_teleop teleop_keyboard")"
+echo "$(T "  すべて止める (Ubuntu):      pkill -INT -f \"gz sim\"; pkill -INT -x rviz2" "  Stop everything (Ubuntu):   pkill -INT -f \"gz sim\"; pkill -INT -x rviz2")"
 exit $RC

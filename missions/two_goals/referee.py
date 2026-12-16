@@ -19,6 +19,8 @@ import threading
 from gz.msgs10.pose_v_pb2 import Pose_V
 from gz.transport13 import Node
 
+from i18n import tr
+
 TOUCH = 0.15        # ロボットの中心がゴールからこの距離以内ならタッチ [m] (床の円の半径)
 ROBOT = 'burger'
 
@@ -57,13 +59,13 @@ class Referee:
             if self.g1_at is None:
                 if d1 < TOUCH:
                     self.g1_at = t
-                    self.events.append(f'審判: G1 にタッチ ({t:.1f} 秒、本当の位置 ({x:.2f}, {y:.2f}))')
+                    self.events.append(tr(f'審判: G1 にタッチ ({t:.1f} 秒、本当の位置 ({x:.2f}, {y:.2f}))', f'referee: G1 touched ({t:.1f} s, true position ({x:.2f}, {y:.2f}))'))
                 elif d2 < TOUCH and not self._in_g2:
                     self.g2_early.append(t)
-                    self.events.append(f'審判: G1 より先に G2 にタッチ ({t:.1f} 秒)。数えません')
+                    self.events.append(tr(f'審判: G1 より先に G2 にタッチ ({t:.1f} 秒)。数えません', f'referee: G2 touched before G1 ({t:.1f} s). Not counted'))
             elif self.g2_at is None and d2 < TOUCH:
                 self.g2_at = t
-                self.events.append(f'審判: G2 にタッチ ({t:.1f} 秒、本当の位置 ({x:.2f}, {y:.2f}))。完了')
+                self.events.append(tr(f'審判: G2 にタッチ ({t:.1f} 秒、本当の位置 ({x:.2f}, {y:.2f}))。完了', f'referee: G2 touched ({t:.1f} s, true position ({x:.2f}, {y:.2f})). Done'))
             self._in_g2 = d2 < TOUCH
 
     def take_events(self):

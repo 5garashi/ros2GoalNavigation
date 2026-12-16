@@ -8,11 +8,15 @@
 
 Line format (common/log_viewer.ps1 colours by the [kind]):
     HH:MM:SS  経過  12.3 秒  [kind] text
-The last line of a run is "[終了] ...": the log window stops reading there.
+The last line of a run is "[終了] ..." ("[end] ..." in English): the log window
+stops reading there. Tags are written in Japanese in the code and translated
+by i18n.tag().
 """
 import os
 import threading
 import time
+
+from i18n import tag as _tag, tr
 
 
 class RunLog:
@@ -28,8 +32,11 @@ class RunLog:
 
     def __call__(self, tag, text, echo=True):
         el = self.clock()
-        head = time.strftime('%H:%M:%S') + ('  経過 {:6.1f} 秒'.format(el) if el is not None else '  経過     -    ')
-        line = f'{head}  [{tag}] {text}'
+        if el is not None:
+            head = time.strftime('%H:%M:%S') + tr('  経過 {:6.1f} 秒', '  elapsed {:6.1f} s').format(el)
+        else:
+            head = time.strftime('%H:%M:%S') + tr('  経過     -    ', '  elapsed     -  ')
+        line = f'{head}  [{_tag(tag)}] {text}'
         if self.f:
             with self.lock:
                 self.f.write(line + '\n')

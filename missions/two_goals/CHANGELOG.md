@@ -3,7 +3,7 @@
   概要 / Description: 2 つのゴールのルールの版ごとの変更 / Changes in each version
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-15
-  版 / Version: 1.1.4
+  版 / Version: 1.2.0
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -11,6 +11,12 @@
 # 変更の記録 / Changelog（missions/two_goals）
 
 この区画の版は、リポジトリ全体の版（最上位の VERSION）とは別に数えます。
+
+## 1.2.0 — 2026-12-16
+
+- 表示（ターミナル・ログの窓・ログのファイル）を英語と日本語で出せるようにした。省略時は英語、`--lang ja` で日本語（全体 2.2.0）。
+  Messages can be shown in English (default) or Japanese with `--lang ja` (repository 2.2.0).
+
 
 ## 1.1.4 — 2026-12-16
 

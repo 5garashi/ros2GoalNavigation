@@ -19,6 +19,8 @@ from launch.actions import AppendEnvironmentVariable, IncludeLaunchDescription
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch_ros.actions import Node
 
+from i18n import tr
+
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 ROBOTS = os.path.join(ROOT, 'robots')
 
@@ -27,11 +29,11 @@ def profile():
     name = os.environ.get('ROBOT_PROFILE') or 'turtlebot3_burger'
     path = os.path.join(ROBOTS, name + '.yaml')
     if not os.path.isfile(path):
-        raise RuntimeError(f'ロボットの設定 {name} がありません (ROBOT_PROFILE)')
+        raise RuntimeError(tr(f'ロボットの設定 {name} がありません (ROBOT_PROFILE)', f'There is no robot profile {name} (ROBOT_PROFILE)'))
     with open(path, encoding='utf-8') as f:
         p = yaml.safe_load(f)
     if not p.get('simulated'):
-        raise RuntimeError(f'{name} は実物のロボットの設定です。Gazebo では、simulated: true の設定を選んでください')
+        raise RuntimeError(tr(f'{name} は実物のロボットの設定です。Gazebo では、simulated: true の設定を選んでください', f'{name} is a profile for a real robot. In Gazebo, choose a profile with simulated: true'))
     p['name'] = name
     return p
 
@@ -92,7 +94,7 @@ def actions(x, y, use_sim_time):
             Node(package='robot_state_publisher', executable='robot_state_publisher', output='screen',
                  parameters=[{'use_sim_time': True, 'robot_description': _mentorpi_urdf()}]),
         ]
-    raise RuntimeError(f'gz_model {model} を置く方法がありません (common/robot_spawn.py)')
+    raise RuntimeError(tr(f'gz_model {model} を置く方法がありません (common/robot_spawn.py)', f'No way to place gz_model {model} (common/robot_spawn.py)'))
 
 
 def resource_path():

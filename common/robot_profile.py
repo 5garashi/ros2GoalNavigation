@@ -18,6 +18,8 @@ import sys
 
 import yaml
 
+from i18n import tr
+
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 ROBOTS_DIR = os.path.join(ROOT, 'robots')
 DEFAULT = 'turtlebot3_burger'
@@ -34,14 +36,14 @@ def names():
 def load(name):
     path = os.path.join(ROBOTS_DIR, name + '.yaml')
     if not os.path.isfile(path):
-        sys.exit(f'中止: ロボットの設定 {name} がありません。選べるもの: {", ".join(names())}')
+        sys.exit(tr(f'中止: ロボットの設定 {name} がありません。選べるもの: {", ".join(names())}', f'Aborted: there is no robot profile {name}. Profiles: {", ".join(names())}'))
     with open(path, encoding='utf-8') as f:
         p = yaml.safe_load(f)
     missing = [k for k in KEYS if k not in p] + [f'topics.{k}' for k in TOPIC_KEYS if k not in p.get('topics', {})]
     if missing:
-        sys.exit(f'中止: ロボットの設定 {path} に、次の項目がありません: {", ".join(missing)}')
+        sys.exit(tr(f'中止: ロボットの設定 {path} に、次の項目がありません: {", ".join(missing)}', f'Aborted: the robot profile {path} lacks these items: {", ".join(missing)}'))
     if p['topics']['cmd_vel_type'] not in ('Twist', 'TwistStamped'):
-        sys.exit(f'中止: {path} の topics.cmd_vel_type は Twist か TwistStamped にしてください')
+        sys.exit(tr(f'中止: {path} の topics.cmd_vel_type は Twist か TwistStamped にしてください', f'Aborted: topics.cmd_vel_type in {path} must be Twist or TwistStamped'))
     p.setdefault('gz_model', 'burger' if p['simulated'] else None)   # Gazebo の中のモデルの名前
     p['name'] = name
     return p

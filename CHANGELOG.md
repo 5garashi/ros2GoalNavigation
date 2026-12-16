@@ -3,12 +3,18 @@
   概要 / Description: ros2GoalNavigation の版ごとの変更 / Changes in each version
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-13
-  版 / Version: 2.1.0
+  版 / Version: 2.2.0
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
 
 # 変更の記録 / Changelog
+
+## 2.2.0 — 2026-12-16
+
+- プログラムの表示（ターミナル・ログの窓・ログのファイル・起動と試験のスクリプト）を、英語と日本語で出せるようにした。省略時は英語。`--lang ja` か環境変数 `GOALNAV_LANG=ja` で日本語になる（common/i18n.py・common/lang.sh を足した）。ログの印も `[found]`（`[発見]`）のように切り替わる。前の版と同じ日本語の表示にするには `--lang ja` を付ける。two_goals 1.2.0、three_goals 1.2.0、goals 1.3.0。位置の記録（CSV）の見出しも、英語では英語になる。tools/verify_robot_profile.py に言語の確かめを足した。
+  Program messages (terminal, log window, log files, launch and test scripts) can now be shown in English or Japanese. English is the default; use `--lang ja` or `GOALNAV_LANG=ja` for Japanese (new common/i18n.py and common/lang.sh). Log tags switch too, for example `[found]` (`[発見]`). Add `--lang ja` to keep the previous Japanese output. two_goals 1.2.0, three_goals 1.2.0, goals 1.3.0. The CSV header is in English too when English is chosen. tools/verify_robot_profile.py checks the language selection.
+
 
 ## 2.1.0 — 2026-12-16
 

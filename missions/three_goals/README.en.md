@@ -3,7 +3,7 @@
   Description: English edition: rules, specification, usage and log of the three-goal task (touch the placed goals in the order G1 → G2 → G3)
   Author: 5garashi.com Design Office
   Created: 2026-12-16
-  Version: 1.1.5
+  Version: 1.2.0
   License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -12,7 +12,7 @@
 
 [日本語](README.md) | English
 
-Version: 1.1.5 · Changes: [CHANGELOG.md](CHANGELOG.md) · How it is checked: [TESTING.md](TESTING.md) (Japanese) · Diagrams: [ALGORITHM.md](ALGORITHM.md) (Japanese)
+Version: 1.2.0 · Changes: [CHANGELOG.md](CHANGELOG.md) · How it is checked: [TESTING.md](TESTING.md) (Japanese) · Diagrams: [ALGORITHM.md](ALGORITHM.md) (Japanese)
 
 There are up to three goals, G1, G2 and G3, and **some may not be placed**. The robot knows neither the building layout (positions of walls and pillars), nor which goals exist, nor where they are. It drives while searching, and **the task is complete when it has touched the placed goals in the order G1 → G2 → G3**. A goal not found after checking the whole area is skipped. If there are no goals at all, it stops after checking the whole area.
 
@@ -132,7 +132,7 @@ Each run creates two files in `logs/` in this folder (not in git), named after t
 | `DATETIME.log` | One event per line. The same lines also appear on the screen |
 | `DATETIME.csv` | Every second: the stage, the position and heading the robot estimated, the true position (from the referee) and the point it is aiming at |
 
-Each `.log` line is "time, elapsed seconds (simulation time), [type] message". The messages are in Japanese.
+Each `.log` line is "time, elapsed seconds (simulation time), [type] message". The messages are in English by default, and in Japanese with `--lang ja`.
 
 ### Watching while it runs (the log window)
 
@@ -145,21 +145,21 @@ Before running, run.sh opens a window called "ロボットのログ" (robot log)
 
 | Type | Written when |
 | :--- | :--- |
-| `[配置]` (setup) | At the start: the world, and which goals were placed where (the coordinates are not passed to the robot's rule) |
-| `[開始]` (start) | The robot started moving |
-| `[目標]` (target) | What it aims for next changed ("searching for G2", "heading for G2: found position …") |
-| `[発見]` (found) | A goal was found: number, position, how many poles and how many sightings, whether its turn has come |
-| `[見直し]` (revise) | The number of a found goal was corrected (for example, the marker thought to be G2 was G3) |
-| `[取り消し]` (cancel) | The touch on a marker whose number was corrected is cancelled, and that goal is searched for again |
-| `[確認]` (check) | Before touching, it moved sideways and checked the number of poles from another direction |
-| `[探索]` (exploration) | No frontiers left, rechecking frontiers given up earlier, the whole area checked |
-| `[欠落]` (missing) | The goal in turn was not found after checking the whole area; that goal is skipped |
-| `[タッチ]` (touch) | The robot judged that it touched a goal: its own estimated position and the goal's estimated position |
-| `[審判]` (referee) | The referee judged a touch with the true positions (a touch out of turn is "not counted") |
-| `[地図]` (map) | The map was cleared and rebuilt (when it moved less than 0.5 m in 45 s) |
-| `[状態]` (status) | Every 2 s: stage, estimated position, goals found, distances to the true goals (unknown to the robot) |
-| `[完了]` (complete), `[停止]` (stop) | The robot finished (touched them all, no goals at all, time-out, interrupted) |
-| `[結果]` (result) | The summary afterwards: time, distance, and for each goal the true position, the position found, the robot's judgement and the referee's verdict; the referee's result |
+| `[setup]` (`[配置]`) | At the start: the world, and which goals were placed where (the coordinates are not passed to the robot's rule) |
+| `[start]` (`[開始]`) | The robot started moving |
+| `[goal]` (`[目標]`) | What it aims for next changed ("searching for G2", "heading for G2: found position …") |
+| `[found]` (`[発見]`) | A goal was found: number, position, how many poles and how many sightings, whether its turn has come |
+| `[recheck]` (`[見直し]`) | The number of a found goal was corrected (for example, the marker thought to be G2 was G3) |
+| `[cancel]` (`[取り消し]`) | The touch on a marker whose number was corrected is cancelled, and that goal is searched for again |
+| `[check]` (`[確認]`) | Before touching, it moved sideways and checked the number of poles from another direction |
+| `[explore]` (`[探索]`) | No frontiers left, rechecking frontiers given up earlier, the whole area checked |
+| `[missing]` (`[欠落]`) | The goal in turn was not found after checking the whole area; that goal is skipped |
+| `[touch]` (`[タッチ]`) | The robot judged that it touched a goal: its own estimated position and the goal's estimated position |
+| `[referee]` (`[審判]`) | The referee judged a touch with the true positions (a touch out of turn is "not counted") |
+| `[map]` (`[地図]`) | The map was cleared and rebuilt (when it moved less than 0.5 m in 45 s) |
+| `[status]` (`[状態]`) | Every 2 s: stage, estimated position, goals found, distances to the true goals (unknown to the robot) |
+| `[done]` (`[完了]`), `[stop]` (`[停止]`) | The robot finished (touched them all, no goals at all, time-out, interrupted) |
+| `[result]` (`[結果]`) | The summary afterwards: time, distance, and for each goal the true position, the position found, the robot's judgement and the referee's verdict; the referee's result |
 
 Reading without the `[状態]` lines shows just the events.
 

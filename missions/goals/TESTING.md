@@ -3,7 +3,7 @@
   概要 / Description: 統合したゴールのルールの確かめ方
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-16
-  版 / Version: 1.2.1
+  版 / Version: 1.3.0
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -68,6 +68,7 @@ OPTS="--count 1 --all-present --known" bash missions/goals/verify.sh five 1
 | 2026-12-16 | 1.0.1 | 使う人の画面で run.sh（引数なし）を 2 回（3. の 1〜4 に当たる） | 2 回とも完了。1 回目: G1 → G2、G3 は無し、118.7 秒。2 回目: G2 だけ置かれ、G1・G3 は無し、119.2 秒 |
 | 2026-12-16 | 1.1.0 | 実物の形を足した後: 1.（文法の確かめ）、最上位の 2-2.（gz が無くても読み込め、`--world` が無いと止まる）。`--robot mentorpi_m1 --world room --count 1 --time-limit 10 --no-wait` を、開いていた Gazebo の /odom を使って流した（速さの指令は /controller/cmd_vel に送るので、Gazebo のロボットには届かない） | 文法 OK。2-2. は OK。配置をログに出し、目印・審判を使わずに「結果（ロボットの判断）: 未完了」で終わった。同じ日に 2. の 1（`--count 3` 種 3）完了 111.0 秒、`--count 2 --all-present --known --nav reactive`（種 1）完了 46.3 秒 |
 | 2026-12-16 | 1.2.0 | `--robot` を足した後: ROBOT_PROFILE=mentorpi_m1_sim で 2. の 1（`--count 3` 種 3）。TurtleBot3 で同じもの | MentorPi: 完了 135.0 秒（G1 → G2 → G3）。TurtleBot3: 完了 109.6 秒 |
+| 2026-12-16 | 1.3.0 | 表示の言語: 種 3 を英語でと日本語で（verify.sh --no-rviz five 3） | 完了（G1 → G2 → G3、3 / 3）。結果の行 `Result (referee): done` で判定できた |
 
 ---
 

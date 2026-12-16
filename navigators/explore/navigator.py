@@ -32,6 +32,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', '..', 'common'))
 import nav_base  # noqa: E402
+from i18n import tr  # noqa: E402
 from nav_base import REACHED  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location('gridmap_navigator', os.path.join(HERE, '..', 'gridmap', 'navigator.py'))
@@ -85,9 +86,9 @@ class ExploreNavigator(gridmap.GridNavigator):
 
     def status(self):
         if self.pole is not None:
-            return f'  ゴールを見つけた ({self.found_at:.1f} 秒)。向かっています  計画 {self.plans} 回'
+            return tr(f'  ゴールを見つけた ({self.found_at:.1f} 秒)。向かっています  計画 {self.plans} 回', f'  goal found ({self.found_at:.1f} s), heading there  plans {self.plans}')
         n = max((c[2] for c in self.cands), default=0)
-        return f'  探しています (候補 {len(self.cands)}、最多 {n} 回)  計画 {self.plans} 回'
+        return tr(f'  探しています (候補 {len(self.cands)}、最多 {n} 回)  計画 {self.plans} 回', f'  searching (candidates {len(self.cands)}, most seen {n} times)  plans {self.plans}')
 
     # ---- 棒を見分ける / pole detection ------------------------------------------------
     def detect_pole(self):
@@ -137,13 +138,17 @@ class ExploreNavigator(gridmap.GridNavigator):
                         self.accept(c)
                     elif id(c) not in self.rejected:
                         self.rejected.add(id(c))
-                        self.log('候補', f'細い物を ({self.wx(c)}) に {c[2]} 回見ましたが、まわりに壁があるため、'
-                                       '壁の端と判断しました (ゴールにしない)')
+                        self.log('候補', tr(f'細い物を ({self.wx(c)}) に {c[2]} 回見ましたが、まわりに壁があるため、'
+                         '壁の端と判断しました (ゴールにしない)',
+                         f'Saw a thin object at ({self.wx(c)}) {c[2]} times, but there is wall around it, '
+                         'so it is the end of a wall (not the goal)'))
                 return
         self.cands.append([ox, oy, 1])
         if len(self.cands) == 1 or len(self.cands) % 10 == 0:
-            self.log('候補', f'細い物を ({ox + self.spawn[0]:.2f}, {oy + self.spawn[1]:.2f}) に見ました。'
-                           f'同じ場所で {POLE_CONFIRM} 回見たら棒と決めます (候補 {len(self.cands)} 個目)', echo=False)
+            self.log('候補', tr(f'細い物を ({ox + self.spawn[0]:.2f}, {oy + self.spawn[1]:.2f}) に見ました。'
+                         f'同じ場所で {POLE_CONFIRM} 回見たら棒と決めます (候補 {len(self.cands)} 個目)',
+                         f'Saw a thin object at ({ox + self.spawn[0]:.2f}, {oy + self.spawn[1]:.2f}). '
+                         f'Seen {POLE_CONFIRM} times at the same place, it counts as a pole (candidate {len(self.cands)})'), echo=False)
 
     def wx(self, p):
         """An odom point as world-coordinate text."""
@@ -168,9 +173,11 @@ class ExploreNavigator(gridmap.GridNavigator):
         self.found_at = self.now() - self.t0_sim
         self.clear_pole()
         self.path = []
-        self.log('発見', f'ゴールの棒を見つけました: 世界の座標で ({self.wx(self.pole)})、'
-                       f'{c[2]} 回見て、まわりに壁がないことを確かめました。棒へ向かいます')
-        self.plan_why = '棒を見つけた'
+        self.log('発見', tr(f'ゴールの棒を見つけました: 世界の座標で ({self.wx(self.pole)})、'
+                         f'{c[2]} 回見て、まわりに壁がないことを確かめました。棒へ向かいます',
+                         f'Found the goal pole at world coordinates ({self.wx(self.pole)}): '
+                         f'seen {c[2]} times, with no wall around it. Heading for the pole'))
+        self.plan_why = tr('棒を見つけた', 'pole found')
 
     def clear_pole(self):
         """Remove the pole (and nearby stray hits) from the map, so a path to it exists."""
@@ -260,7 +267,7 @@ class ExploreNavigator(gridmap.GridNavigator):
             if d < REACHED:
                 self.send(0, 0, ramp=False)
                 self.done = 'reached'
-                self.log('到着', f'見つけた棒まで {d:.2f} m になったので、着いたと判断して止まりました')
+                self.log('到着', tr(f'見つけた棒まで {d:.2f} m になったので、着いたと判断して止まりました', f'Within {d:.2f} m of the pole found, so judged arrived and stopped'))
                 return
             self.drive(t, new_scan)
             return
@@ -269,8 +276,10 @@ class ExploreNavigator(gridmap.GridNavigator):
         if self.frontier is not None:
             near = math.hypot(self.frontier[0] - x, self.frontier[1] - y) < FRONTIER_NEAR
             if t - self.frontier_since > FRONTIER_GIVEUP:
-                self.log('あきらめ', f'境目 ({self.wx(self.frontier)}) に {FRONTIER_GIVEUP:.0f} 秒で着けなかったため、'
-                                   '別の境目へ向かいます')
+                self.log('あきらめ', tr(f'境目 ({self.wx(self.frontier)}) に {FRONTIER_GIVEUP:.0f} 秒で着けなかったため、'
+                         '別の境目へ向かいます',
+                         f'Did not reach the frontier ({self.wx(self.frontier)}) in {FRONTIER_GIVEUP:.0f} s, '
+                         'so heading for another frontier'))
                 self.failed.append(self.frontier)
                 self.frontier = None
             elif near:
@@ -281,13 +290,15 @@ class ExploreNavigator(gridmap.GridNavigator):
             if f is not None and (self.frontier is None or math.hypot(f[0] - self.frontier[0], f[1] - self.frontier[1]) > 0.3):
                 self.frontier = f
                 self.frontier_since = t
-                self.log('境目', f'まだ見ていない所との境目 ({self.wx(f)}) へ向かいます '
-                               f'(ロボットから {math.hypot(f[0] - x, f[1] - y):.2f} m)')
+                self.log('境目', tr(f'まだ見ていない所との境目 ({self.wx(f)}) へ向かいます '
+                         f'(ロボットから {math.hypot(f[0] - x, f[1] - y):.2f} m)',
+                         f'Heading for the frontier with unseen space ({self.wx(f)}) '
+                         f'({math.hypot(f[0] - x, f[1] - y):.2f} m from the robot)'))
             explored = f is None and self.frontier is None
             if explored and not self.explored:
-                self.log('見回し', '向かえる境目がありません。その場で回って見回します')
+                self.log('見回し', tr('向かえる境目がありません。その場で回って見回します', 'No frontier to head for. Turning on the spot to look around'))
             elif not explored and self.explored:
-                self.log('境目', '見回して、向かえる境目が見つかりました')
+                self.log('境目', tr('見回して、向かえる境目が見つかりました', 'Looked around and found a frontier to head for'))
             self.explored = explored
         if self.frontier is None:
             self.watch_progress(t)
@@ -295,10 +306,10 @@ class ExploreNavigator(gridmap.GridNavigator):
             return
         self.drive(t, new_scan)
         if self.no_path:                   # 道がない境目は、あきらめる
-            self.log('あきらめ', f'境目 ({self.wx(self.frontier)}) までの道がないため、別の境目へ向かいます')
+            self.log('あきらめ', tr(f'境目 ({self.wx(self.frontier)}) までの道がないため、別の境目へ向かいます', f'No path to the frontier ({self.wx(self.frontier)}), so heading for another frontier'))
             self.failed.append(self.frontier)
             self.frontier = None
 
 
 if __name__ == '__main__':
-    sys.exit(nav_base.run(ExploreNavigator, '建物の配置もゴールの位置も知らずに、探してゴールの棒を見つけて向かう'))
+    sys.exit(nav_base.run(ExploreNavigator, tr('建物の配置もゴールの位置も知らずに、探してゴールの棒を見つけて向かう', 'Without knowing the building layout or the goal position, search for the goal pole and drive to it')))

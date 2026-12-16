@@ -15,16 +15,17 @@
 source ~/ros2_env.sh
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../.." && pwd)
+source "$ROOT/common/lang.sh"   # 表示の言語は環境変数 GOALNAV_LANG で選ぶ / display language from GOALNAV_LANG
 export ROBOT_PROFILE=turtlebot3_burger   # この区画は TurtleBot3 burger だけで動かす (goals は --robot で選べる)
 RVIZ=1
 if [ "${1:-}" = --no-rviz ]; then RVIZ=0; shift; fi
 WORLD="${1:-five}"; [ $# -gt 0 ] && shift
 SEEDS="${*:-1 2 3}"
 if [ ! -f "$ROOT/worlds/$WORLD/launch.py" ]; then
-  echo "世界 $WORLD がありません。使える世界: $(ls "$ROOT/worlds")"; exit 2
+  echo "$(T "世界 $WORLD がありません。使える世界: $(ls "$ROOT/worlds")" "There is no world $WORLD. Worlds: $(ls "$ROOT/worlds")")"; exit 2
 fi
 if [ -z "${GZ_PARTITION:-}" ] && pgrep -f "gz sim" >/dev/null; then
-  echo "中止: 別の Gazebo が動いています。止めるか、GZ_PARTITION・ROS_DOMAIN_ID を分けて流してください。"
+  echo "$(T "中止: 別の Gazebo が動いています。止めるか、GZ_PARTITION・ROS_DOMAIN_ID を分けて流してください。" "Aborted: another Gazebo is running. Stop it, or run with a different GZ_PARTITION and ROS_DOMAIN_ID.")"
   exit 2
 fi
 LOG=/tmp/two_goals_verify_${GZ_PARTITION:-default}
@@ -63,16 +64,16 @@ for s in $SEEDS; do
   else
     ARG=(--seed "$s")
   fi
-  say "[種 $s] 世界を起動しています"
+  say "$(T "[種 $s] 世界を起動しています" "[seed $s] Starting the world")"
   start_world
-  say "[種 $s] 走らせます"
+  say "$(T "[種 $s] 走らせます" "[seed $s] Running")"
   NAME="$(date +%Y%m%d-%H%M%S)_test_${s//[^A-Za-z0-9._-]/_}"
   [ $RVIZ = 1 ] && open_viewer "$HERE/logs/$NAME.log" 1
-  python3 -u "$HERE/navigator.py" --world "$WORLD" --log-name "$NAME" "${ARG[@]}" 2>&1 | sed -u "s/^/  [種 $s] /" | tee "$LOG/run_$s.log"
-  if grep -q "結果（審判）: 完了" "$LOG/run_$s.log"; then
-    echo "OK: 種 $s 完了"
+  python3 -u "$HERE/navigator.py" --world "$WORLD" --log-name "$NAME" "${ARG[@]}" 2>&1 | sed -u "s/^/  [seed $s] /" | tee "$LOG/run_$s.log"
+  if grep -qE "結果（審判）: 完了|Result \(referee\): done" "$LOG/run_$s.log"; then
+    echo "$(T "OK: 種 $s 完了" "OK: seed $s done")"
   else
-    echo "NG: 種 $s 未完了"
+    echo "$(T "NG: 種 $s 未完了" "NG: seed $s not done")"
     FAIL=1
   fi
   stop_world

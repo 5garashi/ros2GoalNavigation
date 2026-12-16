@@ -149,11 +149,46 @@ def main():
             "path = sys.argv[1]; sys.argv = sys.argv[1:]\n"
             "runpy.run_path(path, run_name='__main__')\n")
     for rule in ('navigators/gridmap/navigator.py', 'missions/goals/navigator.py'):
-        p = subprocess.run([sys.executable, '-c', nogz, os.path.join(ROOT, rule), '--robot', 'mentorpi_m1'],
-                           capture_output=True, text=True, timeout=60, cwd=ROOT)
-        msg = p.stdout + p.stderr
-        check(f'{rule}: 実物で --world が無いと、部屋の世界の指定を求めて止まる (gz なし)',
-              p.returncode != 0 and '--world で部屋の世界' in msg and 'Traceback' not in msg, msg.strip()[-200:])
+        for lang, want in (('en', 'give the room world with --world'), ('ja', '--world で部屋の世界')):
+            p = subprocess.run([sys.executable, '-c', nogz, os.path.join(ROOT, rule), '--robot', 'mentorpi_m1',
+                                '--lang', lang], capture_output=True, text=True, timeout=60, cwd=ROOT)
+            msg = p.stdout + p.stderr
+            check(f'{rule}: 実物で --world が無いと、部屋の世界の指定を求めて止まる (gz なし、{lang})',
+                  p.returncode != 0 and want in msg and 'Traceback' not in msg, msg.strip()[-200:])
+
+    # 6. 表示の言語: 省略時は英語。--lang・--lang=・環境変数 GOALNAV_LANG で選べ、--lang は引数から取り除かれる
+    code = ("import sys, json; sys.path.insert(0, sys.argv[1]); sys.argv = sys.argv[1:]\n"
+            "import i18n\n"
+            "print('JSON' + json.dumps({'lang': i18n.LANG, 'argv': sys.argv[1:], 'tag': i18n.tag('発見'),\n"
+            "                           'msg': i18n.tr('日本語', 'English')}))\n")
+
+    def lang_probe(args, env_lang=None):
+        env = dict(os.environ)
+        env.pop('GOALNAV_LANG', None)
+        if env_lang:
+            env['GOALNAV_LANG'] = env_lang
+        q = subprocess.run([sys.executable, '-c', code, os.path.join(ROOT, 'common')] + args,
+                           env=env, capture_output=True, text=True, timeout=60)
+        for line in q.stdout.splitlines():
+            if line.startswith('JSON'):
+                return json.loads(line[4:]), q
+        return None, q
+
+    d, q = lang_probe(['--seed', '1'])
+    check('表示の言語は、省略時は英語', d is not None and d['lang'] == 'en' and d['msg'] == 'English'
+          and d['tag'] == 'found', d or q.stderr[-200:])
+    d, q = lang_probe(['--lang', 'ja', '--seed', '1'])
+    check('--lang ja で日本語になり、--lang は引数から取り除かれる', d is not None and d['lang'] == 'ja'
+          and d['msg'] == '日本語' and d['tag'] == '発見' and d['argv'] == ['--seed', '1'], d or q.stderr[-200:])
+    d, q = lang_probe(['--lang=ja'])
+    check('--lang=ja でも選べる', d is not None and d['lang'] == 'ja' and d['argv'] == [], d or q.stderr[-200:])
+    d, q = lang_probe([], 'ja')
+    check('環境変数 GOALNAV_LANG で選べる', d is not None and d['lang'] == 'ja', d or q.stderr[-200:])
+    d, q = lang_probe(['--lang', 'en'], 'ja')
+    check('--lang が環境変数より優先される', d is not None and d['lang'] == 'en', d or q.stderr[-200:])
+    d, q = lang_probe(['--lang', 'fr'])
+    check('知らない言語は、選べるものを示して止まる', d is None and q.returncode != 0 and 'en, ja' in q.stderr,
+          q.stderr[-200:])
 
     print('RESULT: ' + ('OK' if not failures else f'NG ({len(failures)} 件)'), flush=True)
     return 0 if not failures else 1

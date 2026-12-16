@@ -20,6 +20,8 @@ collisions (the robot cannot pass) and is FENCE_H high, above the lidar plane
 import math
 import subprocess
 
+from i18n import tr
+
 NAMES = {1: 'goal_g1', 2: 'goal_g2', 3: 'goal_g3'}
 FENCE_NAMES = {1: 'goal_fence_g1', 2: 'goal_fence_g2', 3: 'goal_fence_g3'}
 POLE_R = 0.015      # 棒の半径 [m]
@@ -28,7 +30,7 @@ SPACING = 0.20      # となりの棒との間 (中心から中心) [m]
 DISK_R = 0.15       # 床の円の半径 (審判がタッチとみなす距離と同じ) [m]
 COLORS = {1: '0.9 0 0 1', 2: '0.1 0.3 0.9 1', 3: '0.95 0.8 0 1'}
 RGB = {1: (0.9, 0.0, 0.0), 2: (0.1, 0.3, 0.9), 3: (0.95, 0.8, 0.0)}
-LABELS = {1: '赤い棒 1 本', 2: '青い棒 2 本', 3: '黄の棒 3 本'}
+LABELS = {1: tr('赤い棒 1 本', '1 red pole'), 2: tr('青い棒 2 本', '2 blue poles'), 3: tr('黄の棒 3 本', '3 yellow poles')}
 FENCE_R = 0.29      # 塀の中心線の、ゴールからの距離 [m] (内側 0.275 m、外側 0.305 m。ゴールと壁の間 0.35 m より内側)
 FENCE_T = 0.03      # 塀の厚さ [m]
 FENCE_H = 0.35      # 塀の高さ [m] (レーザーの高さ 0.171 m より高い)

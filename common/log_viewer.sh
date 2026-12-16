@@ -14,12 +14,12 @@ LOG_VIEWER_PS1="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/log_viewer.ps1"
 
 open_viewer() {
   [ "${VIEWER:-1}" = 1 ] || return 0
-  command -v cmd.exe >/dev/null 2>&1 || { echo "  (ログの窓は開けません: Windows の cmd.exe が見つかりません)"; return 0; }
+  command -v cmd.exe >/dev/null 2>&1 || { if [ "${GOALNAV_LANG:-en}" = ja ]; then echo "  (ログの窓は開けません: Windows の cmd.exe が見つかりません)"; else echo "  (Cannot open the log window: Windows cmd.exe was not found)"; fi; return 0; }
   local f="$1" opt=""
   [ "${2:-0}" = 1 ] && opt="-AutoClose"
   mkdir -p "$(dirname "$f")"
   : > "$f"
   # cmd.exe の start は、開いた窓が閉じるまで戻らないことがあるので、待たずに裏で動かす
   (cd /mnt/c && setsid cmd.exe /c start "" powershell.exe -NoProfile -ExecutionPolicy Bypass \
-     -File "$(wslpath -w "$LOG_VIEWER_PS1")" -Path "$(wslpath -w "$f")" $opt </dev/null >/dev/null 2>&1 &)
+     -File "$(wslpath -w "$LOG_VIEWER_PS1")" -Path "$(wslpath -w "$f")" -Lang "${GOALNAV_LANG:-en}" $opt </dev/null >/dev/null 2>&1 &)
 }

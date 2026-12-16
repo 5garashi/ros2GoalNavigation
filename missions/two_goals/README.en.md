@@ -3,7 +3,7 @@
   Description: English edition: rules, specification and usage of the two-goal task (touch G1, then G2)
   Author: 5garashi.com Design Office
   Created: 2026-12-16
-  Version: 1.1.4
+  Version: 1.2.0
   License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -12,7 +12,7 @@
 
 [日本語](README.md) | English
 
-Version: 1.1.4 · Changes: [CHANGELOG.md](CHANGELOG.md) · How it is checked: [TESTING.md](TESTING.md) (Japanese)
+Version: 1.2.0 · Changes: [CHANGELOG.md](CHANGELOG.md) · How it is checked: [TESTING.md](TESTING.md) (Japanese)
 
 The robot knows neither the building layout (positions of walls and pillars) nor the positions of the two goals G1 and G2. It drives while searching, and **the task is complete when it touches G1 and then G2**.
 
@@ -92,7 +92,7 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/miss
 | `--g1 X Y --g2 X Y` | Fix G1 and G2 (world coordinates, m; give both) |
 | `--no-viewer` | Do not open the log window (the log file is still written) |
 
-Before running, run.sh opens the "robot log" window and streams the events into it while the robot runs ([common/log_viewer.ps1](../../common/log_viewer.ps1), since 1.1.0). The log is kept as `logs/DATETIME.log` in the same folder (not in git). The types are `[配置]` (setup), `[開始]` (start), `[状態]` (status, every 2 s), `[計画]` (plan), `[道なし]` (no path), `[後退]` (back up), `[地図]` (map), `[発見]` (found), `[タッチ]` (touch, the robot's judgement), `[審判]` (referee), `[時間切れ]` (time out), `[結果]` (result) and `[終了]` (end). The line format and how to view an earlier log in the window are in "Log" in the top-level README.
+Before running, run.sh opens the "robot log" window and streams the events into it while the robot runs ([common/log_viewer.ps1](../../common/log_viewer.ps1), since 1.1.0). The log is kept as `logs/DATETIME.log` in the same folder (not in git). The types are `[setup]` (`[配置]`), `[start]` (`[開始]`), `[状態]` (status, every 2 s), `[plan]` (`[計画]`), `[no-path]` (`[道なし]`), `[back-off]` (`[後退]`), `[map]` (`[地図]`), `[found]` (`[発見]`), `[タッチ]` (touch, the robot's judgement), `[referee]` (`[審判]`), `[timeout]` (`[時間切れ]`), `[result]` (`[結果]`) and `[end]` (`[終了]`). The line format and how to view an earlier log in the window are in "Log" in the top-level README.
 
 Example of the screen output (from 1.0.1; since 1.1.0 event lines are in the log format with `[type]`). The program prints Japanese:
 

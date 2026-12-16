@@ -34,6 +34,7 @@ from nav_msgs.msg import OccupancyGrid, Path
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'common'))
 import nav_base  # noqa: E402
+from i18n import tr  # noqa: E402
 from nav_base import ROBOT_R, wrap  # noqa: E402
 
 RES = 0.05                  # 升目の大きさ / cell size [m]
@@ -76,7 +77,7 @@ class GridNavigator(nav_base.BaseNavigator):
         self.no_path = False
         self.anchor = None                             # (x, y, 時刻): 動けているかを見る基準
         self.forgets = 0                               # 地図を消した回数
-        self.plan_why = '最初の計画'                    # 次の計画のログに書く理由 / reason logged with the next plan
+        self.plan_why = tr('最初の計画', 'first plan')                    # 次の計画のログに書く理由 / reason logged with the next plan
         self.last_plan_log = -1e9
         self.inflate_k = self._disk(INFLATE)
         self.soft_k = self._disk(SOFT)
@@ -236,7 +237,7 @@ class GridNavigator(nav_base.BaseNavigator):
         self.path_pub.publish(msg)
 
     def status(self):
-        return f'  計画 {self.plans} 回' + ('  (道が見つからない)' if self.no_path else '')
+        return tr(f'  計画 {self.plans} 回', f'  plans {self.plans}') + (tr('  (道が見つからない)', '  (no path found)') if self.no_path else '')
 
     # ---- 目指す点 (受け継ぐルールが差し替える) / hooks for subclasses -------------------
     def target_o(self):
@@ -269,8 +270,8 @@ class GridNavigator(nav_base.BaseNavigator):
 
     def forget_map(self):
         self.forgets += 1
-        self.log('地図', f'{LOST_TIME:.0f} 秒で {LOST_MOVE} m も進めなかったため、地図を消して見直します ({self.forgets} 回目)')
-        self.plan_why = '地図を消した後'
+        self.log('地図', tr(f'{LOST_TIME:.0f} 秒で {LOST_MOVE} m も進めなかったため、地図を消して見直します ({self.forgets} 回目)', f'Moved less than {LOST_MOVE} m in {LOST_TIME:.0f} s, so clearing the map and starting over (time {self.forgets})'))
+        self.plan_why = tr('地図を消した後', 'after clearing the map')
         self.score[:] = 0
         self.blocked[:] = False
         self.cost[:] = 1.0
@@ -282,18 +283,20 @@ class GridNavigator(nav_base.BaseNavigator):
         """Log a plan when there is a reason (first, new target, blocked, ...) or when a path appears or vanishes."""
         if path is None:
             if not self.no_path:
-                self.log('道なし', '今の地図では、目指す点までの道が見つかりません。回って周りを見ます')
+                self.log('道なし', tr('今の地図では、目指す点までの道が見つかりません。回って周りを見ます', 'No path to the target on the current map. Turning to look around'))
             self.plan_why = None
             return
-        why = self.plan_why or ('道が見つかった' if self.no_path else None)
+        why = self.plan_why or (tr('道が見つかった', 'path found') if self.no_path else None)
         self.plan_why = None
-        if why is None or (why == '道がふさがった' and t - self.last_plan_log < 3.0):
+        if why is None or (why == tr('道がふさがった', 'path blocked') and t - self.last_plan_log < 3.0):
             return
         self.last_plan_log = t
         length = sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(path, path[1:]))
         tgt = self.target_o()
-        self.log('計画', f'{why}: ({tgt[0] + self.spawn[0]:.2f}, {tgt[1] + self.spawn[1]:.2f}) まで '
-                       f'長さ {length:.2f} m の道を計画しました ({self.plans} 回目)')
+        self.log('計画', tr(f'{why}: ({tgt[0] + self.spawn[0]:.2f}, {tgt[1] + self.spawn[1]:.2f}) まで '
+                           f'長さ {length:.2f} m の道を計画しました ({self.plans} 回目)',
+                           f'{why}: planned a path of {length:.2f} m to '
+                           f'({tgt[0] + self.spawn[0]:.2f}, {tgt[1] + self.spawn[1]:.2f}) (plan {self.plans})'))
 
     def drive(self, t, new_scan):
         """Follow a plan to target_o(): replan, look ahead, stop for close obstacles, back up when stuck."""
@@ -303,7 +306,7 @@ class GridNavigator(nav_base.BaseNavigator):
         dist = math.hypot(tgt[0] - x, tgt[1] - y)
         if getattr(self, '_last_tgt', None) is None or math.hypot(tgt[0] - self._last_tgt[0], tgt[1] - self._last_tgt[1]) > 0.3:
             if getattr(self, '_last_tgt', None) is not None and self.plan_why is None:
-                self.plan_why = '目指す点が変わった'
+                self.plan_why = tr('目指す点が変わった', 'target changed')
             self._last_tgt = tgt                    # 目指す点が変わった: 行き詰まりの計り直し
             self.best, self.best_t = float('inf'), t
             self.path = []
@@ -314,8 +317,8 @@ class GridNavigator(nav_base.BaseNavigator):
         if self.backup_until is None and t - self.best_t > STUCK_TIME:
             self.backup_until = t + 1.5
             self.best, self.best_t = dist, t + 1.5
-            self.log('後退', f'{STUCK_TIME:.0f} 秒、目指す点に近づけなかったため、少し下がって計画し直します')
-            self.plan_why = '下がった後'
+            self.log('後退', tr(f'{STUCK_TIME:.0f} 秒、目指す点に近づけなかったため、少し下がって計画し直します', f'No progress toward the target for {STUCK_TIME:.0f} s, so backing up a little and planning again'))
+            self.plan_why = tr('下がった後', 'after backing up')
         if self.backup_until is not None:
             if t < self.backup_until:
                 self.send(-0.08, 0)
@@ -327,7 +330,7 @@ class GridNavigator(nav_base.BaseNavigator):
         if (t - self.last_plan >= REPLAN) or blocked or not self.path:
             self.last_plan = t
             if blocked and self.plan_why is None:
-                self.plan_why = '道がふさがった'
+                self.plan_why = tr('道がふさがった', 'path blocked')
             path = self.plan()
             self.plans += 1
             self.log_plan(t, path)
@@ -365,4 +368,4 @@ class GridNavigator(nav_base.BaseNavigator):
 
 
 if __name__ == '__main__':
-    sys.exit(nav_base.run(GridNavigator, '地図を作りながら道を計画して、ランダムなゴールへ向かう'))
+    sys.exit(nav_base.run(GridNavigator, tr('地図を作りながら道を計画して、ランダムなゴールへ向かう', 'Drive to a random goal, planning a path while building a map')))

@@ -26,6 +26,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'common'))
 import nav_base  # noqa: E402
+from i18n import tr  # noqa: E402
 from nav_base import ROBOT_R, wrap  # noqa: E402
 
 V_MAX, W_MAX = nav_base.ROBOT['max_speed'], nav_base.ROBOT['max_turn']   # 速さの上限 (ロボットの設定から) / speed limits [m/s, rad/s]
@@ -70,15 +71,17 @@ class ReactiveNavigator(nav_base.BaseNavigator):
         if mode == self.mode:
             return
         if mode == 'narrow':
-            self.log('回避', 'どの向きも狭いため、いちばん空いている向きへその場で回ります')
+            self.log('回避', tr('どの向きも狭いため、いちばん空いている向きへその場で回ります', 'Every direction is narrow, so turning on the spot toward the most open one'))
         elif mode == 'avoid':
-            side = '左' if wrap(choice - bearing) > 0 else '右'
-            self.log('回避', f'ゴールの方向がふさがっているため、{side}へ {abs(math.degrees(wrap(choice - bearing))):.0f}° '
-                           f'それて進みます (ゴールまで {dist:.2f} m)')
+            side = tr('左', 'left') if wrap(choice - bearing) > 0 else tr('右', 'right')
+            self.log('回避', tr(f'ゴールの方向がふさがっているため、{side}へ {abs(math.degrees(wrap(choice - bearing))):.0f}° '
+                         f'それて進みます (ゴールまで {dist:.2f} m)',
+                         f'The way to the goal is blocked, so veering {abs(math.degrees(wrap(choice - bearing))):.0f}° '
+                         f'to the {side} ({dist:.2f} m to the goal)'))
         elif self.mode is not None:
-            self.log('回避', f'ゴールの方向が空いたので、ゴールへ向かって進みます (ゴールまで {dist:.2f} m)')
+            self.log('回避', tr(f'ゴールの方向が空いたので、ゴールへ向かって進みます (ゴールまで {dist:.2f} m)', f'The way to the goal is now open, so heading for the goal ({dist:.2f} m to the goal)'))
         else:
-            self.log('回避', f'ゴールの方向が空いているので、ゴールへ向かって進みます (ゴールまで {dist:.2f} m)')
+            self.log('回避', tr(f'ゴールの方向が空いているので、ゴールへ向かって進みます (ゴールまで {dist:.2f} m)', f'The way to the goal is open, so heading for the goal ({dist:.2f} m to the goal)'))
         self.mode = mode
 
     def control(self, t, dist):
@@ -92,8 +95,10 @@ class ReactiveNavigator(nav_base.BaseNavigator):
             self.escape_until = t + 3.0
             self.escape_turn = random.choice((-1, 1))
             self.best, self.best_t = dist, t + 3.0
-            self.log('行き詰まり', f'20 秒ゴールに近づけなかったため、少し下がって'
-                                 f'{"左" if self.escape_turn > 0 else "右"}へ向きを変えます (ゴールまで {dist:.2f} m)')
+            self.log('行き詰まり', tr(f'20 秒ゴールに近づけなかったため、少し下がって'
+                         f'{"左" if self.escape_turn > 0 else "右"}へ向きを変えます (ゴールまで {dist:.2f} m)',
+                         f'No progress toward the goal for 20 s, so backing up a little and turning '
+                         f'{"left" if self.escape_turn > 0 else "right"} ({dist:.2f} m to the goal)'))
             self.mode = None
         if self.escape_until is not None:
             if t < self.escape_until - 1.5:
@@ -135,4 +140,4 @@ class ReactiveNavigator(nav_base.BaseNavigator):
 
 
 if __name__ == '__main__':
-    sys.exit(nav_base.run(ReactiveNavigator, 'ランダムなゴールへ、地図を持たずに障害物を避けて移動する'))
+    sys.exit(nav_base.run(ReactiveNavigator, tr('ランダムなゴールへ、地図を持たずに障害物を避けて移動する', 'Drive to a random goal, avoiding obstacles without a map')))

@@ -16,6 +16,8 @@ The markers have only visuals (no collision); the lidar still sees the poles.
 import math
 import subprocess
 
+from i18n import tr
+
 NAMES = {1: 'goal_g1', 2: 'goal_g2', 3: 'goal_g3'}
 POLE_R = 0.015      # 棒の半径 [m]
 POLE_H = 0.5        # 棒の高さ [m]
@@ -23,7 +25,7 @@ SPACING = 0.20      # となりの棒との間 (中心から中心) [m]
 DISK_R = 0.15       # 床の円の半径 (審判がタッチとみなす距離と同じ) [m]
 COLORS = {1: '0.9 0 0 1', 2: '0.1 0.3 0.9 1', 3: '0.95 0.8 0 1'}
 RGB = {1: (0.9, 0.0, 0.0), 2: (0.1, 0.3, 0.9), 3: (0.95, 0.8, 0.0)}
-LABELS = {1: '赤い棒 1 本', 2: '青い棒 2 本', 3: '黄の棒 3 本'}
+LABELS = {1: tr('赤い棒 1 本', '1 red pole'), 2: tr('青い棒 2 本', '2 blue poles'), 3: tr('黄の棒 3 本', '3 yellow poles')}
 
 
 def poles(k, centre, angle):

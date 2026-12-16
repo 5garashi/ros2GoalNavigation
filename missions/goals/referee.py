@@ -22,6 +22,8 @@ import threading
 from gz.msgs10.pose_v_pb2 import Pose_V
 from gz.transport13 import Node
 
+from i18n import tr
+
 TOUCH = 0.15        # ロボットの中心がゴールからこの距離以内ならタッチ [m] (床の円の半径)
 ROBOT = 'burger'
 
@@ -65,11 +67,11 @@ class Referee:
                     if i == self.next:
                         self.touched[k] = t
                         self.next += 1
-                        rest = '。すべて完了' if self.complete else ''
-                        self.log('審判', f'G{k} にタッチ (経過 {t:.1f} 秒、本当の位置 ({x:.2f}, {y:.2f})){rest}')
+                        rest = tr('。すべて完了', '. All done') if self.complete else ''
+                        self.log('審判', tr(f'G{k} にタッチ (経過 {t:.1f} 秒、本当の位置 ({x:.2f}, {y:.2f})){rest}', f'G{k} touched (elapsed {t:.1f} s, true position ({x:.2f}, {y:.2f})){rest}'))
                     elif i > self.next:
                         self.early.append((k, t))
-                        self.log('審判', f'G{k} に順番より先にタッチ (経過 {t:.1f} 秒)。数えません')
+                        self.log('審判', tr(f'G{k} に順番より先にタッチ (経過 {t:.1f} 秒)。数えません', f'G{k} touched out of order (elapsed {t:.1f} s). Not counted'))
                 if now_in:
                     self.inside.add(k)
                 else:

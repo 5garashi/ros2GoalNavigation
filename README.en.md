@@ -3,7 +3,7 @@
   Description: English edition of README.md: a learning environment for robot rules that search for goals and drive to them, using ROS 2 and Gazebo on WSL2
   Author: 5garashi.com Design Office
   Created: 2026-12-16
-  Version: 2.1.0
+  Version: 2.2.0
   License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -12,13 +12,13 @@
 
 [日本語](README.md) | English
 
-Version: 2.1.0 · Changes: [CHANGELOG.md](CHANGELOG.md)
+Version: 2.2.0 · Changes: [CHANGELOG.md](CHANGELOG.md)
 
 This is an environment for learning ROS 2 (Robot Operating System 2, a framework that splits robot software into parts that talk to each other) in simulation. It runs on Ubuntu 24.04 inside WSL2 (Windows Subsystem for Linux 2) on Windows 11, with ROS 2 Jazzy, the Gazebo Harmonic robot simulator and TurtleBot3 (a small wheeled robot).
 
 In worlds of your own design (walls and pillars), the robot uses its LiDAR (a laser sensor that measures the distance to its surroundings) to build a map and drive to a goal while avoiding obstacles. In some tasks the goal coordinates are not passed to the robot's rule at all: the robot searches for marker poles and recognises them with the laser. The robot rules (mapping, A*, frontier exploration, pole recognition) are written in Python, and the robot-specific settings are kept separate so that the same rules can run on a real robot (Hiwonder MentorPi M1).
 
-The detailed documents in the subfolders have English editions (`README.en.md`). The algorithm diagrams (`ALGORITHM.md`), the test records (`TESTING.md`) and the messages that the programs print are in Japanese only. The log tags such as `[発見]` are explained in English below.
+The detailed documents in the subfolders have English editions (`README.en.md`). The algorithm diagrams (`ALGORITHM.md`) and the test records (`TESTING.md`) are in Japanese only. The messages that the programs print (the terminal, the log window and the log files) are in English by default; add `--lang ja`, or set the environment variable `GOALNAV_LANG=ja`, to get them in Japanese.
 
 Before the first use, install what is needed in "0. Setup". After that, each session starts with the three commands in "1. Start". There is also a script that starts everything, from the world to the robot rule, with one command ("Usage summary").
 
@@ -50,7 +50,7 @@ This is the task in [missions/three_goals](missions/three_goals/README.en.md). G
 | Rows of red arrows | The record of the robot's position and heading (from the wheels and the gyro) |
 | Blue and yellow circles | Positions of goals found (G2, G3), remembered until their turn |
 
-**Log window**: while the robot runs, what it decided appears in a Windows window with time stamps. `[発見]` (found) is written when it finds a goal pole, `[計画]` (plan) when it replans its path, and `[状態]` (status) every 2 seconds. The log is also saved to a file ("5. Log" in [missions/three_goals](missions/three_goals/README.en.md)).
+**Log window**: while the robot runs, what it decided appears in a Windows window with time stamps. `[found]` (`[発見]`) is written when it finds a goal pole, `[plan]` (`[計画]`) when it replans its path, and `[status]` (`[状態]`) every 2 seconds. The log is also saved to a file ("5. Log" in [missions/three_goals](missions/three_goals/README.en.md)).
 
 ![The log window. Lines coloured by type, with time and elapsed seconds; the line reporting that G3 was found is shown in green](docs/images/three_goals_log.png)
 
@@ -240,38 +240,36 @@ Example: `... goal_demo.sh --world hexagon --seed 3`. On the author's PC, it too
 
 ### Log
 
-While running, a robot rule writes what happens, one line per event, with the time. goal_demo.sh opens the "robot log" window and shows the lines there. When the final `[終了]` (end) line appears, the window shows "Enter を押すと、この窓を閉じます" (press Enter to close this window) and waits. Closing the window does not stop the robot.
+While running, a robot rule writes what happens, one line per event, with the time. goal_demo.sh opens the "robot log" window and shows the lines there. When the final `[end]` line appears, the window shows "Finished. Press Enter to close this window." and waits. Closing the window does not stop the robot.
 
-Each line has the form below. Each `[type]` has its own colour, but the `[type]` at the start of the line tells you the type even if the colours are hard to distinguish. The messages are in Japanese.
+Each line has the form below. Each `[type]` has its own colour, but the `[type]` at the start of the line tells you the type even if the colours are hard to distinguish. The messages are in English by default, and in Japanese with `--lang ja` (the Japanese tags are shown in brackets in the table below).
 
 ```text
-17:27:16  経過    5.2 秒  [発見] ゴールの棒を見つけました: 世界の座標で (0.59, -2.25)、3 回見て、まわりに壁がないことを確かめました。棒へ向かいます
+17:27:16  elapsed    5.2 s  [found] Found the goal pole at world coordinates (0.59, -2.25): seen 3 times, with no wall around it. Heading for the pole
 ```
-
-(In English: "elapsed 5.2 s [found] Found the goal pole at (0.59, −2.25) in world coordinates; seen 3 times, with no wall around it. Heading for the pole.")
 
 - From the left: the PC time, the elapsed simulation time (`-` before the robot starts moving), the type and the message. Coordinates are world coordinates (m).
 - The log file is kept as `logs/RULE-DATETIME.log` (for example `logs/explore-20261215-172656.log`). It is not committed to git.
 
 | Type | Written when | Rules |
 | :--- | :--- | :--- |
-| `[配置]` (setup), `[記録]` (record) | Before starting: the world, the rule, the goal position and where the log file is | All |
-| `[開始]` (start) | The robot started moving | All |
-| `[状態]` (status) | Every 2 seconds: estimated position, distance to the true goal, rule-specific state (dark grey, unobtrusive) | All |
-| `[回避]` (avoid) | Began to deviate because the goal direction is blocked, returned to the goal direction, or every direction is too narrow so it turns on the spot | reactive |
-| `[行き詰まり]` (stuck) | Could not get closer to the goal for 20 seconds; backs up and turns | reactive |
-| `[計画]` (plan) | Planned a path (first time, target point changed, path blocked, after backing up, after clearing the map, after finding a pole) | gridmap, explore |
-| `[道なし]` (no path) | No path found on the current map (turns to look around) | gridmap, explore |
-| `[後退]` (back up) | Cannot get closer, so backs up a little | gridmap, explore |
-| `[地図]` (map) | Moved less than 0.5 m in 45 seconds; clears the map and looks again | gridmap, explore |
-| `[境目]` (frontier) | Heads for a frontier (the border with places not yet seen) | explore |
-| `[あきらめ]` (give up) | Gives up a frontier that cannot be reached or has no path | explore |
-| `[見回し]` (look around) | No reachable frontier; turns on the spot to look around | explore |
-| `[候補]` (candidate) | Saw a thin object, or judged it to be a wall edge (not taken as the goal) | explore |
-| `[発見]` (found) | Found the goal pole | explore |
-| `[到着]` (arrived) | Arrived (gridmap and reactive judge by the distance to the goal; explore by the distance to the pole it found) | All |
-| `[時間切れ]` (time out), `[中断]` (interrupted) | Did not arrive in time; stopped with Ctrl+C | All |
-| `[結果]` (result), `[終了]` (end) | Time taken, distance driven, stop position; the last line | All |
+| `[setup]` (`[配置]`), `[record]` (`[記録]`) | Before starting: the world, the rule, the goal position and where the log file is | All |
+| `[start]` (`[開始]`) | The robot started moving | All |
+| `[status]` (`[状態]`) | Every 2 seconds: estimated position, distance to the true goal, rule-specific state (dark grey, unobtrusive) | All |
+| `[avoid]` (`[回避]`) | Began to deviate because the goal direction is blocked, returned to the goal direction, or every direction is too narrow so it turns on the spot | reactive |
+| `[stuck]` (`[行き詰まり]`) | Could not get closer to the goal for 20 seconds; backs up and turns | reactive |
+| `[plan]` (`[計画]`) | Planned a path (first time, target point changed, path blocked, after backing up, after clearing the map, after finding a pole) | gridmap, explore |
+| `[no-path]` (`[道なし]`) | No path found on the current map (turns to look around) | gridmap, explore |
+| `[back-off]` (`[後退]`) | Cannot get closer, so backs up a little | gridmap, explore |
+| `[map]` (`[地図]`) | Moved less than 0.5 m in 45 seconds; clears the map and looks again | gridmap, explore |
+| `[frontier]` (`[境目]`) | Heads for a frontier (the border with places not yet seen) | explore |
+| `[give-up]` (`[あきらめ]`) | Gives up a frontier that cannot be reached or has no path | explore |
+| `[look-around]` (`[見回し]`) | No reachable frontier; turns on the spot to look around | explore |
+| `[candidate]` (`[候補]`) | Saw a thin object, or judged it to be a wall edge (not taken as the goal) | explore |
+| `[found]` (`[発見]`) | Found the goal pole | explore |
+| `[arrived]` (`[到着]`) | Arrived (gridmap and reactive judge by the distance to the goal; explore by the distance to the pole it found) | All |
+| `[timeout]` (`[時間切れ]`), `[abort]` (`[中断]`) | Did not arrive in time; stopped with Ctrl+C | All |
+| `[result]` (`[結果]`), `[end]` (`[終了]`) | Time taken, distance driven, stop position; the last line | All |
 
 two_goals and three_goals write their logs to the same window (their types are in their own READMEs).
 
@@ -822,7 +820,7 @@ navigator.py ──/nav_map, /nav_path (map and path, gridmap)→ RViz2
 | [common/world_spec.py](common/world_spec.py) | Reads world.yaml: list of worlds, detecting the running world, inside-the-walls test, obstacles, start point, how to pick goals |
 | [common/make_polygon_world.py](common/make_polygon_world.py) | Writes the regular pentagon wall, the corner pillars, the lettering and the walls joining pillars (`inner_walls`) from world.yaml into world.sdf |
 | [common/goal_marker.py](common/goal_marker.py) | Places and removes the goal marker (red circle and pole) in Gazebo |
-| [common/runlog.py](common/runlog.py) | Writes the event log: time, elapsed time, `[type]` and message on each line, to a file and the screen. The last line is `[終了]` (end) |
+| [common/runlog.py](common/runlog.py) | Writes the event log: time, elapsed time, `[type]` and message on each line, to a file and the screen. The last line is `[end]` (`[終了]`) |
 | [common/log_viewer.ps1](common/log_viewer.ps1) | A window (Windows PowerShell) that reads the log file while the robot runs and streams it, coloured by type. It stops at the `[終了]` line |
 | [common/log_viewer.sh](common/log_viewer.sh) | `open_viewer`, a function that opens that window from WSL without waiting. Does nothing when `VIEWER=0` (`--no-viewer`) |
 | [ros2_env.sh](ros2_env.sh) | Makes ROS 2 usable and sets the robot model to `burger`. The source of `~/ros2_env.sh` in Ubuntu |
@@ -983,7 +981,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File C:\5garashi.com.programs\ros
 | Option | Meaning | Default |
 | :--- | :--- | :--- |
 | `-Path FILE` | The log file to view (required) | — |
-| `-NoStatus` | Hide the `[状態]` (status) lines written every 2 seconds | Shown |
+| `-NoStatus` | Hide the `[status]` (`[状態]`) lines written every 2 seconds | Shown |
 | `-AutoClose` | Close the window 15 seconds after the `[終了]` line | Stays open until Enter is pressed |
 
 ### Automatic checks (inside Ubuntu)

@@ -12,22 +12,23 @@
 #   種の代わりに goal:X,Y と書くと、そのゴールへ向かわせる (例: goal:-0.55,-0.5)
 source ~/ros2_env.sh
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+source "$ROOT/common/lang.sh"   # 表示の言語は環境変数 GOALNAV_LANG で選ぶ / display language from GOALNAV_LANG
 NAV=reactive
 if [ "${1:-}" = --nav ]; then NAV="$2"; shift 2; fi
 WORLD="${1:-pentagon}"; [ $# -gt 0 ] && shift
 SEEDS="${*:-1 2 3}"
 [ "$WORLD" = world ] && WORLD=hexagon   # 1.5 までの呼び名 / old name
 if [ ! -f "$ROOT/worlds/$WORLD/launch.py" ]; then
-  echo "世界 $WORLD がありません。使える世界: $(ls "$ROOT/worlds")"; exit 2
+  echo "$(T "世界 $WORLD がありません。使える世界: $(ls "$ROOT/worlds")" "There is no world $WORLD. Worlds: $(ls "$ROOT/worlds")")"; exit 2
 fi
 source "$ROOT/common/robot_select.sh"   # ROBOT_PROFILE (環境変数) を確かめ、Gazebo の中のモデルの名前 GZM を決める
 LAUNCH=("$ROOT/worlds/$WORLD/launch.py")
 NAV_PY="$ROOT/navigators/$NAV/navigator.py"
 if [ ! -f "$NAV_PY" ]; then
-  echo "ルール $NAV がありません。使えるルール: $(ls "$ROOT/navigators")"; exit 2
+  echo "$(T "ルール $NAV がありません。使えるルール: $(ls "$ROOT/navigators")" "There is no rule $NAV. Rules: $(ls "$ROOT/navigators")")"; exit 2
 fi
 if [ -z "${GZ_PARTITION:-}" ] && pgrep -f "gz sim" >/dev/null; then
-  echo "中止: 別の Gazebo が動いています。止めてから流してください (README「動かないとき」)。"
+  echo "$(T "中止: 別の Gazebo が動いています。止めてから流してください (README「動かないとき」)。" "Aborted: another Gazebo is running. Stop it first (README, "When it does not work").")"
   pgrep -a -f "gz sim" | cut -c1-150
   exit 2
 fi
@@ -52,7 +53,7 @@ for s in $SEEDS; do
   python3 -u "$NAV_PY" "${ARGS[@]}" --time-limit 300 2>&1 \
     | tee /tmp/nav_$s.log | sed -u "s/^/  [seed $s] /"
   RC=${PIPESTATUS[0]}
-  G=$(grep -oE 'ゴール: x [-0-9.]+ m, y [-0-9.]+' /tmp/nav_$s.log | head -1 | awk '{print $3, $6}')
+  G=$(grep -oE '(ゴール|Goal): x [-0-9.]+ m, y [-0-9.]+' /tmp/nav_$s.log | head -1 | awk '{print $3, $6}')
   # Gazebo の本当の位置。負荷が高いと読めないことがあるため、3 回まで試す
   T=
   for _ in 1 2 3; do
@@ -60,11 +61,11 @@ for s in $SEEDS; do
     [ -n "$T" ] && break
   done
   ERR=$(python3 -c "g='$G'.split(); t='$T'.split(); import math; print(f'{math.hypot(float(g[0])-float(t[0]), float(g[1])-float(t[1])):.3f}')" 2>/dev/null)
-  echo "  [seed $s] ゴール ($G)、Gazebo の本当の位置 ($T)、差 ${ERR:-不明} m"
+  echo "  [seed $s] goal ($G), true position in Gazebo ($T), error ${ERR:-unknown} m"
   if [ $RC = 0 ] && python3 -c "import sys; sys.exit(0 if float('${ERR:-9}') < 0.30 else 1)"; then
-    echo "OK: seed $s 到着"
+    echo "OK: seed $s arrived"
   else
-    echo "NG: seed $s (終了コード $RC、差 ${ERR:-不明} m)"; FAIL=1
+    echo "NG: seed $s (exit code $RC, error ${ERR:-unknown} m)"; FAIL=1
   fi
 done
 kill -INT -$W 2>/dev/null; sleep 8; kill -9 -$W 2>/dev/null
