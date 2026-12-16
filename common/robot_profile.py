@@ -17,7 +17,8 @@ navigators can keep module-level constants (ROBOT_R, V_MAX ...):
 forward speed limit max_speed [m/s] for this run. It is removed from sys.argv
 in the same way. V must be between SPEED_MIN and the profile's speed_limit
 (max_speed when the profile has no speed_limit, so a real robot can only be
-slowed down unless its profile allows more).
+slowed down unless its profile allows more). --speed max uses speed_limit.
+hw_max_speed (optional) is the manufacturer's stated top speed, for reference only.
 """
 import os
 import sys
@@ -72,13 +73,17 @@ def _take(argv, opt):
 def set_speed(p, text):
     """Set the forward speed limit from --speed / ROBOT_SPEED (checked against the profile)."""
     limit = p.get('speed_limit', p['max_speed'])
-    try:
-        v = float(text)
-    except ValueError:
-        v = None
+    if text.strip().lower() == 'max':
+        v = limit                                       # このロボットで走らせてよい上限
+        p['speed_max'] = True
+    else:
+        try:
+            v = float(text)
+        except ValueError:
+            v = None
     if v is None or not SPEED_MIN <= v <= limit:
-        sys.exit(tr(f'中止: --speed は {SPEED_MIN:.2f}〜{limit:.2f} m/s の数で指定してください（{p["name"]} の上限は {limit:.2f}）: {text}',
-                    f'Aborted: --speed must be a number from {SPEED_MIN:.2f} to {limit:.2f} m/s (the limit for {p["name"]} is {limit:.2f}): {text}'))
+        sys.exit(tr(f'中止: --speed は {SPEED_MIN:.2f}〜{limit:.2f} m/s の数か max で指定してください（{p["name"]} の上限は {limit:.2f}）: {text}',
+                    f'Aborted: --speed must be a number from {SPEED_MIN:.2f} to {limit:.2f} m/s, or max (the limit for {p["name"]} is {limit:.2f}): {text}'))
     p['max_speed'] = v
     p['speed_set'] = True
 
@@ -90,6 +95,8 @@ def _select():
     p = load(name)
     p['default_speed'] = p['max_speed']
     p['speed_set'] = False
+    p['speed_max'] = False
+    p.setdefault('hw_max_speed', None)                  # メーカーの公表値 (参考。走りには使わない)
     if speed:
         set_speed(p, speed)
     return p

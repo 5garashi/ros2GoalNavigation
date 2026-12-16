@@ -31,7 +31,8 @@ The robot-specific values and topics used by the robot rules (navigator.py in na
 | `lidar_x` | Mounting position of the laser, forward of the robot centre [m] (negative is behind) | Transforming laser scan points into the robot's coordinate frame |
 | `lidar_height` | Height of the laser above the floor [m] | Recorded for reference (fences and poles lower than this are invisible to the laser) |
 | `max_speed`, `max_turn` | Upper limits of driving speed [m/s] and turning speed [rad/s] | Speeds of gridmap and reactive. The wandering speed in goals is 0.9 × `max_speed` |
-| `speed_limit` | Upper limit [m/s] for `--speed`. If omitted, `max_speed` (the robot can be slowed down but not sped up). 0.40 for burger and mentorpi_m1_sim (Gazebo) | Checking the range of `--speed` |
+| `speed_limit` | Upper limit [m/s] for `--speed` (the fastest this program may drive the robot). `--speed max` uses this value. If omitted, `max_speed` remains the cap (the robot can be slowed down but not sped up). 0.40 for burger and mentorpi_m1_sim (Gazebo) | Checking the range of `--speed` |
+| `hw_max_speed` | The manufacturer's stated top forward speed [m/s]. For reference only; not used for driving (optional). burger 0.22, MentorPi M1 0.6. Not given for UGV Rover, because the value has not been verified against a source | `[setup]` in the log |
 | `accel`, `turn_accel` | Maximum linear acceleration [m/s²] and angular acceleration [rad/s²] | Changing the velocity command gradually (abrupt changes make the wheels slip) |
 | `topics.cmd_vel` | Topic for velocity commands | |
 | `topics.cmd_vel_type` | `TwistStamped` (TurtleBot3 on ROS 2 Jazzy) or `Twist` | |
@@ -53,8 +54,9 @@ ROBOT_PROFILE=ugv_rover python3 missions/goals/navigator.py --count 1 --all-pres
 Add, for example, `--speed 0.30` to change the forward speed limit (`max_speed`) for that run only. The environment variable `ROBOT_SPEED` does the same (if both are given, `--speed` wins). Like `--robot`, it can be given to any navigator.py and to the start scripts (`scripts/goal_demo.sh`, `missions/*/run.sh`).
 
 - The range is from 0.05 m/s up to the profile's `speed_limit`. Outside the range, the program stops and shows the range.
-- The real-robot profiles (`mentorpi_m1`, `ugv_rover`) have no `speed_limit`, so `max_speed` in the profile remains the cap: the robot can be slowed down but not made faster.
-- Below 0.20 m/s, the time before giving up on an unreachable frontier (20 s) and the timeout for reaching a viewpoint from which to re-check a marker (25 s) are stretched accordingly (doubled at 0.10 m/s).
+- `--speed max` uses that upper limit (`speed_limit`): 0.40 m/s for burger and MentorPi M1 in Gazebo. It does not use the manufacturer's stated value (`hw_max_speed`), because above the speeds tested with this program, mapping and pole detection may not keep pace, and the stopping distance grows.
+- The real-robot profiles (`mentorpi_m1`, `ugv_rover`) have no `speed_limit`, so `max_speed` in the profile remains the cap: the robot can be slowed down but not made faster (`--speed max` also gives `max_speed`). After testing a real robot at low speed, add `speed_limit` to its profile and raise it step by step.
+- Below 0.20 m/s, the time before giving up on an unreachable frontier (20 s) and the timeout before giving up on reaching a viewpoint for re-checking a marker (25 s) are stretched accordingly (doubled at 0.10 m/s).
 - The turning speed (`max_turn`) and the acceleration limits are not changed.
 - The speed used and the profile value are written to `[setup]` in the log.
 

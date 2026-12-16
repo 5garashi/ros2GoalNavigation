@@ -221,6 +221,26 @@ def main():
         check(f'--speed が範囲の外なら、範囲を示して止まる ({why})',
               d is None and p.returncode != 0 and '--speed' in msg and 'Traceback' not in msg, msg.strip()[-200:])
 
+    # 8. --speed max: 設定の speed_limit (無ければ max_speed)。メーカーの公表値 (hw_max_speed) は参考として出すだけ
+    d, p = probe(['--speed', 'max'])
+    check('--speed max で、burger は speed_limit の 0.40 になる', d is not None and d['grid_v'] == 0.4, d or p.stderr[-200:])
+    if d:
+        check('ログの [配置] に、--speed max とメーカーの公表値 (0.22) が出る',
+              '--speed max' in d['speed_line'] and '0.22' in d['speed_line'], d['speed_line'])
+    d, p = probe(['--speed=MAX'])
+    check('--speed=MAX (大文字) でも選べる', d is not None and d['grid_v'] == 0.4, d or p.stderr[-200:])
+    d, p = probe([], env_speed='max')
+    check('環境変数 ROBOT_SPEED=max でも選べる', d is not None and d['grid_v'] == 0.4, d or p.stderr[-200:])
+    d, p = probe(['--robot', 'mentorpi_m1', '--speed', 'max', '--world', 'room'])
+    check('実物 (mentorpi_m1) の --speed max は、設定の max_speed (0.15) のまま。メーカーの公表値 0.6 にはならない',
+          d is not None and d['grid_v'] == 0.15, d or p.stderr[-200:])
+    for name in robot_profile.names():
+        q = robot_profile.load(name)
+        hw = q.get('hw_max_speed')
+        check(f'robots/{name}.yaml: 速さの値の大小が正しい (max_speed <= speed_limit' + (' <= hw_max_speed)' if hw and not q['simulated'] else ')'),
+              q['max_speed'] <= q.get('speed_limit', q['max_speed']) and (not hw or q['simulated'] or q.get('speed_limit', q['max_speed']) <= hw),
+              (q['max_speed'], q.get('speed_limit'), hw))
+
     print('RESULT: ' + ('OK' if not failures else f'NG ({len(failures)} 件)'), flush=True)
     return 0 if not failures else 1
 

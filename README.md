@@ -894,7 +894,7 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/scri
 | `--seed 番号` | 乱数の種。同じ番号なら、同じゴールになる。ルールを替えても同じゴールなので、比べられる | 毎回違うゴール |
 | `--goal X Y` | ゴールを、ランダムではなく、この位置（世界の座標、単位 m）に置く。`--seed` より優先する。explore でも、目印の棒をここに置くだけで、座標はロボットのルールに渡さない | ランダム |
 | `--time-limit 秒` | この時間（シミュレーション時間）で着かなければ、時間切れで止める | 300 |
-| `--speed m/s` | 進む速さの上限 [m/s]（0.05 から設定の `speed_limit` まで。Gazebo では 0.40、実物は設定の `max_speed` まで）。0.20 より遅くすると、着けないとあきらめるまでの時間などを、その分だけ伸ばす。環境変数 `ROBOT_SPEED` でも同じ | ロボットの設定の値（burger 0.20、MentorPi M1 0.15） |
+| `--speed m/s` | 進む速さの上限 [m/s]（0.05 から設定の `speed_limit` まで。Gazebo の burger と MentorPi M1 では 0.40、実物は設定の `max_speed` まで）。`--speed max` で、その上限にする。0.20 m/s より遅くすると、着けないとあきらめるまでの時間などを、速さに反比例して伸ばす。環境変数 `ROBOT_SPEED` でも同じ | ロボットの設定の `max_speed`（burger 0.20、MentorPi M1 0.15） |
 | `--no-viewer` | ログを見る窓を開かない | 開く |
 | `--robot 名前` | Gazebo に置くロボット。`turtlebot3_burger` か `mentorpi_m1_sim`（Hiwonder MentorPi M1）。世界は pentagon か five | `turtlebot3_burger` |
 | `--lang ja` | 表示（ターミナル・ログの窓・ログのファイル）を日本語にする。`--lang en` で英語。環境変数 `GOALNAV_LANG` でも同じ | 英語 |
@@ -917,7 +917,7 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/miss
 | `--seed 番号` | 乱数の種。同じ番号なら、G1・G2 が同じ配置になる | 毎回違う配置 |
 | `--g1 X Y`・`--g2 X Y` | G1・G2 を、この位置（世界の座標、単位 m）に置く。2 つは一緒に指定する。座標はロボットのルールに渡さない | ランダム |
 | `--time-limit 秒` | この時間（シミュレーション時間）で完了しなければ、時間切れで止める | 600 |
-| `--speed m/s` | 進む速さの上限 [m/s]（0.05 から設定の `speed_limit` まで。Gazebo では 0.40、実物は設定の `max_speed` まで）。0.20 より遅くすると、着けないとあきらめるまでの時間などを、その分だけ伸ばす。環境変数 `ROBOT_SPEED` でも同じ | ロボットの設定の値（burger 0.20、MentorPi M1 0.15） |
+| `--speed m/s` | 進む速さの上限 [m/s]（0.05 から設定の `speed_limit` まで。Gazebo の burger と MentorPi M1 では 0.40、実物は設定の `max_speed` まで）。`--speed max` で、その上限にする。0.20 m/s より遅くすると、着けないとあきらめるまでの時間などを、速さに反比例して伸ばす。環境変数 `ROBOT_SPEED` でも同じ | ロボットの設定の `max_speed`（burger 0.20、MentorPi M1 0.15） |
 | `--no-viewer` | ログを見る窓を開かない | 開く |
 | `--lang ja` | 表示（ターミナル・ログの窓・ログのファイル）を日本語にする。`--lang en` で英語。環境変数 `GOALNAV_LANG` でも同じ | 英語 |
 
@@ -942,14 +942,14 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/miss
 | `--none` | ゴールを 1 つも置かない。ロボットが全域を調べて「1 つもない」と判断し、止まるかを試す | ランダム |
 | `--spacing m` | G2・G3 の棒の間（中心から中心、単位 m）。0.10〜0.25 | 0.20 |
 | `--time-limit 秒` | この時間（シミュレーション時間）で終わらなければ、時間切れで止める | 900 |
-| `--speed m/s` | 進む速さの上限 [m/s]（0.05 から設定の `speed_limit` まで。Gazebo では 0.40、実物は設定の `max_speed` まで）。0.20 より遅くすると、着けないとあきらめるまでの時間などを、その分だけ伸ばす。環境変数 `ROBOT_SPEED` でも同じ | ロボットの設定の値（burger 0.20、MentorPi M1 0.15） |
+| `--speed m/s` | 進む速さの上限 [m/s]（0.05 から設定の `speed_limit` まで。Gazebo の burger と MentorPi M1 では 0.40、実物は設定の `max_speed` まで）。`--speed max` で、その上限にする。0.20 m/s より遅くすると、着けないとあきらめるまでの時間などを、速さに反比例して伸ばす。環境変数 `ROBOT_SPEED` でも同じ | ロボットの設定の `max_speed`（burger 0.20、MentorPi M1 0.15） |
 | `--no-viewer` | ログを見る窓を開かない | 開く |
 | `--lang ja` | 表示（ターミナル・ログの窓・ログのファイル）を日本語にする。`--lang en` で英語。環境変数 `GOALNAV_LANG` でも同じ | 英語 |
 
 - **例の 1 行目**: 「5」の世界で、乱数の種 3 の配置で、棒の間を 10 cm にして、置かれたゴールに順にタッチさせます。
 - **例の 2 行目**: G1 を (0.3, 2.1)、G3 を (0.5, −1.5) に置き、G2 は置きません。G2 を飛ばして G1 → G3 の順にタッチするかを試せます。ログの窓は開きません。
 - **例の 3 行目**: ゴールを 1 つも置かずに走らせます。
-- **例の 4 行目**: 種 3 の配置で、進む速さの上限を 0.40 m/s（省略時の 2 倍）にして走らせます。
+- **例の 4 行目**: 種 3 の配置で、進む速さの上限を 0.40 m/s（省略時の 2 倍）にして走らせます。`--speed max` と書いても同じです（burger の `speed_limit`）。
 - **ログ**: `C:\5garashi.com.programs\ros2GoalNavigation\missions\three_goals\logs\日時.log` に残ります。1 秒ごとの位置は、同じ名前の `.csv` に残ります。
 
 ### ゴールの数・座標を渡すか・動き方を選ぶ（missions/goals/run.sh）
@@ -974,7 +974,7 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/miss
 | `--fence 番号` | 塀で囲むゴール（例: `2`、`1,3`） | 囲まない |
 | `--g1 X Y`〜`--g3 X Y`・`--none`・`--seed`・`--spacing`・`--world`・`--no-viewer` | three_goals と同じ | three_goals と同じ |
 | `--time-limit 秒` | 時間切れ | gridmap は 900、reactive は「ゴールの数 × `--give-up` + 300」 |
-| `--speed m/s` | 進む速さの上限 [m/s]（0.05 から設定の `speed_limit` まで。Gazebo では 0.40、実物は設定の `max_speed` まで）。0.20 より遅くすると、着けないとあきらめるまでの時間などを、その分だけ伸ばす。環境変数 `ROBOT_SPEED` でも同じ | ロボットの設定の値（burger 0.20、MentorPi M1 0.15） |
+| `--speed m/s` | 進む速さの上限 [m/s]（0.05 から設定の `speed_limit` まで。Gazebo の burger と MentorPi M1 では 0.40、実物は設定の `max_speed` まで）。`--speed max` で、その上限にする。0.20 m/s より遅くすると、着けないとあきらめるまでの時間などを、速さに反比例して伸ばす。環境変数 `ROBOT_SPEED` でも同じ | ロボットの設定の `max_speed`（burger 0.20、MentorPi M1 0.15） |
 | `--robot 名前` | Gazebo に置くロボット。`turtlebot3_burger` か `mentorpi_m1_sim`（Hiwonder MentorPi M1）。世界は pentagon か five | `turtlebot3_burger` |
 | `--lang ja` | 表示（ターミナル・ログの窓・ログのファイル）を日本語にする。`--lang en` で英語。環境変数 `GOALNAV_LANG` でも同じ | 英語 |
 

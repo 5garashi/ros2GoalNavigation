@@ -85,7 +85,7 @@ python3 tools/verify_robot_profile.py
 | 知らない名前 | 選べるものを示して止まる |
 | 設定ファイル | `robots/` のすべての YAML に、必要な項目がそろっている |
 | 実物の形 | `--robot mentorpi_m1` で `--world` を付けないと、gridmap と goals が部屋の世界の指定を求めて止まる。Gazebo の gz の部品が無くても、読み込みで失敗しない |
-| 進む速さ（`--speed`） | `--speed`・`--speed=`・環境変数 `ROBOT_SPEED` で、gridmap・reactive の速さの上限と goals の歩き回る速さ（0.9 倍）が変わり、`--speed` が優先され、ルールの引数から取り除かれる。0.20 m/s より遅いと時間の閾値が伸び（0.10 で 2 倍）、ログの `[配置]` に値が出る。範囲の外（burger の 0.40 より速い、0.05 より遅い、数でない、実物で設定の値より速い）は、範囲を示して止まる |
+| 進む速さ（`--speed`） | `--speed`・`--speed=`・環境変数 `ROBOT_SPEED` で、gridmap・reactive の速さの上限と goals の歩き回る速さ（0.9 倍）が変わり、`--speed` が優先され、ルールの引数から取り除かれる。0.20 m/s より遅いと時間の閾値が伸び（0.10 で 2 倍）、ログの `[配置]` に値が出る。範囲の外（burger の 0.40 より速い、0.05 より遅い、数でない、実物で設定の値より速い）は、範囲を示して止まる。`--speed max`（大文字・環境変数でも）は burger で 0.40、実物の mentorpi_m1 で 0.15（メーカーの公表値 0.6 にはならない）。すべての設定で max_speed ≤ speed_limit（実物は ≤ hw_max_speed） |
 
 実物のロボット（ugv_rover・mentorpi_m1）に速さの指令が届くかと、実物の形でゴールまで動くかは、この確認では分かりません。実物で、[robots/README.md](robots/README.md) の手順で確かめます。
 
@@ -162,7 +162,7 @@ OPTS="--count 3" bash missions/goals/verify.sh five 3
 | 2026-12-16 | 2.2.2 | 英語のログの画面と、英語のログの文言（ゴールの並べ方・true distances）: three_goals・two_goals・goals（five、種 3、`--no-rviz`）、Python のコンパイル。ログに新しい文言が出ることを目で確かめた | すべて OK（3 つとも審判の結果 done） |
 | 2026-12-16 | 2.3.0 | 「5」の世界の中の横棒のてっぺんの刻印: make_world.py で five と pentagon を作り直した（pentagon は変わらないこと、five は top_text の部品が足されただけで、ほかの行が変わらないことを差分で確かめた）、真上と近くのカメラの画面で文字が読めることを目で確かめた、verify_sim five、verify_robot_profile | すべて OK |
 | 2026-12-17 | 2.4.0 | three_goals 1.3.0・goals 1.4.0（全域の判断を早めた、棒が隠れた目印の取り違えを直した）: 各区画の TESTING.md の記録のとおり Gazebo で 8 回（five、`--no-rviz`）、Python のコンパイル | すべて完了（審判の結果 done）。explore はメソッドを 1 つ足しただけで動きは変わらないため、Gazebo では流していない |
-| 2026-12-17 | 2.5.0 | `--speed` を足した後: 2-2.（verify_robot_profile.py に `--speed` の確かめを 12 項目足した）、Python のコンパイル。Gazebo（five、`--no-rviz`、環境変数 `ROBOT_SPEED`）で three_goals 種 3 を 0.40・0.10 m/s、goals 種 3 を 0.40 m/s（gridmap）、goals `--count 2 --all-present --known --nav reactive` 種 1 を 0.40 m/s、verify_nav gridmap five 1 を 0.40 m/s | すべて OK。three_goals は 0.40 m/s で 66.1 秒（0.20 m/s で 109.6 秒）、0.10 m/s で 192.8 秒、どちらも 3 / 3。goals は 76.8 秒・29.3 秒で完了。gridmap は到着。two_goals は、ログに速さの行を足しただけなので Gazebo では流していない |
+| 2026-12-17 | 2.5.0 | `--speed` を足した後: 2-2.（verify_robot_profile.py に `--speed` の確かめを 12 項目足した）、Python のコンパイル。Gazebo（five、`--no-rviz`、環境変数 `ROBOT_SPEED`）で three_goals 種 3 を 0.40・0.10 m/s、goals 種 3 を 0.40 m/s（gridmap）、goals `--count 2 --all-present --known --nav reactive` 種 1 を 0.40 m/s、verify_nav gridmap five 1 を 0.40 m/s | すべて OK。three_goals は 0.40 m/s で 66.1 秒（0.20 m/s で 109.6 秒）、0.10 m/s で 192.8 秒、どちらも 3 / 3。goals は 76.8 秒・29.3 秒で完了。gridmap は到着。`--speed max` を足した後、ROBOT_SPEED=max で three_goals 種 3 を流し、0.40 m/s で完了 3 / 3（68.2 秒）、ログの `[setup]` に `--speed max` とメーカーの公表値が出た。two_goals は、ログに速さの行を足しただけなので Gazebo では流していない |
 
 ---
 

@@ -16,7 +16,8 @@ radius: 0.14              # 本体 212 × 171 mm の対角の半分 (0.136 m) �
 lidar_x: -0.012           # 公式の形のファイル (mecanum.xacro の lidar_Joint) から
 lidar_height: 0.143       # 同上。床から base_link 0.051 m + 0.0925 m
 max_speed: 0.15
-speed_limit: 0.40        # --speed で選べる上限 (Gazebo の中だけ)
+speed_limit: 0.40        # --speed で選べる上限。--speed max はこの値 (Gazebo の中で確かめた速さ)
+hw_max_speed: 0.6        # メーカーの公表値 (参考のみ。走りには使わない)。出典: Hiwonder の製品説明
 max_turn: 1.0
 accel: 0.3
 turn_accel: 0.8

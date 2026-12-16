@@ -18,7 +18,8 @@ simulated: false         # 実物なので、実際の時間を使う
 radius: 0.14             # 仮: 本体 212 × 171 mm の対角の半分 (0.136 m) から
 lidar_x: -0.012          # 公式の形のファイル (Hiwonder/MentorPi-ROS の mecanum.xacro) から。測って確かめる
 lidar_height: 0.143      # 同上 (床から base_link 0.051 m + 0.0925 m)。測って確かめる。ゴールの棒と塀は、これより高くする
-max_speed: 0.15          # 初めは遅く (説明の上限は 0.6 m/s)
+max_speed: 0.15          # 初めは遅く。speed_limit が無いので、--speed max もこの値 (実物で確かめたら speed_limit を足して上げる)
+hw_max_speed: 0.6        # メーカーの公表値 (参考のみ。走りには使わない)。出典: Hiwonder の製品説明
 max_turn: 1.0            # 説明の推奨は 2 rad/s まで
 accel: 0.3
 turn_accel: 0.8

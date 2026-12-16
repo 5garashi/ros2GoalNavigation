@@ -15,7 +15,8 @@ radius: 0.105            # ロボットの半径 (壁からこれだけ離れて
 lidar_x: -0.032          # レーザーの取り付け位置 (ロボットの中心から前へ。後ろはマイナス)
 lidar_height: 0.171      # レーザーの床からの高さ (これより低い物は見えない)
 max_speed: 0.20          # 進む速さの上限 (--speed を付けないとき)
-speed_limit: 0.40        # --speed で選べる上限 (Gazebo の中だけ。実物の TurtleBot3 burger は 0.22)
+speed_limit: 0.40        # --speed で選べる上限。--speed max はこの値 (Gazebo の中で確かめた速さ)
+hw_max_speed: 0.22       # メーカーの公表値 (参考のみ。走りには使わない)。出典: ROBOTIS の turtlebot3_teleop の BURGER_MAX_LIN_VEL
 max_turn: 1.5            # 回る速さの上限
 accel: 0.5               # 進む速さの変化の上限 [m/s^2] (急な変化は車輪を滑らせる)
 turn_accel: 1.0          # 回る速さの変化の上限 [rad/s^2]

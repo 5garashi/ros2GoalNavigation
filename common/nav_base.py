@@ -58,10 +58,14 @@ MARKER_IGNORE = 0.10        # ゴールの目印の棒をレーザーが見る�
 def speed_text():
     """The speed limit line for [setup] in the log."""
     v = ROBOT['max_speed']
+    hw = ROBOT.get('hw_max_speed')
+    hw_ja = f'。メーカーの公表値は {hw:.2f} m/s' if hw else ''
+    hw_en = f'; the manufacturer\'s stated top speed is {hw:.2f} m/s' if hw else ''
     if ROBOT.get('speed_set'):
-        return tr(f'進む速さの上限: {v:.2f} m/s（--speed。設定の値は {ROBOT["default_speed"]:.2f}）',
-                  f'forward speed limit: {v:.2f} m/s (--speed; the profile value is {ROBOT["default_speed"]:.2f})')
-    return tr(f'進む速さの上限: {v:.2f} m/s（ロボットの設定の値）', f'forward speed limit: {v:.2f} m/s (from the robot profile)')
+        how = '--speed max' if ROBOT.get('speed_max') else '--speed'
+        return tr(f'進む速さの上限: {v:.2f} m/s（{how}。設定の値は {ROBOT["default_speed"]:.2f}{hw_ja}）',
+                  f'forward speed limit: {v:.2f} m/s ({how}; the profile value is {ROBOT["default_speed"]:.2f}{hw_en})')
+    return tr(f'進む速さの上限: {v:.2f} m/s（ロボットの設定の値{hw_ja}）', f'forward speed limit: {v:.2f} m/s (from the robot profile{hw_en})')
 
 
 def wrap(a):

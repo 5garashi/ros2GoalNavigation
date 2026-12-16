@@ -18,7 +18,8 @@ simulated: false         # 実物なので、実際の時間を使う
 radius: 0.18             # 仮: 本体 約 23 × 25 cm から。測って直す
 lidar_x: 0.0             # 仮: 測って直す
 lidar_height: 0.20       # 仮: 測って直す。塀やゴールの棒は、これより高くする
-max_speed: 0.15          # 初めは遅く
+max_speed: 0.15          # 初めは遅く。speed_limit が無いので、--speed max もこの値
+# hw_max_speed: メーカーの公表値は、信頼できる出典で確かめられていないので書かない
 max_turn: 1.0
 accel: 0.3
 turn_accel: 0.8

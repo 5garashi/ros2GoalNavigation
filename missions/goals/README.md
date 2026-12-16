@@ -120,7 +120,7 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/miss
 | `--spacing m` | G2・G3 の棒の間（0.10〜0.25） | 0.20 |
 | `--world 名前` | 世界 | `five` |
 | `--time-limit 秒` | 時間切れ | gridmap 900、reactive は上の式 |
-| `--speed m/s` | 進む速さの上限 [m/s]（0.05 から設定の `speed_limit` まで。Gazebo では 0.40、実物は設定の `max_speed` まで）。0.20 より遅くすると、着けないとあきらめるまでの時間などを、その分だけ伸ばす。環境変数 `ROBOT_SPEED` でも同じ | ロボットの設定の値（burger 0.20、MentorPi M1 0.15） |
+| `--speed m/s` | 進む速さの上限 [m/s]（0.05 から設定の `speed_limit` まで。Gazebo の burger と MentorPi M1 では 0.40、実物は設定の `max_speed` まで）。`--speed max` で、その上限にする。0.20 m/s より遅くすると、着けないとあきらめるまでの時間などを、速さに反比例して伸ばす。環境変数 `ROBOT_SPEED` でも同じ | ロボットの設定の `max_speed`（burger 0.20、MentorPi M1 0.15） |
 | `--no-viewer` | ログを見る窓を開かない | 開く |
 | `--robot 名前` | Gazebo に置くロボット。`turtlebot3_burger` か `mentorpi_m1_sim`（Hiwonder MentorPi M1、[robots/mentorpi_m1](../../robots/mentorpi_m1/README.md)） | `turtlebot3_burger` |
 
