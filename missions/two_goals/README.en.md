@@ -12,7 +12,7 @@
 
 [日本語](README.md) | English
 
-Version: 1.2.0 · Changes: [CHANGELOG.md](CHANGELOG.md) · Testing: [TESTING.md](TESTING.md) (Japanese)
+Version: 1.2.1 · Changes: [CHANGELOG.md](CHANGELOG.md) · Testing: [TESTING.md](TESTING.md) (Japanese)
 
 The robot knows neither the building layout (positions of walls and pillars) nor the positions of the two goals G1 and G2. It drives while searching, and **the task is complete when it touches G1 and then G2**.
 

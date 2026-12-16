@@ -12,7 +12,7 @@
 
 日本語 | [English](README.en.md)
 
-バージョン / Version: 1.3.0 ・ 変更の記録: [CHANGELOG.md](CHANGELOG.md) ・ 確かめ方: [TESTING.md](TESTING.md)
+バージョン / Version: 1.3.1 ・ 変更の記録: [CHANGELOG.md](CHANGELOG.md) ・ 確かめ方: [TESTING.md](TESTING.md)
 
 1 つのゴールへ向かう課題（navigators/ の gridmap・explore）と、複数のゴールに順にタッチする課題（[two_goals](../two_goals/README.md)・[three_goals](../three_goals/README.md)）を、1 つのプログラムにまとめた区画です。three_goals を土台にしています。次の 4 つをパラメーターで選びます。
 

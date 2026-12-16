@@ -12,7 +12,7 @@
 
 [日本語](README.md) | English
 
-Version: 1.3.0 · Changes: [CHANGELOG.md](CHANGELOG.md) · Testing: [TESTING.md](TESTING.md) (Japanese)
+Version: 1.3.1 · Changes: [CHANGELOG.md](CHANGELOG.md) · Testing: [TESTING.md](TESTING.md) (Japanese)
 
 This program combines single-goal navigation (gridmap and explore in navigators/) with multi-goal navigation, in which the robot touches several goals in order ([two_goals](../two_goals/README.en.md), [three_goals](../three_goals/README.en.md)). It is built on three_goals. These four things are chosen with parameters:
 

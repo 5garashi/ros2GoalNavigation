@@ -12,7 +12,7 @@
 
 日本語 | [English](README.en.md)
 
-バージョン / Version: 2.2.0 ・ 変更の記録: [CHANGELOG.md](CHANGELOG.md)
+バージョン / Version: 2.2.1 ・ 変更の記録: [CHANGELOG.md](CHANGELOG.md)
 
 ROS 2（Robot Operating System 2、ロボットのプログラムを部品に分けてつなぐ仕組み）を、シミュレーションで学ぶための環境です。Windows 11 の WSL2（Windows Subsystem for Linux 2、Windows の中で Linux を動かす仕組み）の Ubuntu 24.04 に、ROS 2 Jazzy、ロボットのシミュレーター Gazebo Harmonic、TurtleBot3（小さな車輪のロボット）を入れて使います。
 

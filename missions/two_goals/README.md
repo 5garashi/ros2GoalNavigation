@@ -12,7 +12,7 @@
 
 日本語 | [English](README.en.md)
 
-バージョン / Version: 1.2.0 ・ 変更の記録: [CHANGELOG.md](CHANGELOG.md) ・ 確かめ方: [TESTING.md](TESTING.md)
+バージョン / Version: 1.2.1 ・ 変更の記録: [CHANGELOG.md](CHANGELOG.md) ・ 確かめ方: [TESTING.md](TESTING.md)
 
 ロボットは、建物の配置（壁と柱の位置）も、2 つのゴール G1・G2 の位置も知りません。探しながら走り、**G1 にタッチしてから G2 にタッチすると完了**です。
 

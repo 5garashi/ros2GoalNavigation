@@ -12,7 +12,7 @@
 
 [日本語](README.md) | English
 
-Version: 2.2.0 · Changes: [CHANGELOG.md](CHANGELOG.md)
+Version: 2.2.1 · Changes: [CHANGELOG.md](CHANGELOG.md)
 
 This is an environment for learning ROS 2 (Robot Operating System 2, a framework that splits robot software into parts that talk to each other) in simulation. It runs on Ubuntu 24.04 inside WSL2 (Windows Subsystem for Linux 2) on Windows 11, with ROS 2 Jazzy, the Gazebo Harmonic robot simulator and TurtleBot3 (a small wheeled robot).
 
