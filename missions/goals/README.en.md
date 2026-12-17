@@ -3,7 +3,7 @@
   Description: English edition: rules, specification and usage of the combined goal task (choose the number of goals, how they are placed, whether coordinates are passed, and how to move)
   Author: 5garashi.com Design Office
   Created: 2026-12-16
-  Version: 1.6.0
+  Version: 1.7.0
   License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -81,7 +81,7 @@ The only thing it knows in advance about the building is the start point (`spawn
 2. If not, it uses the given coordinates as they are (always so with `--no-pole`).
 3. When the robot's estimated position comes within 0.06 m of the position used, it considers the goal touched. `[touch]` in the log says whether it judged "by the pole position" or "by the given coordinates".
 
-Why it uses the poles: when heading for a pole it can see, both the pole position and the robot position are expressed in coordinates with the same dead-reckoning drift, so the drift cancels out. When heading only for given coordinates, only the robot position drifts, so the longer it drives, the farther it ends up from the true position.
+Why it uses the poles: when heading for a pole it can see, both the pole position and the robot position are expressed in coordinates with the same dead-reckoning drift, so the drift cancels out. When it heads only for coordinates it has been given, only the robot position drifts, so the longer it drives, the farther it ends up from the true position. For the drift to cancel out, the pole position has to come from observations that include the current drift. So newer observations of a pole count for more (the first 10 observations are averaged; after that, each new observation is blended in with a weight of 1/10; since 1.7.0). Even for a pole seen many times earlier, looking at it again up close makes its estimated position follow the drift.
 
 ## 4. How it moves
 

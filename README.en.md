@@ -3,7 +3,7 @@
   Description: English edition of README.md: a learning environment for robot rules that search for goals and drive to them, using ROS 2 and Gazebo on WSL2
   Author: 5garashi.com Design Office
   Created: 2026-12-16
-  Version: 3.0.0
+  Version: 3.1.0
   License: MIT
   SPDX-License-Identifier: MIT
 -->

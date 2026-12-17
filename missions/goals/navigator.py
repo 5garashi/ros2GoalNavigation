@@ -102,6 +102,7 @@ LONE_R = 0.35               # 目印のまわりのこの範囲に、ほかの�
 MERGE = 0.20                # 別々のスキャンで見た目印を、同じ候補とみなす距離 [m]
 RING = (0.20, 0.30)         # 目印の中心からこの距離の輪に、壁の升目がほとんどないこと (壁の端ではない) [m]
 RING_MAX = 3
+OBS_KEEP = 10               # 目印の位置は、新しい観測ほど重く見る。最初の 10 回 (スキャン約 2 秒分) は平均し、その後は新しい観測を 1/10 の重さで混ぜる。ロボットが思う自分の位置がずれても、目印を見直せば、その推定の位置がずれに付いてくる
 SAME_KIND_R = 0.5           # 同じ種類の候補がこの距離以内に 2 つあれば、同じゴール [m]
 R_GOAL = 0.20               # 目指すゴールのまわりの、壁にしない範囲 [m] (塀の内側 0.275 m より内側)
 KEEP_OUT = 0.40             # 順番がまだのゴールのまわりのこの範囲に入らない [m]
@@ -176,7 +177,7 @@ class Cand:
     """A place where poles were seen together: a goal candidate (odom coordinates)."""
 
     def __init__(self, x, y, count):
-        self.x, self.y = x, y     # 中心の推定 (いちばん多い本数で見えたときの平均)
+        self.x, self.y = x, y     # 中心の推定 (いちばん多い本数で見えたときの平均。新しい観測ほど重い)
         self.m = count            # 同時に見えた本数の最大
         self.k = 1                # 中心の推定に使った回数
         self.n = {1: 0, 2: 0, 3: 0}
@@ -202,7 +203,7 @@ class Cand:
             self.m, self.k = count, 1
             self.x, self.y = x, y
         elif count == self.m:
-            self.k += 1
+            self.k = min(self.k + 1, OBS_KEEP)   # 上限を超えたら、新しい観測を 1/OBS_KEEP の重さで混ぜる
             self.x += (x - self.x) / self.k
             self.y += (y - self.y) / self.k
 

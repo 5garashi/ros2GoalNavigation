@@ -3,7 +3,7 @@
   概要 / Description: 統合したゴールのルールの版ごとの変更 / Changes in each version
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-16
-  版 / Version: 1.6.0
+  版 / Version: 1.7.0
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -11,6 +11,12 @@
 # 変更の記録 / Changelog（missions/goals）
 
 この区画の版は、リポジトリ全体の版（最上位の VERSION）とは別に数えます。
+
+## 1.7.0 — 2026-12-17
+
+- 目印の位置の推定を、新しい観測ほど重く見るようにした（最初の 10 回は平均し、その後は新しい観測を 1/10 の重さで混ぜる。全体の 3.1.0）。長く走ってロボットが思う自分の位置がずれたとき、前に何度も見た目印の位置が古いまま残り、タッチの判断が本当の位置から外れていた（mod_five、`--speed max` で、G2 の 0.22 m 手前で止まった）。
+  The estimate of a marker's position now gives more weight to newer observations (the first 10 observations are averaged; after that, each new observation is blended in with a weight of 1/10; repository 3.1.0). When the robot's own position estimate drifted during a long run, the position of a marker seen many times earlier stayed at its old value, and the touch decision missed the true position (on mod_five with `--speed max`, the robot stopped 0.22 m short of G2).
+
 
 ## 1.6.0 — 2026-12-17
 

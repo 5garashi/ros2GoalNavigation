@@ -10,6 +10,12 @@
 
 # 変更の記録 / Changelog
 
+## 3.1.0 — 2026-12-17
+
+- goals（two_goals・three_goals も）: 目印の位置の推定を、新しい観測ほど重く見るようにした（goals 1.7.0）。長く走ってロボットが思う自分の位置がずれても、近づいて見直せば、タッチの判断が本当の位置に合う。3.0.0 で未完了だった mod_five の two_goals（`--speed max`）が完了するようになった。
+  goals (including two_goals and three_goals): the estimate of a marker's position now gives more weight to newer observations (goals 1.7.0). Even when the robot's own position estimate drifts during a long run, looking at the marker again up close updates its estimated position and brings the touch decision back onto the true position. The two_goals run on mod_five with `--speed max`, which was not completed in 3.0.0, now completes.
+
+
 ## 3.0.0 — 2026-12-17
 
 - two_goals と three_goals のプログラムを goals にまとめた（two_goals 2.0.0・three_goals 2.0.0・goals 1.6.0）。two_goals と three_goals の run.sh・verify.sh は、goals を呼ぶだけになった（two_goals は `--count 2 --all-present --time-limit 600`、three_goals は引数を足さない）。いつものコマンドは、そのまま使える。2 つの navigator.py・markers.py・referee.py は消した（前の版は v2.5.0 のタグにある）。ログは missions/goals/logs/ に残る。three_goals の図解（ALGORITHM.md）は goals へ移した。
