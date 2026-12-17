@@ -3,7 +3,7 @@
   概要 / Description: 3 つのゴールのルール (置かれたゴールに G1→G2→G3 の順にタッチする) の決まり・仕様・使い方・ログ
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-15
-  版 / Version: 1.4.0
+  版 / Version: 2.0.0
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -12,7 +12,7 @@
 
 日本語 | [English](README.en.md)
 
-バージョン / Version: 1.4.0 ・ 変更の記録: [CHANGELOG.md](CHANGELOG.md) ・ 確かめ方: [TESTING.md](TESTING.md) ・ 図解: [ALGORITHM.md](ALGORITHM.md)
+バージョン / Version: 2.0.0 ・ 変更の記録: [CHANGELOG.md](CHANGELOG.md) ・ 確かめ方: [TESTING.md](TESTING.md) ・ 図解: [goals/ALGORITHM.md](../goals/ALGORITHM.md)
 
 ゴールは G1・G2・G3 の 3 つまでで、**置かれないゴールもあります**。ロボットは、建物の配置（壁と柱の位置）も、どのゴールがあるかも、その位置も知りません。探しながら走り、**置かれたゴールに G1 → G2 → G3 の順にタッチすると完了**です。全域を調べても見つからなかったゴールは飛ばします。ゴールが 1 つもなければ、全域を調べた後に停止します。
 
@@ -25,7 +25,7 @@
 
 建物について前もって知っているのは、出発点の位置（world.yaml の `spawn`）だけです。world.yaml の壁と柱の位置は、Gazebo に世界を作るためと、ゴールを壁から離して置くためにだけ使い、ロボットのルールには渡しません。ゴールの位置も、プログラムが決めて Gazebo に目印を置きますが、ロボットのルールには渡しません（審判の判定と、画面の表示にだけ使います）。
 
-この区画（`missions/three_goals/`）は、[2 つのゴールのルール](../two_goals/README.md)（two_goals）を元にした別のルールで、版・変更の記録・確かめ方をこの区画の中で管理します。two_goals はそのまま残しています。地図と道の計画、探し方は、今までのソフトの部品（`navigators/explore`・`navigators/gridmap`・`common/`）を読み込んで使い、それらのファイルは変えません。
+2.0.0（全体の 3.0.0）から、three_goals のプログラムは [goals](../goals/README.md) にまとめました（goals は、three_goals 1.4.0 を元に引数を足したものです）。[run.sh](run.sh) は、goals に引数を足さずに動かすだけで（goals の `--count` の省略時は 3）、決まり・動き方・ログは 1.4.0 と同じです。図解は [goals/ALGORITHM.md](../goals/ALGORITHM.md) へ移しました。
 
 ## 1. 決まり
 
@@ -38,7 +38,7 @@
 | タッチ | ロボットの中心が、ゴールの中心から 0.15 m 以内（床の円の中）に入ること |
 | 順番 | 置かれたゴールに G1 → G2 → G3 の順でタッチする。置かれていないゴールは飛ばす。順番より先にタッチしても数えない |
 | 完了 | 置かれたゴールすべてに、順にタッチしたとき。ゴールが 1 つもないときは、ロボットが「1 つもない」と判断して停止したとき |
-| 判定 | 審判（[referee.py](referee.py)）が、Gazebo の本当の位置で判定する。ロボットの判断とは別 |
+| 判定 | 審判（[referee.py](../goals/referee.py)）が、Gazebo の本当の位置で判定する。ロボットの判断とは別 |
 | 時間 | 900 秒（シミュレーション時間）で終わらなければ、時間切れ |
 
 ## 2. ロボットが知っていること・知らないこと
@@ -97,7 +97,7 @@ stateDiagram-v2
 - **ゴールと決める**: 最大の本数で見えた回数が、1 本なら 5 回、2 本・3 本なら 3 回以上で、中心から 20〜30 cm の輪に壁の升目がほとんどない（壁の端ではない）とき、G1・G2・G3 と決める。
 - **見直す**: 棒が重なって見えて少なく数えることがある（G3 の 1 本が隠れて 2 本に見える、など）。後でもっと多い本数で見えたら、そのゴールの番号を直す（ログに「見直し」と書く）。直した目印にもうタッチしていたら、そのタッチを取り消し、順番をそのゴールへ戻して探し直す（ログに「取り消し」）。本数の多い目印から 0.5 m 以内に見えた、本数の少ない候補は、その目印の棒が隠れて少なく見えたものとして使わない。もう別の番号と決めていたら、その番号を外して探し直す（1.3.0）。数えた本数がゴールの本数より多い目印には、タッチしない（1.3.0）。
 - **タッチの前に確かめる**: G1・G2 は、目印から 1.0 m 以内で、向きが 30° 以上違う所から見てからタッチする。足りなければ、目印から 0.45 m の所を横へ 45° 回って見直す（ログに「確認」）。1.0.3 では、近くで奥の棒を見落とし、これだけでは取り違えを防げない場合があった。1.1.0 で棒の見つけ方を変えた後の試験では、取り違えは起きていない。
-図で詳しく見るときは [ALGORITHM.md](ALGORITHM.md) を開きます。
+図で詳しく見るときは [goals/ALGORITHM.md](../goals/ALGORITHM.md) を開きます。
 
 - **順番がまだのゴール**: 位置を覚え、順番が来るまでは、まわり 0.40 m を「通れない」として道を計画する（先にタッチしても数えられないため、近づかない）。
 
@@ -116,6 +116,10 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/miss
 | `--none` | ゴールを 1 つも置かない |
 | `--no-viewer` | ログを見る窓を開かない |
 | `--spacing 長さ` | G2・G3 の棒の間（中心から中心、m）。0.10〜0.25、省略時 0.20 |
+| `--speed 値`・`--speed max` | 進む速さの上限 [m/s] |
+| `--robot 名前` | Gazebo に置くロボット（`turtlebot3_burger`・`mentorpi_m1_sim`）。2.0.0 から選べる |
+
+ほかに、goals の引数（`--time-limit` など）も付けられます。意味は [goals の README の「5. 使い方」](../goals/README.md) にあります。
 
 例: `run.sh --g2 -0.69 1.99 --g3 1.13 -2.22` は、G1 を置かずに G2 と G3 を置きます。
 
@@ -125,7 +129,7 @@ RViz2 には、ロボットが作った地図、計画した道、置かれた�
 
 ## 5. ログ（記録）
 
-走らせるたびに、このフォルダーの `logs/` に 2 つのファイルを作ります（git には入れません）。名前は始めた日時です（例: `20261215-034012_seed3.log`）。
+走らせるたびに、`missions/goals/logs/` に 2 つのファイルを作ります（1.x までは、このフォルダーの `logs/`）（git には入れません）。名前は始めた日時です（例: `20261215-034012_seed3.log`）。
 
 | ファイル | 中身 |
 | :--- | :--- |
@@ -165,33 +169,24 @@ run.sh は、走らせる前に Windows 側に「ロボットのログ」とい�
 `[状態]` の行だけを除いて読むと、出来事だけが追えます。
 
 ```bash
-grep -Ev '\[(status|状態)\]' /mnt/c/5garashi.com.programs/ros2GoalNavigation/missions/three_goals/logs/日時.log
+grep -Ev '\[(status|状態)\]' /mnt/c/5garashi.com.programs/ros2GoalNavigation/missions/goals/logs/日時.log
 ```
 
 ## 6. ファイル
 
 | ファイル | 意味 |
 | :--- | :--- |
-| [ALGORITHM.md](ALGORITHM.md) | アルゴリズムの図解（状態の移り変わり、シーケンス図、フローチャート、棒のまとめ方、番号の決め方と見直し、全域を調べ終えた判断、ログ、クラス図、主な数値、実際の動き） |
-| [navigator.py](navigator.py) | ロボットのルール、ログ、実行の入口（ゴールを決める、目印を置く、審判を動かす、結果を書く） |
-| [referee.py](referee.py) | 審判。Gazebo の本当の位置（gz-transport の `/world/default/dynamic_pose/info`）で、置かれたゴールへのタッチを順に判定する |
-| [markers.py](markers.py) | G1（赤い棒 1 本）・G2（青い棒 2 本）・G3（黄の棒 3 本）の目印を Gazebo に置く・消す |
-| [run.sh](run.sh) | 世界と RViz2 を起動し直し、ログを見る窓を開いて、走らせる（1 つのコマンド） |
-| [verify.sh](verify.sh) | 決まった種や配置で続けて走らせ、審判の判定で確かめる |
-| `logs/` | 走らせた記録（git に入れない） |
+| [run.sh](run.sh) | goals の run.sh を、引数を足さずに動かす |
+| [verify.sh](verify.sh) | goals の verify.sh を、引数を足さずに動かす |
 | [TESTING.md](TESTING.md)・[CHANGELOG.md](CHANGELOG.md)・`VERSION` | 確かめ方、変更の記録、この区画の版 |
 
-## 7. 使っている部品（今までのソフト）
+1.x のプログラム（navigator.py・markers.py・referee.py）は、2.0.0 で消しました。前の版は、git のタグ v2.5.0 で見られます。
 
-| 部品 | 使い方 |
-| :--- | :--- |
-| `navigators/explore/navigator.py` の `ExploreNavigator` | 受け継ぐ。棒の見分け方（`detect_pole`）と境目の選び方（`pick_frontier`）をそのまま使う |
-| `navigators/gridmap/navigator.py` | explore を通して使う。地図、A* の道の計画、道のたどり方、地図を消して見直す決まり |
-| `common/nav_base.py`・`common/world_spec.py` | 位置の推定、速さの指令、世界の数値（建物の配置と出発点）の読み込み、ゴールの選び方 |
+## 7. 使っている部品
 
-これらの部品を変えたときは、この区画の [verify.sh](verify.sh) も流して、壊れていないかを確かめます。
+[goals](../goals/README.md) のプログラムを、そのまま使います（部品は goals の README の「8. 使っている部品」）。
 
 ---
 
 **作成者 / Author**: 5garashi.com設計事務所 / 5garashi.com Design Office
-**最終更新 / Last updated**: 2026-12-15 JST
+**最終更新 / Last updated**: 2026-12-17 JST

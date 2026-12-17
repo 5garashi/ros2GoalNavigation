@@ -12,7 +12,7 @@
 
 このフォルダーを変えたとき（README の手順、`ros2_env.sh`、入れるパッケージ、`.wslconfig` など）は、下の「1. 自動の確認」を流し、`RESULT: OK` を確かめてから終えます。共通の決まりは、品質確認規定（<https://5garashi.github.io/5garashi-quality/>）の第11条 （9） と 4-2 によります。
 
-`missions/` の下の区画（[missions/two_goals](missions/two_goals/TESTING.md)・[missions/three_goals](missions/three_goals/TESTING.md)）は、それぞれの TESTING.md で確かめます。`navigators/explore`・`navigators/gridmap`・`common/` を変えたときは、それを使う区画の確認も流します。
+`missions/` の下の区画（[missions/goals](missions/goals/TESTING.md)・[missions/two_goals](missions/two_goals/TESTING.md)・[missions/three_goals](missions/three_goals/TESTING.md)）は、それぞれの TESTING.md で確かめます。3.0.0 から、two_goals と three_goals は goals を呼ぶだけなので、goals を変えたときは 3 つとも流します。`navigators/explore`・`navigators/gridmap`・`common/` を変えたときは、それを使う区画の確認も流します。
 
 ## 1. 自動の確認（tools/verify_sim.sh）
 
@@ -163,8 +163,9 @@ OPTS="--count 3" bash missions/goals/verify.sh five 3
 | 2026-12-16 | 2.3.0 | 「5」の世界の中の横棒のてっぺんの刻印: make_world.py で five と pentagon を作り直した（pentagon は変わらないこと、five は top_text の部品が足されただけで、ほかの行が変わらないことを差分で確かめた）、真上と近くのカメラの画面で文字が読めることを目で確かめた、verify_sim five、verify_robot_profile | すべて OK |
 | 2026-12-17 | 2.4.0 | three_goals 1.3.0・goals 1.4.0（全域の判断を早めた、棒が隠れた目印の取り違えを直した）: 各区画の TESTING.md の記録のとおり Gazebo で 8 回（five、`--no-rviz`）、Python のコンパイル | すべて完了（審判の結果 done）。explore はメソッドを 1 つ足しただけで動きは変わらないため、Gazebo では流していない |
 | 2026-12-17 | 2.5.0 | `--speed` を足した後: 2-2.（verify_robot_profile.py に `--speed` の確かめを 12 項目足した）、Python のコンパイル。Gazebo（five、`--no-rviz`、環境変数 `ROBOT_SPEED`）で three_goals 種 3 を 0.40・0.10 m/s、goals 種 3 を 0.40 m/s（gridmap）、goals `--count 2 --all-present --known --nav reactive` 種 1 を 0.40 m/s、verify_nav gridmap five 1 を 0.40 m/s | すべて OK。three_goals は 0.40 m/s で 66.1 秒（0.20 m/s で 109.6 秒）、0.10 m/s で 192.8 秒、どちらも 3 / 3。goals は 76.8 秒・29.3 秒で完了。gridmap は到着。`--speed max` を足した後、ROBOT_SPEED=max で three_goals 種 3 を流し、0.40 m/s で完了 3 / 3（68.2 秒）、ログの `[setup]` に `--speed max` とメーカーの公表値が出た。two_goals は、ログに速さの行を足しただけなので Gazebo では流していない |
+| 2026-12-17 | 3.0.0 | two_goals・three_goals を goals の呼び出しにした後: 各区画の TESTING.md の記録のとおり Gazebo で 4 回（通信を分けて、`--no-rviz`）。run.sh・verify.sh の構文、md の相対リンク | 3 回は完了。mod_five（使う人が作った世界）の two_goals、`--speed max` の 1 回は未完了（位置のずれ）。構文 OK、リンク切れ 0 件 |
 
 ---
 
 **作成者 / Author**: 5garashi.com設計事務所 / 5garashi.com Design Office
-**最終更新 / Last updated**: 2026-12-16 JST
+**最終更新 / Last updated**: 2026-12-17 JST

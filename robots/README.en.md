@@ -70,7 +70,7 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/scri
 ```
 
 - The worlds that can be used are pentagon and five (hexagon uses the original TurtleBot3 launch file, so burger only).
-- two_goals and three_goals run with TurtleBot3 burger only (the same tasks can be chosen in goals).
+- Since 3.0.0, two_goals and three_goals call goals, so the robot can also be chosen there with `--robot`.
 - To start only the world inside Ubuntu: `ROBOT_PROFILE=mentorpi_m1_sim ros2 launch .../worlds/five/launch.py`.
 
 ## 3. Real-robot mode
@@ -160,4 +160,4 @@ python3 missions/goals/navigator.py --robot mentorpi_m1 --world room --count 1 -
 ---
 
 **Author**: 5garashi.com Design Office
-**Last updated**: 2026-12-16 JST
+**Last updated**: 2026-12-17 JST

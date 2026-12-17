@@ -3,7 +3,7 @@
   Description: English edition of README.md: a learning environment for robot rules that search for goals and drive to them, using ROS 2 and Gazebo on WSL2
   Author: 5garashi.com Design Office
   Created: 2026-12-16
-  Version: 2.5.0
+  Version: 3.0.0
   License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -12,7 +12,7 @@
 
 [日本語](README.md) | English
 
-Version: 2.5.0 · Changes: [CHANGELOG.md](CHANGELOG.md)
+Version: 3.0.0 · Changes: [CHANGELOG.md](CHANGELOG.md)
 
 This is an environment for learning ROS 2 (Robot Operating System 2, a framework that splits robot software into parts that talk to each other) in simulation. It runs on Ubuntu 24.04 inside WSL2 (Windows Subsystem for Linux 2) on Windows 11, with ROS 2 Jazzy, the Gazebo Harmonic robot simulator and TurtleBot3 (a small wheeled robot).
 
@@ -32,7 +32,7 @@ Inside a regular pentagon wall, the pillars are joined by walls so that, seen fr
 
 ### Touching three goals in order (three_goals)
 
-This is the task in [missions/three_goals](missions/three_goals/README.en.md). G1 (one red pole), G2 (two blue poles) and G3 (three yellow poles) are placed at random positions; each may also be left out. Knowing neither the layout of the world nor the goal positions, the robot counts the poles with its laser and touches the goals in the order G1 → G2 → G3. A goal found before its turn is remembered.
+This is the task in [missions/three_goals](missions/three_goals/README.en.md) (since 3.0.0 its program has been merged into [missions/goals](missions/goals/README.en.md), and three_goals/run.sh only calls goals). G1 (one red pole), G2 (two blue poles) and G3 (three yellow poles) are placed at random positions; each may also be left out. Knowing neither the layout of the world nor the goal positions, the robot counts the poles with its laser and touches the goals in the order G1 → G2 → G3. A goal found before its turn is remembered.
 
 **Gazebo (the simulator)**: seen from directly above. The red pole at the top is G1, the blue poles on the left are G2, and the yellow poles on the right are G3. The robot (TurtleBot3) is shown just as it touches G1. "5garashi.com" can be seen cut into the top of the middle bar.
 
@@ -66,7 +66,7 @@ The commands for each thing you may want to do. The right-hand column points to 
 | The same, in the "5" world, where pillars are joined by walls | Append `--world five` | 8. |
 | The same, with another rule | Append `--nav reactive` (default `gridmap`) | 3., 8. |
 | Make the robot search without passing it the goal coordinates | Append `--world five --nav explore` | 8. |
-| Search for two goals (touch G1, then G2), a separately managed task | `wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/missions/two_goals/run.sh` | [missions/two_goals](missions/two_goals/README.en.md) |
+| Search for two goals (touch G1, then G2) (runs goals with `--count 2 --all-present`) | `wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/missions/two_goals/run.sh` | [missions/two_goals](missions/two_goals/README.en.md) |
 | Search for up to three goals (some may be absent; touch G1 → G2 → G3 and skip missing ones; keep a log) | `wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/missions/three_goals/run.sh` | [missions/three_goals](missions/three_goals/README.en.md) |
 | Choose the number of goals (1–3), whether they are always placed, whether their coordinates are passed to the robot's rule and whether a map is built (gridmap or reactive); this task combines the earlier ones, and a goal inside a fence is judged unreachable | `wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/missions/goals/run.sh --count 2 --all-present --known` | [missions/goals](missions/goals/README.en.md) |
 | Drive with the keyboard (original world) | Start Gazebo, teleop_keyboard and RViz2 in three terminals | 1. |
@@ -271,7 +271,7 @@ Each line has the form below. Each `[type]` has its own colour, but the `[type]`
 | `[timeout]` (`[時間切れ]`), `[abort]` (`[中断]`) | Did not arrive in time; stopped with Ctrl+C | All |
 | `[result]` (`[結果]`), `[end]` (`[終了]`) | Time taken, distance driven, stop position; the last line | All |
 
-two_goals and three_goals write their logs to the same window (their types are in their own READMEs).
+The missions (goals, and two_goals and three_goals, which call goals) write their logs to the same window (the types are in section "5" of the [three_goals README](missions/three_goals/README.en.md) and section "6" of the [goals README](missions/goals/README.en.md)).
 
 To view an earlier log in the window later, run the following in PowerShell. `-NoStatus` hides the `[status]` (`[状態]`) lines.
 
@@ -357,7 +357,7 @@ The goal coordinates are not passed to the robot's rule; the robot searches by i
 
 Specification: [navigators/explore/README.en.md](navigators/explore/README.en.md), [diagrams](navigators/explore/ALGORITHM.md) (Japanese)
 
-Rules with several goals that must be touched in a fixed order (two_goals and three_goals) are separate tasks based on explore ([missions/](missions/), "8. How the program is organised").
+The robot rule for several goals that must be touched in a fixed order (goals; two_goals and three_goals only call goals) is in a separate task folder based on explore ([missions/](missions/), "8. How the program is organised").
 
 #### Results compared ("5" world, 2026-12-14)
 
@@ -499,10 +499,10 @@ ros2GoalNavigation/
 │   ├─ explore/           Searches without knowing the goal position and recognises the goal pole with the laser (README.md, ALGORITHM.md, navigator.py)
 │   └─ reactive/          Reactive, no map (README.md, ALGORITHM.md, navigator.py)
 ├─ missions/              Tasks managed separately from the rules above (each has its own version, CHANGELOG and TESTING)
-│   ├─ two_goals/         Touch G1, then G2 (searching without knowing the world or the goals)
-│   ├─ three_goals/       Touch the placed goals (up to 3) in the order G1 → G2 → G3, skipping missing ones. Records to logs/. ALGORITHM.md (diagrams)
-│   └─ goals/             Combines the tasks above. Number of goals, whether coordinates are passed, whether a map is built, and fences are chosen by options
-│                         (mission logs are kept in each mission's logs/)
+│   ├─ two_goals/         The task of touching G1, then G2. Since 3.0.0, run.sh and verify.sh only run goals with --count 2 --all-present
+│   ├─ three_goals/       The task of touching the placed goals (up to 3) in the order G1 → G2 → G3, skipping missing ones. Since 3.0.0, run.sh and verify.sh only run goals without adding any arguments of its own
+│   └─ goals/             The program for the tasks above (navigator.py, markers.py, referee.py). Number of goals, whether coordinates are passed, whether a map is built, and fences are chosen by options. ALGORITHM.md (diagrams)
+│                         (mission logs are kept in goals/logs/)
 ├─ robots/                Robot settings (one robot = one YAML: size, speed, topics). Default turtlebot3_burger. ugv_rover and mentorpi_m1 hold provisional values for real robots; mentorpi_m1_sim is the MentorPi M1 in Gazebo. README.md (how to run on a real robot)
 │   └─ mentorpi_m1/       The MentorPi M1 model for Gazebo (model.sdf, bridge.yaml, Hiwonder's official meshes)
 ├─ common/                Parts used by every rule
@@ -532,9 +532,9 @@ The dividing line is whether the goal rules (the task) are the same as before or
 
 | | scripts/ | missions/ |
 | :--- | :--- | :--- |
-| What goes there | Scripts for running things; at present only goal_demo.sh | One folder per task; at present two_goals, three_goals and goals (the combined task) |
+| What goes there | Scripts for running things; at present only goal_demo.sh | One folder per task; at present goals, and two_goals and three_goals, which call goals |
 | Task | Go to a single goal (the original task) | Different tasks, such as several goals touched in a fixed order |
-| Where the robot rule lives | Elsewhere (gridmap, explore and reactive in navigators/); goal_demo.sh just chooses one with `--nav` and runs it | Inside the task folder (its navigator.py) |
+| Where the robot rule lives | Elsewhere (gridmap, explore and reactive in navigators/); goal_demo.sh just chooses one with `--nav` and runs it | Inside the task folder (goals/navigator.py; two_goals and three_goals call goals) |
 | Version, change log and checks | Those of the whole repository (top-level VERSION, CHANGELOG, TESTING) | Separate for each task (VERSION, CHANGELOG, TESTING and README in the folder) |
 | Only in the task folder | Nothing | The referee (referee.py), the goal markers (markers.py), run.sh to start, verify.sh to test |
 | Logs | Top-level logs/ | logs/ inside the task folder |
@@ -671,7 +671,7 @@ These are the algorithms, common in robotics and computing, that the rules here 
 | 7. Obstacle avoidance by trying directions in turn | reactive | `control` in navigators/reactive/navigator.py |
 | 8. Frontier detection and connected components | explore, missions | `pick_frontier` in navigators/explore/navigator.py |
 | 9. Breadth-first search (BFS) | explore, missions | `pick_frontier` in navigators/explore/navigator.py |
-| 10. Scan segmentation (splitting at jumps in distance) | explore, missions | `detect_pole` in navigators/explore/navigator.py and missions/three_goals/navigator.py |
+| 10. Scan segmentation (splitting at jumps in distance) | explore, missions | `detect_pole` in navigators/explore/navigator.py and missions/goals/navigator.py |
 | 11. Grouping nearby observations and confirming after several | explore, missions | `add_candidate` in navigators/explore/navigator.py |
 
 #### 1. Dead reckoning
@@ -732,7 +732,7 @@ These are the algorithms, common in robotics and computing, that the rules here 
 - **In general**: the laser points are examined in order and split where the measured range changes sharply between neighbouring laser beams, separating individual objects (breakpoint detection, jump-distance segmentation). The width and shape of each object tell what it is (feature extraction).
 - **Here**:
   - **explore**: neighbouring beams whose distances differ by 6 cm or less belong to the same object. An object of 4 beams or fewer, with an apparent width of 9 cm or less and with the beams on both sides reaching at least 30 cm farther, is a pole candidate.
-  - **missions/three_goals**: with poles 10 cm apart, beams passing between the two front poles hit the pole behind, and the method of explore cannot tell them from poles. So a group of nearby objects is first found as one marker, and then split into individual poles at jumps in distance and counted.
+  - **missions/goals (three_goals)**: with poles 10 cm apart, beams passing between the two front poles hit the pole behind, and the method of explore cannot tell that rear pole apart as a separate pole. So a group of nearby objects is first found as one marker, and then split into individual poles at jumps in distance and counted.
 - **Difference from the usual approach**: shapes are not fitted to lines or circles (line fitting, circle fitting); only width and depth are used.
 
 #### 11. Grouping nearby observations and confirming after several (data association and confirmation)
@@ -925,7 +925,8 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/miss
 
 - **First example**: in the "5" world, with the placement of seed 1, touch G1 → G2 in order.
 - **Second example**: place G1 at (0.3, 2.1) and G2 at (0.7, −2.0). No log window is opened.
-- **Log**: kept in `C:\5garashi.com.programs\ros2GoalNavigation\missions\two_goals\logs\DATETIME.log`.
+- **Log**: kept in `C:\5garashi.com.programs\ros2GoalNavigation\missions\goals\logs\DATETIME.log` (since 3.0.0).
+- **What it does**: two_goals/run.sh only runs goals/run.sh with `--count 2 --all-present --time-limit 600`. If the same argument is given more than once, the last one takes precedence (for example `--time-limit 900`). The other options of goals (such as `--robot`) can also be given.
 
 ### Up to three goals (missions/three_goals/run.sh)
 
@@ -952,7 +953,8 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/miss
 - **Second example**: place G1 at (0.3, 2.1) and G3 at (0.5, −1.5), and no G2, to test whether the robot skips G2 and touches G1 → G3. No log window is opened.
 - **Third example**: run with no goals placed.
 - **Fourth example**: with the placement of seed 3, run with the forward speed limit at 0.40 m/s (twice the default). `--speed max` does the same (burger's `speed_limit`).
-- **Log**: kept in `C:\5garashi.com.programs\ros2GoalNavigation\missions\three_goals\logs\DATETIME.log`. The position every second is kept in a `.csv` file of the same name.
+- **Log**: kept in `C:\5garashi.com.programs\ros2GoalNavigation\missions\goals\logs\DATETIME.log` (since 3.0.0). The position every second is kept in a `.csv` file of the same name.
+- **What it does**: three_goals/run.sh only runs goals/run.sh without adding any arguments of its own (`--count` defaults to 3 in goals). The other options of goals (such as `--robot`) can also be given.
 
 ### Choose the number of goals, whether coordinates are passed, and how to move (missions/goals/run.sh)
 
@@ -1010,10 +1012,10 @@ OPTS="--count 2 --all-present --known" bash missions/goals/verify.sh --no-rviz f
 | :--- | :--- |
 | `tools/verify_sim.sh WORLD` | Starts the world and checks that the robot drives, messages arrive on /scan and RViz2 works. Without a world, `hexagon` |
 | `tools/verify_nav.sh --nav RULE WORLD SEED…` | Runs the rule once for each listed seed's goal and checks that it arrives. Without arguments, `--nav reactive pentagon 1 2 3` |
-| `missions/three_goals/verify.sh --no-rviz WORLD SEED…` | Runs three_goals once for each listed seed and checks the referee's verdict. `--no-rviz` opens neither RViz2 nor the log window. A leading `SPACING=0.10` changes the pole spacing. Without arguments, `five 1 2 3` |
+| `missions/three_goals/verify.sh --no-rviz WORLD SEED…` | Runs three_goals (calls the verify.sh of goals without adding any arguments of its own) once for each listed seed and checks the referee's verdict. `--no-rviz` opens neither RViz2 nor the log window. A leading `SPACING=0.10` changes the pole spacing. If omitted, it defaults to `five 1 2 3` (world five, seeds 1, 2 and 3) |
 | `missions/goals/verify.sh --no-rviz WORLD SEED…` | Checks goals the same way. A leading `OPTS="..."` passes the rule options (`--count`, `--known` and so on) |
 
 ---
 
 **Author**: 5garashi.com Design Office
-**Last updated**: 2026-12-16 JST
+**Last updated**: 2026-12-17 JST

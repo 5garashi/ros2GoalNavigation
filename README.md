@@ -3,7 +3,7 @@
   概要 / Description: ROS 2 でゴールを探して向かうロボットのルールを、WSL2 上の Gazebo シミュレーションで学ぶ環境の説明と使い方
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-13
-  版 / Version: 2.5.0
+  版 / Version: 3.0.0
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -12,7 +12,7 @@
 
 日本語 | [English](README.en.md)
 
-バージョン / Version: 2.5.0 ・ 変更の記録: [CHANGELOG.md](CHANGELOG.md)
+バージョン / Version: 3.0.0 ・ 変更の記録: [CHANGELOG.md](CHANGELOG.md)
 
 ROS 2（Robot Operating System 2、ロボットのプログラムを部品に分けてつなぐ仕組み）を、シミュレーションで学ぶための環境です。Windows 11 の WSL2（Windows Subsystem for Linux 2、Windows の中で Linux を動かす仕組み）の Ubuntu 24.04 に、ROS 2 Jazzy、ロボットのシミュレーター Gazebo Harmonic、TurtleBot3（小さな車輪のロボット）を入れて使います。
 
@@ -30,7 +30,7 @@ ROS 2（Robot Operating System 2、ロボットのプログラムを部品に分
 
 ### 3 つのゴールを順にタッチする（three_goals）
 
-[missions/three_goals](missions/three_goals/README.md) の課題です。G1（赤い棒 1 本）・G2（青い棒 2 本）・G3（黄の棒 3 本）を、ランダムな位置に置きます（置かないこともあります）。ロボットは、世界の配置もゴールの位置も知らない状態から、レーザーで棒の本数を見分けて、G1 → G2 → G3 の順にタッチします。順番より先に見つけたゴールは、位置を覚えておきます。
+[missions/three_goals](missions/three_goals/README.md) の課題です（3.0.0 から、プログラムは [missions/goals](missions/goals/README.md) にまとめ、three_goals/run.sh は goals を呼ぶだけです）。G1（赤い棒 1 本）・G2（青い棒 2 本）・G3（黄の棒 3 本）を、ランダムな位置に置きます（置かないこともあります）。ロボットは、世界の配置もゴールの位置も知らない状態から、レーザーで棒の本数を見分けて、G1 → G2 → G3 の順にタッチします。順番より先に見つけたゴールは、位置を覚えておきます。
 
 **Gazebo（シミュレーターの画面）**: 真上から見たところです。上の赤が G1、左の青が G2、右の黄が G3 です。ロボット（TurtleBot3）は、G1 にタッチしたところです。中の横棒のてっぺんに「5garashi.com」の刻印が見えます。
 
@@ -64,7 +64,7 @@ ROS 2（Robot Operating System 2、ロボットのプログラムを部品に分
 | 同じことを、柱を壁でつないだ「5」の世界で | 上の末尾に `--world five` | 8. |
 | 同じことを、別のルールで | 上の末尾に `--nav reactive`（省略時は `gridmap`） | 3.・8. |
 | ゴールの座標をロボットのルールに渡さずに、探させる | 上の末尾に `--world five --nav explore` | 8. |
-| 2 つのゴール（G1 → G2 の順にタッチ）を探させる（別に管理する区画） | `wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/missions/two_goals/run.sh` | [missions/two_goals](missions/two_goals/README.md) |
+| 2 つのゴール（G1 → G2 の順にタッチ）を探させる（goals を `--count 2 --all-present` で動かす） | `wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/missions/two_goals/run.sh` | [missions/two_goals](missions/two_goals/README.md) |
 | 3 つまでのゴール（置かないこともある。G1 → G2 → G3 の順にタッチし、無いものは飛ばす。ログを残す）を探させる | `wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/missions/three_goals/run.sh` | [missions/three_goals](missions/three_goals/README.md) |
 | ゴールの数（1〜3）・必ず置くか・ゴールの座標をロボットのルールに渡すか・地図を作るか（gridmap・reactive）を選んで走らせる（今までの課題をまとめた区画。塀で囲んだゴールは「行けない」と判断する） | `wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/missions/goals/run.sh --count 2 --all-present --known` | [missions/goals](missions/goals/README.md) |
 | キーボードで動かす（元の世界） | 3 つのターミナルで、Gazebo・teleop_keyboard・RViz2 を起動 | 1. |
@@ -271,7 +271,7 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/scri
 | `[時間切れ]`（`[timeout]`）・`[中断]`（`[abort]`） | 時間内に着けなかった、Ctrl+C で止めた | すべて |
 | `[結果]`（`[result]`）・`[終了]`（`[end]`） | かかった時間、走った距離、止まった位置。最後の行 | すべて |
 
-two_goals と three_goals も同じ窓にログを出します（種類は、それぞれの README）。
+missions（goals と、goals を呼ぶ two_goals・three_goals）も同じ窓にログを出します（種類は [three_goals の README](missions/three_goals/README.md) の「5.」と [goals の README](missions/goals/README.md) の「6.」）。
 
 前のログを後から窓で見るときは、PowerShell で次を実行します。`-NoStatus` を付けると `[状態]` の行を出しません。
 
@@ -357,7 +357,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File C:\5garashi.com.programs\ros
 
 仕様: [navigators/explore/README.md](navigators/explore/README.md)・[図解](navigators/explore/ALGORITHM.md)
 
-ゴールが複数あり、決まった順にタッチするルール（two_goals・three_goals）は、explore を元にした別の区画です（[missions/](missions/)、「8. プログラムの構成」）。
+ゴールが複数あり、決まった順にタッチするルール（goals。two_goals・three_goals は goals を呼ぶだけ）は、explore を元にした別の区画です（[missions/](missions/)、「8. プログラムの構成」）。
 
 #### 比べた結果（「5」の世界、2026-12-14）
 
@@ -497,10 +497,10 @@ ros2GoalNavigation/
 │   ├─ explore/           ゴールの位置も知らずに探し、レーザーでゴールの棒を見分ける（README.md・ALGORITHM.md（図解）・navigator.py）
 │   └─ reactive/          地図なしの反応型（README.md・ALGORITHM.md（図解）・navigator.py）
 ├─ missions/              今までのルールとは別に管理する課題（区画ごとに版・CHANGELOG・TESTING を持つ）
-│   ├─ two_goals/         G1 にタッチしてから G2 にタッチする（世界もゴールも知らずに探す）
-│   ├─ three_goals/       置かれたゴール（最大 3 つ）に G1 → G2 → G3 の順にタッチし、無いものは飛ばす。logs/ に記録。ALGORITHM.md（図解）
-│   └─ goals/             上の課題をまとめた区画。ゴールの数・座標を渡すか・地図を作るか・塀を引数で選ぶ
-│                         （missions のログは、それぞれの logs/ に残る）
+│   ├─ two_goals/         G1 にタッチしてから G2 にタッチする課題。run.sh・verify.sh は goals を --count 2 --all-present で動かすだけ（3.0.0 から）
+│   ├─ three_goals/       置かれたゴール（最大 3 つ）に G1 → G2 → G3 の順にタッチし、無いものは飛ばす課題。run.sh・verify.sh は goals に引数を足さずに動かすだけ（3.0.0 から）
+│   └─ goals/             上の課題のプログラム（navigator.py・markers.py・referee.py）。ゴールの数・座標を渡すか・地図を作るか・塀を引数で選ぶ。ALGORITHM.md（図解）
+│                         （missions のログは goals/logs/ に残る）
 ├─ robots/                ロボットの設定（1 台 = 1 つの YAML。大きさ・速さ・トピック）。省略時は turtlebot3_burger。ugv_rover・mentorpi_m1 は実物用の仮の値。mentorpi_m1_sim は Gazebo の MentorPi M1。README.md（実物で動かす手順）
 │   └─ mentorpi_m1/       Gazebo の MentorPi M1 のモデル（model.sdf・bridge.yaml・Hiwonder の公式の 3D データ）
 ├─ common/                どのルールでも使う部品
@@ -530,9 +530,9 @@ ros2GoalNavigation/
 
 | | scripts/ | missions/ |
 | :--- | :--- | :--- |
-| 何を置くか | 動かすためのスクリプト。いまは goal_demo.sh だけ | 課題ごとの区画。いまは two_goals・three_goals・goals（まとめた区画） |
+| 何を置くか | 動かすためのスクリプト。いまは goal_demo.sh だけ | 課題ごとの区画。いまは goals と、goals を呼ぶ two_goals・three_goals |
 | 課題 | 1 つのゴールへ向かう（今までの課題） | ゴールが複数あり、決まった順にタッチする、など今までと違う課題 |
-| ロボットのルールの置き場所 | 別の所（navigators/ の gridmap・explore・reactive）。goal_demo.sh は `--nav` で選んで動かすだけ | 区画の中（各区画の navigator.py） |
+| ロボットのルールの置き場所 | 別の所（navigators/ の gridmap・explore・reactive）。goal_demo.sh は `--nav` で選んで動かすだけ | 区画の中（goals/navigator.py。two_goals・three_goals は goals を呼ぶ） |
 | 版・変更の記録・確かめ方 | リポジトリ全体のもの（最上位の VERSION・CHANGELOG・TESTING） | 区画ごとに別に持つ（区画の中の VERSION・CHANGELOG・TESTING・README） |
 | 区画だけで持つもの | なし | 審判（referee.py）、ゴールの目印（markers.py）、起動の run.sh、試験の verify.sh |
 | ログ | 最上位の logs/ | 区画の中の logs/ |
@@ -669,7 +669,7 @@ ros2GoalNavigation/
 | 7. 向きを順に試す障害物回避 | reactive | navigators/reactive/navigator.py の `control` |
 | 8. フロンティアの検出と連結成分 | explore・missions | navigators/explore/navigator.py の `pick_frontier` |
 | 9. 幅優先探索（BFS） | explore・missions | navigators/explore/navigator.py の `pick_frontier` |
-| 10. スキャンの分割（距離の段差で区切る） | explore・missions | navigators/explore/navigator.py・missions/three_goals/navigator.py の `detect_pole` |
+| 10. スキャンの分割（距離の段差で区切る） | explore・missions | navigators/explore/navigator.py・missions/goals/navigator.py の `detect_pole` |
 | 11. 近い観測をまとめて、複数回で確定する | explore・missions | navigators/explore/navigator.py の `add_candidate` |
 
 #### 1. 推測航法（デッドレコニング、dead reckoning）
@@ -730,7 +730,7 @@ ros2GoalNavigation/
 - **一般的には**: レーザーの点を順に見て、となりの点との距離の差が大きい所で区切り、1 つ 1 つの物に分ける方法です（breakpoint detection、jump distance による分割）。分けた物の幅や形から、何の物かを見分けます（特徴の抽出）。
 - **このアプリでは**:
   - **explore**: となりの光との距離の差が 6 cm 以下なら同じ物とします。光の数が 4 本以下、見かけの幅が 9 cm 以下で、両どなりの光が 30 cm 以上奥まで抜けている物を、棒の候補とします。
-  - **missions/three_goals**: 棒の間が 10 cm だと、手前の 2 本の間を通った光が奥の棒に当たり、explore のやり方では棒と見分けられません。そこで、近くにまとまった物を 1 つの目印として見つけ、その中を距離の段差で 1 本ずつの棒に分けて数えます。
+  - **missions/goals（three_goals）**: 棒の間が 10 cm だと、手前の 2 本の間を通った光が奥の棒に当たり、explore のやり方では棒と見分けられません。そこで、近くにまとまった物を 1 つの目印として見つけ、その中を距離の段差で 1 本ずつの棒に分けて数えます。
 - **一般的なものとの違い**: 物の形を線や円に当てはめる（line fitting、circle fitting）ことはせず、幅と奥行きだけで見分けます。
 
 #### 11. 近い観測をまとめて、複数回で確定する（データの対応づけと確定）
@@ -923,7 +923,8 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/miss
 
 - **例の 1 行目**: 「5」の世界で、乱数の種 1 の配置で、G1 → G2 の順にタッチさせます。
 - **例の 2 行目**: G1 を (0.3, 2.1)、G2 を (0.7, −2.0) に置きます。ログの窓は開きません。
-- **ログ**: `C:\5garashi.com.programs\ros2GoalNavigation\missions\two_goals\logs\日時.log` に残ります。
+- **ログ**: `C:\5garashi.com.programs\ros2GoalNavigation\missions\goals\logs\日時.log` に残ります（3.0.0 から）。
+- **中身**: two_goals/run.sh は、goals/run.sh を `--count 2 --all-present --time-limit 600` で動かすだけです。同じ引数を後ろにも書くと、後ろのほうが優先です（例: `--time-limit 900`）。goals のほかの引数（`--robot` など）も付けられます。
 
 ### 3 つまでのゴール（missions/three_goals/run.sh）
 
@@ -950,7 +951,8 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/miss
 - **例の 2 行目**: G1 を (0.3, 2.1)、G3 を (0.5, −1.5) に置き、G2 は置きません。G2 を飛ばして G1 → G3 の順にタッチするかを試せます。ログの窓は開きません。
 - **例の 3 行目**: ゴールを 1 つも置かずに走らせます。
 - **例の 4 行目**: 種 3 の配置で、進む速さの上限を 0.40 m/s（省略時の 2 倍）にして走らせます。`--speed max` と書いても同じです（burger の `speed_limit`）。
-- **ログ**: `C:\5garashi.com.programs\ros2GoalNavigation\missions\three_goals\logs\日時.log` に残ります。1 秒ごとの位置は、同じ名前の `.csv` に残ります。
+- **ログ**: `C:\5garashi.com.programs\ros2GoalNavigation\missions\goals\logs\日時.log` に残ります（3.0.0 から）。1 秒ごとの位置は、同じ名前の `.csv` に残ります。
+- **中身**: three_goals/run.sh は、goals/run.sh に引数を足さずに動かすだけです（goals の `--count` の省略時は 3）。goals のほかの引数（`--robot` など）も付けられます。
 
 ### ゴールの数・座標を渡すか・動き方を選ぶ（missions/goals/run.sh）
 
@@ -1008,10 +1010,10 @@ OPTS="--count 2 --all-present --known" bash missions/goals/verify.sh --no-rviz f
 | :--- | :--- |
 | `tools/verify_sim.sh 世界` | 世界を起動し、ロボットが走ること、/scan が出ること、RViz2 が動くことを確かめる。世界を省くと `hexagon` |
 | `tools/verify_nav.sh --nav ルール 世界 種…` | ルールを、並べた乱数の種のゴールで 1 回ずつ走らせ、着いたかを確かめる。省くと `--nav reactive pentagon 1 2 3` |
-| `missions/three_goals/verify.sh --no-rviz 世界 種…` | three_goals を、並べた種で 1 回ずつ走らせ、審判の判定を確かめる。`--no-rviz` で RViz2 とログの窓を開かない。前に付けた `SPACING=0.10` で棒の間を変える。省くと `five 1 2 3` |
+| `missions/three_goals/verify.sh --no-rviz 世界 種…` | three_goals（goals の verify.sh を、引数を足さずに呼ぶ）を、並べた種で 1 回ずつ走らせ、審判の判定を確かめる。`--no-rviz` で RViz2 とログの窓を開かない。前に付けた `SPACING=0.10` で棒の間を変える。省くと `five 1 2 3`（世界 five、種 1・2・3） |
 | `missions/goals/verify.sh --no-rviz 世界 種…` | goals を同じように確かめる。前に付けた `OPTS="..."` で、ルールの引数（`--count`・`--known` など）を渡す |
 
 ---
 
 **作成者 / Author**: 5garashi.com設計事務所 / 5garashi.com Design Office
-**最終更新 / Last updated**: 2026-12-16 JST
+**最終更新 / Last updated**: 2026-12-17 JST

@@ -3,7 +3,7 @@
   概要 / Description: 3 つのゴールのルールの版ごとの変更 / Changes in each version
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-15
-  版 / Version: 1.4.0
+  版 / Version: 2.0.0
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -11,6 +11,12 @@
 # 変更の記録 / Changelog（missions/three_goals）
 
 この区画の版は、リポジトリ全体の版（最上位の VERSION）とは別に数えます。
+
+## 2.0.0 — 2026-12-17
+
+- プログラムを goals にまとめた（全体の 3.0.0）。run.sh と verify.sh は、goals に引数を足さずに呼ぶだけになった（goals は 1.4.0 を元にしているので、動きは同じ）。navigator.py・markers.py・referee.py は消し、ALGORITHM.md は goals へ移した。ログは missions/goals/logs/ に残る。`--robot` も選べる。
+  The program was merged into goals (repository 3.0.0). run.sh and verify.sh now only call goals without adding any arguments of its own (goals is based on 1.4.0, so the behaviour is the same). navigator.py, markers.py and referee.py were removed and ALGORITHM.md moved to goals. Logs are kept in missions/goals/logs/. `--robot` can also be chosen.
+
 
 ## 1.4.0 — 2026-12-17
 

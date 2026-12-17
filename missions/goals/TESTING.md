@@ -3,7 +3,7 @@
   概要 / Description: 統合したゴールのルールの確かめ方
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-16
-  版 / Version: 1.3.2
+  版 / Version: 1.6.0
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -50,6 +50,8 @@ OPTS="--count 3" bash missions/goals/verify.sh five g:-/2.31,-0.20/-0.64,-1.94  
 
 棒の見分け（navigator.py の `detect_pole`）を変えたときは、three_goals の TESTING.md のとおり、棒の間 0.10 m（`SPACING=0.10`）でも流します。
 
+全体の 3.0.0 から、two_goals と three_goals の verify.sh は、この verify.sh を呼ぶだけです。この区画の navigator.py を変えたときは、上の 9 通りに加えて、[three_goals の TESTING.md](../three_goals/TESTING.md) の最低限の 4 通り（three_goals/verify.sh）と、two_goals/verify.sh を 1 回流し、呼び出しの引数も確かめます。
+
 ## 3. 手で確かめること
 
 自動の確認では、画面の見た目と窓の動きは確かめられません。run.sh・RViz2 の表示・ログの書き方を変えたときは、PowerShell で `run.sh`（引数なし）と `run.sh --count 2 --all-present --known --fence 2` を実行し、次を見ます。
@@ -72,8 +74,9 @@ OPTS="--count 3" bash missions/goals/verify.sh five g:-/2.31,-0.20/-0.64,-1.94  
 | 2026-12-16 | 1.3.0 | 表示の言語: 種 3 を英語でと日本語で（verify.sh --no-rviz five 3） | 完了（G1 → G2 → G3、3 / 3）。結果の行 `Result (referee): done` で判定できた |
 | 2026-12-17 | 1.4.0 | 全域の判断を早めた後と、棒が隠れた目印の取り違えを直した後: OPTS="--count 3" verify.sh --no-rviz five で g:-/2.31,-0.20/-0.64,-1.94（G1 なし）・3 | 2 つとも完了。G1 なし: 57.2 秒に「G1 は無い」と判断（使う人の画面の 1.3.2 では 78.7 秒）、G2 → G3、113.6 秒。種 3: 109.3 秒。途中の試験で G1 なしの配置が 1 回不合格: G2 の 1 本が隠れて「G1」の候補ができ、30° 違う向きから 2 本と数えたのに G1 としてタッチした（審判: G2 に順番より先）。番号を外す処理と、本数が多い目印にタッチしない確かめを足して、流し直して完了 |
 | 2026-12-17 | 1.5.0 | `--speed`: ROBOT_SPEED=0.40 で OPTS="--count 3" verify.sh --no-rviz five 3 と OPTS="--count 2 --all-present --known --nav reactive" five 1 | 2 つとも完了（76.8 秒・29.3 秒） |
+| 2026-12-17 | 1.6.0 | two_goals・three_goals の verify.sh から呼んだ（記録は two_goals・three_goals の TESTING.md）。navigator.py は変えていない | three_goals 2 回と two_goals five 種 2 は完了。two_goals mod_five（`--speed max`）は未完了（位置のずれ。two_goals の TESTING.md） |
 
 ---
 
 **作成者 / Author**: 5garashi.com設計事務所 / 5garashi.com Design Office
-**最終更新 / Last updated**: 2026-12-16 JST
+**最終更新 / Last updated**: 2026-12-17 JST

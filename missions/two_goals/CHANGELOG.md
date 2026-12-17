@@ -3,7 +3,7 @@
   概要 / Description: 2 つのゴールのルールの版ごとの変更 / Changes in each version
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-15
-  版 / Version: 1.3.0
+  版 / Version: 2.0.0
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -11,6 +11,12 @@
 # 変更の記録 / Changelog（missions/two_goals）
 
 この区画の版は、リポジトリ全体の版（最上位の VERSION）とは別に数えます。
+
+## 2.0.0 — 2026-12-17
+
+- プログラムを goals にまとめた（全体の 3.0.0）。run.sh と verify.sh は、goals を `--count 2 --all-present --time-limit 600` で呼ぶだけになった。navigator.py・markers.py・referee.py は消した。棒の見分けとタッチの前の確かめは、goals と同じになった（目印の棒の本数を数え、別の向きからも数える）。ログは missions/goals/logs/ に、goals の形で残る。`--robot` も選べる。
+  The program was merged into goals (repository 3.0.0). run.sh and verify.sh now only call goals with `--count 2 --all-present --time-limit 600`. navigator.py, markers.py and referee.py were removed. Goal identification and the pre-touch check now work the same way as in goals (counting the poles of each marker, and counting them again from another direction). Logs are kept in missions/goals/logs/ in the goals format. `--robot` can also be chosen.
+
 
 ## 1.3.0 — 2026-12-17
 

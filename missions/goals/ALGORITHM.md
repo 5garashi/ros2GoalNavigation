@@ -1,18 +1,20 @@
 <!--
-  ファイル名 / File: missions/three_goals/ALGORITHM.md
-  概要 / Description: 3 つのゴールのルール (置かれたゴールに G1→G2→G3 の順にタッチし、無いものは飛ばす) のアルゴリズムの図解
+  ファイル名 / File: missions/goals/ALGORITHM.md
+  概要 / Description: 統合したゴールのルール (goals) の、地図を作って探す動き (--nav gridmap、座標を渡さない) のアルゴリズムの図解。three_goals から移した
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-15
-  版 / Version: 1.3.0
+  版 / Version: 1.6.0
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
 
-# three_goals のアルゴリズム（図解）
+# goals のアルゴリズム（図解）
 
-3 つのゴールのルール（[navigator.py](navigator.py)）が、どのゴールが置かれたかも、その位置も知らない状態から、どうやってゴールを見分け、順にタッチし、無いゴールを飛ばし、止まるかを、図で説明します。決まりと使い方は [README.md](README.md) にあります。
+統合したゴールのルール（[navigator.py](navigator.py)）の省略時の動き（`--nav gridmap`、座標を渡さない。three_goals と two_goals もこの動き）が、どのゴールが置かれたかも、その位置も知らない状態から、どうやってゴールを見分け、順にタッチし、無いゴールを飛ばし、止まるかを、図で説明します。決まりと使い方は [README.md](README.md) にあります。座標を渡すとき（`--known`）、地図を作らないとき（`--nav reactive`）、塀で囲むとき（`--fence`）の違いは、README の「3.」「4.」にあります。
 
-地図の書き方、道の計画（A*）、境目（まだ見ていない所）の選び方、細い棒の見つけ方は、[explore の図解](../../navigators/explore/ALGORITHM.md) と [gridmap の図解](../../navigators/gridmap/ALGORITHM.md) と同じです。ここでは、three_goals で足した所を説明します。
+この図解は、three_goals 1.4.0 の図解（three_goals の版 1.3.0）を、全体の 3.0.0 で goals へ移したものです。図の中の「three_goals」は、goals の省略時の動きと読み替えてください。
+
+地図の書き方、道の計画（A*）、境目（まだ見ていない所）の選び方、細い棒の見つけ方は、[explore の図解](../../navigators/explore/ALGORITHM.md) と [gridmap の図解](../../navigators/gridmap/ALGORITHM.md) と同じです。ここでは、three_goals（goals の土台）で足した所を説明します。
 
 図は Mermaid で書いています。VS Code の Markdown のプレビューと GitHub で、図として表示されます（VS Code で図にならないときは、Mermaid を表示する拡張機能を入れます）。
 
@@ -265,7 +267,7 @@ sequenceDiagram
     cand->>log: [見直し] G2 と思っていた目印は G3 でした
 ```
 
-試験では、G3 を置いた 3 回とも、この順で 5.5〜13.4 秒のうちに G3 に直りました（[TESTING.md](TESTING.md)）。
+試験では、G3 を置いた 3 回とも、この順で 5.5〜13.4 秒のうちに G3 に直りました（[three_goals の TESTING.md](../three_goals/TESTING.md)）。
 
 ## 6. 順番がまだのゴールに近づかない
 
@@ -350,7 +352,7 @@ flowchart LR
     nav -->|1 秒ごとの位置| F2[logs/日時.csv]
 ```
 
-- 1 行は「時刻　経過秒（シミュレーション時間）　[種類] 内容」です。種類は [README.md](README.md) の「5. ログ」の表のとおりです。
+- 1 行は「時刻　経過秒（シミュレーション時間）　[種類] 内容」です。種類は [three_goals の README.md](../three_goals/README.md) の「5. ログ」の表と、[README.md](README.md) の「6. ログ」の表のとおりです。
 - 審判は Gazebo の通信の流れの中で、ロボットのルールとは別に動きます。両方から同時に書いても行が混ざらないよう、1 行ずつ鍵（ロック）をかけて書きます。
 - 何が起きたかを後で追えるよう、`[結果]` には、ゴールごとに「本当の位置・見つけた位置とその差・ロボットの判断・審判の判定」を並べます。ロボットの判断が本当の配置と違うときは「判断が本当の配置と違う」と書き添えます。
 
@@ -375,8 +377,8 @@ classDiagram
         detect_pole() 細い棒を見つける
         pick_frontier() 境目を選ぶ
     }
-    class ThreeGoalNavigator {
-        missions/three_goals
+    class GoalsNavigator {
+        missions/goals
         detect_pole() 目印をまとめて見つけ、棒に分ける
         sort_hits() 棒を目印にまとめる
         classify() 番号を決める
@@ -398,15 +400,15 @@ classDiagram
     }
     BaseNavigator <|-- GridNavigator
     GridNavigator <|-- ExploreNavigator
-    ExploreNavigator <|-- ThreeGoalNavigator
-    ThreeGoalNavigator o-- Cand
-    ThreeGoalNavigator --> RunLog
+    ExploreNavigator <|-- GoalsNavigator
+    GoalsNavigator o-- Cand
+    GoalsNavigator --> RunLog
     Referee --> RunLog
 ```
 
-ThreeGoalNavigator は explore を受け継ぎ、次を差し替えています。
+GoalsNavigator は explore を受け継ぎ、次を差し替えています。
 
-| 差し替えたもの | explore では | three_goals では |
+| 差し替えたもの | explore では | goals（three_goals）では |
 | :--- | :--- | :--- |
 | `detect_pole()` | 両どなりが奥に抜けた細い物を、1 本ずつ棒にする | 近くにまとまった物を目印の候補にし、中を棒に分ける（4.2。1.1.0） |
 | `add_candidate()` | 棒の候補にすぐまとめる | このスキャンの棒として、ためておく（`sort_hits()` で目印にまとめる） |

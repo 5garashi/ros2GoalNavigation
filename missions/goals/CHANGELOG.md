@@ -3,7 +3,7 @@
   概要 / Description: 統合したゴールのルールの版ごとの変更 / Changes in each version
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-16
-  版 / Version: 1.5.0
+  版 / Version: 1.6.0
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -11,6 +11,12 @@
 # 変更の記録 / Changelog（missions/goals）
 
 この区画の版は、リポジトリ全体の版（最上位の VERSION）とは別に数えます。
+
+## 1.6.0 — 2026-12-17
+
+- two_goals と three_goals のプログラムを、この区画にまとめた（全体の 3.0.0）。two_goals・three_goals の run.sh と verify.sh は、この区画のものを呼ぶ。three_goals の図解（ALGORITHM.md）を移し、goals の省略時の動きの図解とした。navigator.py は変えていない。
+  The programs of two_goals and three_goals were merged into this folder (repository 3.0.0). The run.sh and verify.sh of two_goals and three_goals call the ones in this folder. The three_goals diagrams (ALGORITHM.md) moved here as the diagrams of the default behaviour of goals. navigator.py was not changed.
+
 
 ## 1.5.0 — 2026-12-17
 

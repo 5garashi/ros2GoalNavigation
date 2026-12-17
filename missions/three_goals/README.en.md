@@ -3,7 +3,7 @@
   Description: English edition: rules, specification, usage and log of the three-goal task (touch the placed goals in the order G1 → G2 → G3)
   Author: 5garashi.com Design Office
   Created: 2026-12-16
-  Version: 1.4.0
+  Version: 2.0.0
   License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -12,7 +12,7 @@
 
 [日本語](README.md) | English
 
-Version: 1.4.0 · Changes: [CHANGELOG.md](CHANGELOG.md) · Testing: [TESTING.md](TESTING.md) (Japanese) · Diagrams: [ALGORITHM.md](ALGORITHM.md) (Japanese)
+Version: 2.0.0 · Changes: [CHANGELOG.md](CHANGELOG.md) · Testing: [TESTING.md](TESTING.md) (Japanese) · Diagrams: [goals/ALGORITHM.md](../goals/ALGORITHM.md) (Japanese)
 
 There are up to three goals, G1, G2 and G3, and **some may not be placed**. The robot knows neither the building layout (positions of walls and pillars), nor which goals exist, nor where they are. It drives while searching, and **the task is complete when it has touched the placed goals in the order G1 → G2 → G3**. A goal not found after checking the whole area is skipped. If there are no goals at all, it stops after checking the whole area.
 
@@ -25,7 +25,7 @@ There are up to three goals, G1, G2 and G3, and **some may not be placed**. The 
 
 The only thing it knows in advance about the building is the start point (`spawn` in world.yaml). The wall and pillar positions in world.yaml are used only to build the world in Gazebo and to place the goals away from walls; they are not passed to the robot's rule. The goal positions are also chosen by the program, which places markers in Gazebo, but they are not passed to the robot's rule (they are used only by the referee and the display).
 
-This task folder (`missions/three_goals/`) is a separate task based on [the two-goal task](../two_goals/README.en.md) (two_goals), with its version, change log and checks managed inside this folder. two_goals is kept as it is. Mapping, path planning and searching use parts of the original software (`navigators/explore`, `navigators/gridmap`, `common/`), which are loaded but not changed.
+Since 2.0.0 (repository 3.0.0), the three_goals program has been merged into [goals](../goals/README.en.md) (goals is three_goals 1.4.0 with options added). [run.sh](run.sh) only runs goals without adding any arguments of its own (`--count` defaults to 3 in goals); the rules, the way it moves and the log are the same as in 1.4.0. The diagrams have moved to [goals/ALGORITHM.md](../goals/ALGORITHM.md).
 
 ## 1. Rules
 
@@ -38,7 +38,7 @@ This task folder (`missions/three_goals/`) is a separate task based on [the two-
 | Touch | The robot's centre comes within 0.15 m of the goal centre (inside the circle on the floor) |
 | Order | Touch the placed goals in the order G1 → G2 → G3, skipping goals not placed. Touching out of turn does not count |
 | Complete | All placed goals have been touched in order. If no goals are placed, the task is complete when the robot judges that there are none and stops |
-| Judging | The referee ([referee.py](referee.py)) uses the ground-truth positions in Gazebo to decide whether a goal was touched, independently of the robot's own judgement |
+| Judging | The referee ([referee.py](../goals/referee.py)) uses the ground-truth positions in Gazebo to decide whether a goal was touched, independently of the robot's own judgement |
 | Time | Time-out if not finished within 900 s (simulation time) |
 
 ## 2. What the robot knows and does not know
@@ -50,7 +50,7 @@ This task folder (`missions/three_goals/`) is a separate task based on [the two-
 | What the goals look like | Yes | One thin pole is G1, two are G2, three are G3 |
 | Building layout (positions and shapes of the outer wall, inner walls and pillars) | Not in advance; learns it while driving | The same grid map as gridmap |
 | Its current position | Estimated by the robot | Dead reckoning, using odometry from `/odom` and IMU data from `/imu` |
-| Positions of goals found | Remembered | A goal found before its turn is remembered, and when its turn comes the robot heads there without searching again |
+| Positions of goals found | Remembered | A goal found before its turn has its position remembered, and when its turn comes the robot heads there without searching again |
 | Whether it touched | Determined by the robot | Considers a goal touched when its estimated distance to the goal position it found is less than 0.06 m (aiming inside the referee's 0.15 m) |
 | The referee's verdict | No | The referee's result is not told to the robot |
 
@@ -97,7 +97,7 @@ stateDiagram-v2
 - **Decide it is a goal**: when the largest number has been seen 5 times for one pole, or 3 times or more for two or three poles, and there are almost no wall cells in the ring 20–30 cm from the centre (it is not a wall end), it is decided to be G1, G2 or G3.
 - **Revise**: overlapping poles can make it count too few poles (for example, one pole of G3 may be hidden so that it looks like two poles). If it later sees more poles, it corrects the goal number assigned to the marker ("見直し", revise, in the log). If it had already touched the corrected marker, that touch is cancelled, and the search order goes back to that goal so it is searched for again ("取り消し", cancel, in the log). A candidate seen within 0.5 m of a marker with more poles, and having fewer poles itself, is taken as that marker seen with fewer poles because one is hidden, and is not used; any goal number previously assigned to it is cleared, and that goal is searched for again (1.3.0). A marker counted as having more poles than the goal has is not touched (1.3.0).
 - **Check before touching**: for G1 and G2 it touches only after seeing the marker from within 1.0 m and from directions at least 30° apart. If the viewing directions are not yet far enough apart, it moves along an arc around the marker by 45° at 0.45 m from it and looks again ("確認", check, in the log). In 1.0.3, the pole behind could be missed at close range and this alone sometimes did not prevent confusion; in the tests after the pole detection was changed in 1.1.0, no confusion has occurred.
-For the details in diagrams, open [ALGORITHM.md](ALGORITHM.md) (Japanese).
+For the details in diagrams, open [goals/ALGORITHM.md](../goals/ALGORITHM.md) (Japanese).
 
 - **Goals to be visited later**: their positions are remembered, and until their turn comes, paths are planned treating the area within 0.40 m of them as impassable (touching early would not count, so the robot keeps away).
 
@@ -116,6 +116,10 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/miss
 | `--none` | Place no goals at all |
 | `--no-viewer` | Do not open the log window |
 | `--spacing LENGTH` | Spacing of the poles of G2 and G3 (centre to centre, m), 0.10–0.25, default 0.20 |
+| `--speed SPEED`, `--speed max` | Forward speed limit [m/s] |
+| `--robot NAME` | Robot placed in Gazebo (`turtlebot3_burger`, `mentorpi_m1_sim`). Available since 2.0.0 |
+
+The other options of goals (`--time-limit` and so on) can also be given. They are described in [section "5. Usage" of the goals README](../goals/README.en.md).
 
 Example: `run.sh --g2 -0.69 1.99 --g3 1.13 -2.22` places G2 and G3 but not G1.
 
@@ -125,7 +129,7 @@ RViz2 shows the map the robot built, the planned path, circles for the placed go
 
 ## 5. Log
 
-Each run creates two files in `logs/` in this folder (not in git), named after the start date and time (for example `20261215-034012_seed3.log`).
+Each run creates two files in `missions/goals/logs/` (in `logs/` in this folder up to 1.x; not in git), named after the start date and time (for example `20261215-034012_seed3.log`).
 
 | File | Contents |
 | :--- | :--- |
@@ -164,33 +168,24 @@ Before running, run.sh opens a window called "ロボットのログ" (robot log)
 Reading without the `[status]` (`[状態]`) lines shows just the events.
 
 ```bash
-grep -Ev '\[(status|状態)\]' /mnt/c/5garashi.com.programs/ros2GoalNavigation/missions/three_goals/logs/DATETIME.log
+grep -Ev '\[(status|状態)\]' /mnt/c/5garashi.com.programs/ros2GoalNavigation/missions/goals/logs/DATETIME.log
 ```
 
 ## 6. Files
 
-| File | Purpose |
+| File | Meaning |
 | :--- | :--- |
-| [ALGORITHM.md](ALGORITHM.md) | Algorithm diagrams, in Japanese (state transitions, sequence diagram, flowchart, grouping poles, deciding and revising numbers, judging the whole area checked, log, class diagram, main values, actual runs) |
-| [navigator.py](navigator.py) | The robot rule, the log and the entry point (choosing goals, placing markers, running the referee, writing the result) |
-| [referee.py](referee.py) | The referee. Judges touches on the placed goals, in order, with the true positions in Gazebo (gz-transport `/world/default/dynamic_pose/info`) |
-| [markers.py](markers.py) | Places and removes the G1 (one red pole), G2 (two blue poles) and G3 (three yellow poles) markers in Gazebo |
-| [run.sh](run.sh) | Restarts the world and RViz2, opens the log window and runs (one command) |
-| [verify.sh](verify.sh) | Runs with fixed seeds or placements one after another and checks the referee's verdicts |
-| `logs/` | Records of runs (not in git) |
-| [TESTING.md](TESTING.md), [CHANGELOG.md](CHANGELOG.md), `VERSION` | Testing, change log, and this task's version |
+| [run.sh](run.sh) | Runs the run.sh of goals without adding any arguments of its own |
+| [verify.sh](verify.sh) | Runs the verify.sh of goals without adding any arguments of its own |
+| [TESTING.md](TESTING.md), [CHANGELOG.md](CHANGELOG.md), `VERSION` | How it is checked, the change log, the version of this folder |
 
-## 7. Reused components (from the original software)
+The 1.x program (navigator.py, markers.py, referee.py) was removed in 2.0.0. The earlier version can be seen at the git tag v2.5.0.
 
-| Part | How it is used |
-| :--- | :--- |
-| `ExploreNavigator` in `navigators/explore/navigator.py` | Inherited. Its pole recognition (`detect_pole`) and frontier choice (`pick_frontier`) are used as they are |
-| `navigators/gridmap/navigator.py` | Used through explore: map, A* path planning, path following, and the rule for clearing and rebuilding the map |
-| `common/nav_base.py`, `common/world_spec.py` | Position estimation, velocity commands, loading the world parameters (building layout and start point), choosing goals |
+## 7. Reused components
 
-When these parts change, also run this task's [verify.sh](verify.sh) to check that nothing is broken.
+The program of [goals](../goals/README.en.md) is used as it is (its components are listed in section "8" of the goals README).
 
 ---
 
 **Author**: 5garashi.com Design Office
-**Last updated**: 2026-12-16 JST
+**Last updated**: 2026-12-17 JST

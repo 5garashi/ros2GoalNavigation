@@ -3,12 +3,22 @@
   概要 / Description: ros2GoalNavigation の版ごとの変更 / Changes in each version
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-13
-  版 / Version: 2.5.0
+  版 / Version: 3.0.0
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
 
 # 変更の記録 / Changelog
+
+## 3.0.0 — 2026-12-17
+
+- two_goals と three_goals のプログラムを goals にまとめた（two_goals 2.0.0・three_goals 2.0.0・goals 1.6.0）。two_goals と three_goals の run.sh・verify.sh は、goals を呼ぶだけになった（two_goals は `--count 2 --all-present --time-limit 600`、three_goals は引数を足さない）。いつものコマンドは、そのまま使える。2 つの navigator.py・markers.py・referee.py は消した（前の版は v2.5.0 のタグにある）。ログは missions/goals/logs/ に残る。three_goals の図解（ALGORITHM.md）は goals へ移した。
+  The programs of two_goals and three_goals were merged into goals (two_goals 2.0.0, three_goals 2.0.0, goals 1.6.0). The run.sh and verify.sh of two_goals and three_goals now only call goals (two_goals with `--count 2 --all-present --time-limit 600`, three_goals without adding any arguments of its own), so the usual commands still work. Their navigator.py, markers.py and referee.py were removed (the earlier version is at the v2.5.0 tag). Logs are kept in missions/goals/logs/. The three_goals diagrams (ALGORITHM.md) moved to goals.
+- two_goals の課題も、goals と同じく、目印の棒の本数を数えて見分け、タッチの前に別の向きからも数えて確かめるようになった。two_goals と three_goals でも `--robot` を選べるようになった。
+  The two_goals task now also tells the goals apart by counting the poles of each marker and counts them again from another direction before touching, as goals does. `--robot` can now also be chosen for two_goals and three_goals.
+- 変える前の作り（互換でない点）: two_goals のログの形が goals の形になった（`[状態]` の行など）。ログの置き場所が two_goals/logs・three_goals/logs から goals/logs に変わった。two_goals の verify.sh は、`g:X1,Y1,X2,Y2` を goals の形 `g:X1,Y1/X2,Y2` に直して渡す。
+  Incompatible changes: the two_goals log now has the goals format (`[status]` lines and so on). Logs moved from two_goals/logs and three_goals/logs to goals/logs. The two_goals verify.sh converts a `g:X1,Y1,X2,Y2` layout to the goals form `g:X1,Y1/X2,Y2` before passing it on.
+
 
 ## 2.5.0 — 2026-12-17
 

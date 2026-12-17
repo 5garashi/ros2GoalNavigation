@@ -70,7 +70,7 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/scri
 ```
 
 - 使える世界は pentagon と five です（hexagon は TurtleBot3 の元の起動のファイルなので、burger だけ）。
-- two_goals と three_goals は、TurtleBot3 burger だけで動かします（goals で同じ課題を選べます）。
+- two_goals と three_goals も、3.0.0 から goals を呼ぶので、`--robot` でロボットを選べます。
 - Ubuntu の中で世界だけを起動するときは、`ROBOT_PROFILE=mentorpi_m1_sim ros2 launch .../worlds/five/launch.py` です。
 
 ## 3. 実物で動かす形
@@ -160,4 +160,4 @@ python3 missions/goals/navigator.py --robot mentorpi_m1 --world room --count 1 -
 ---
 
 **作成者 / Author**: 5garashi.com設計事務所 / 5garashi.com Design Office
-**最終更新 / Last updated**: 2026-12-16 JST
+**最終更新 / Last updated**: 2026-12-17 JST

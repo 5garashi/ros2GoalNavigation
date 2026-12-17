@@ -3,7 +3,7 @@
   概要 / Description: 統合したゴールのルール (ゴールの数・置き方・座標を渡すか・動き方を選ぶ) の決まり・仕様・使い方
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-16
-  版 / Version: 1.5.0
+  版 / Version: 1.6.0
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -12,7 +12,7 @@
 
 日本語 | [English](README.en.md)
 
-バージョン / Version: 1.5.0 ・ 変更の記録: [CHANGELOG.md](CHANGELOG.md) ・ 確かめ方: [TESTING.md](TESTING.md)
+バージョン / Version: 1.6.0 ・ 変更の記録: [CHANGELOG.md](CHANGELOG.md) ・ 確かめ方: [TESTING.md](TESTING.md) ・ 図解: [ALGORITHM.md](ALGORITHM.md)
 
 1 つのゴールへ向かう課題（navigators/ の gridmap・explore）と、複数のゴールに順にタッチする課題（[two_goals](../two_goals/README.md)・[three_goals](../three_goals/README.md)）を、1 つのプログラムにまとめた区画です。three_goals を土台にしています。次の 4 つをパラメーターで選びます。
 
@@ -25,14 +25,14 @@
 
 ほかに、塀でゴールを囲む（`--fence`）、棒を置かない（`--no-pole`）、地図なしで探すときの歩き回り方（`--wander`）と見切りの時間（`--give-up`）を選べます。
 
-two_goals・three_goals・navigators/ は、そのまま残しています。この区画は、それらの部品（`navigators/explore`・`navigators/gridmap`・`navigators/reactive`・`common/`）を読み込んで使い、それらのファイルは変えません。
+全体の 3.0.0 から、two_goals と three_goals のプログラムは、この区画にまとめました。two_goals・three_goals の run.sh と verify.sh は、この区画のものを、下の表の引数で動かすだけです（課題の説明は、それぞれの README に残しています）。navigators/ は、そのまま残しています。この区画は、その部品（`navigators/explore`・`navigators/gridmap`・`navigators/reactive`・`common/`）を読み込んで使い、それらのファイルは変えません。
 
 ## 1. 今までのルールとの対応
 
 | 今までのルール | この区画での引数 |
 | :--- | :--- |
-| three_goals | （引数なし。`--count 3` が省略時） |
-| two_goals | `--count 2 --all-present --time-limit 600` |
+| three_goals（three_goals/run.sh） | （引数なし。`--count 3` が省略時） |
+| two_goals（two_goals/run.sh） | `--count 2 --all-present --time-limit 600` |
 | explore（1 つのゴールを探す） | `--count 1 --all-present` |
 | gridmap（ゴールの座標を渡して向かう） | `--count 1 --all-present --known` |
 | reactive（ゴールの座標を渡して、地図なしで向かう） | `--count 1 --all-present --known --nav reactive` |
@@ -160,7 +160,8 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/miss
 
 | ファイル | 内容 |
 | :--- | :--- |
-| [navigator.py](navigator.py) | ロボットのルール（three_goals の navigator.py を元に、引数と、座標・塀・地図なしの動き方を足した） |
+| [ALGORITHM.md](ALGORITHM.md) | 省略時の動き（`--nav gridmap`、座標を渡さない）の図解（three_goals から移した） |
+| [navigator.py](navigator.py) | ロボットのルール（three_goals 1.4.0 の navigator.py を元に、引数と、座標・塀・地図なしの動き方を足した） |
 | [markers.py](markers.py) | ゴールの目印と塀を Gazebo に置く・消す |
 | [referee.py](referee.py) | 審判。塀で囲まれたゴールは、タッチしなくてよいゴールとして扱う |
 | [run.sh](run.sh) | 世界と RViz2 を起動し直して、1 つのコマンドで走らせる |
@@ -178,4 +179,4 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/miss
 ---
 
 **作成者 / Author**: 5garashi.com設計事務所 / 5garashi.com Design Office
-**最終更新 / Last updated**: 2026-12-16 JST
+**最終更新 / Last updated**: 2026-12-17 JST

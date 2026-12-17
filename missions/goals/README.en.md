@@ -3,7 +3,7 @@
   Description: English edition: rules, specification and usage of the combined goal task (choose the number of goals, how they are placed, whether coordinates are passed, and how to move)
   Author: 5garashi.com Design Office
   Created: 2026-12-16
-  Version: 1.5.0
+  Version: 1.6.0
   License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -12,7 +12,7 @@
 
 [日本語](README.md) | English
 
-Version: 1.5.0 · Changes: [CHANGELOG.md](CHANGELOG.md) · Testing: [TESTING.md](TESTING.md) (Japanese)
+Version: 1.6.0 · Changes: [CHANGELOG.md](CHANGELOG.md) · Testing: [TESTING.md](TESTING.md) (Japanese) · Diagrams: [ALGORITHM.md](ALGORITHM.md) (Japanese)
 
 This program combines single-goal navigation (gridmap and explore in navigators/) with multi-goal navigation, in which the robot touches several goals in order ([two_goals](../two_goals/README.en.md), [three_goals](../three_goals/README.en.md)). It is built on three_goals. These four things are chosen with parameters:
 
@@ -25,14 +25,14 @@ This program combines single-goal navigation (gridmap and explore in navigators/
 
 You can also surround goals with fences (`--fence`), leave out the poles (`--no-pole`), and choose how the robot wanders when searching without a map (`--wander`) and when it gives up (`--give-up`).
 
-two_goals, three_goals and navigators/ are kept as they are. This folder loads and uses their parts (`navigators/explore`, `navigators/gridmap`, `navigators/reactive`, `common/`) without changing those files.
+Since repository 3.0.0, the programs of two_goals and three_goals have been merged into this folder. The run.sh and verify.sh of two_goals and three_goals only run the ones in this folder with the options in the table below (the task descriptions remain in their READMEs). navigators/ is kept as it is. This folder loads and uses the components in `navigators/explore`, `navigators/gridmap`, `navigators/reactive` and `common/`, without changing those files.
 
 ## 1. How it maps to the earlier tasks
 
 | Earlier task | Options in this folder |
 | :--- | :--- |
-| three_goals | (no options; `--count 3` is the default) |
-| two_goals | `--count 2 --all-present --time-limit 600` |
+| three_goals (three_goals/run.sh) | (no options; `--count 3` is the default) |
+| two_goals (two_goals/run.sh) | `--count 2 --all-present --time-limit 600` |
 | explore (search for one goal) | `--count 1 --all-present` |
 | gridmap (head for the goal with its coordinates passed) | `--count 1 --all-present --known` |
 | reactive (head for the goal with its coordinates passed, without a map) | `--count 1 --all-present --known --nav reactive` |
@@ -160,7 +160,8 @@ The log is kept as `logs/DATETIME.log` and the position every second as `logs/DA
 
 | File | Contents |
 | :--- | :--- |
-| [navigator.py](navigator.py) | The robot rule (three_goals' navigator.py plus the options and the behaviour for coordinates, fences and no map) |
+| [ALGORITHM.md](ALGORITHM.md) | Diagrams of the default behaviour (`--nav gridmap`, no coordinates passed), in Japanese (moved from three_goals) |
+| [navigator.py](navigator.py) | The robot rule (three_goals 1.4.0's navigator.py plus the options, and the behaviour for passed coordinates, fences and running without a map) |
 | [markers.py](markers.py) | Places and removes goal markers and fences in Gazebo |
 | [referee.py](referee.py) | The referee. A fenced goal is treated as one that need not be touched |
 | [run.sh](run.sh) | Restarts the world and RViz2 and runs with one command |
@@ -178,4 +179,4 @@ The log is kept as `logs/DATETIME.log` and the position every second as `logs/DA
 ---
 
 **Author**: 5garashi.com Design Office
-**Last updated**: 2026-12-16 JST
+**Last updated**: 2026-12-17 JST
