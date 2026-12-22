@@ -3,7 +3,7 @@
   概要 / Description: 統合したゴールのルールの確かめ方
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-16
-  版 / Version: 1.8.0
+  版 / Version: 1.9.0
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -48,7 +48,7 @@ OPTS="--count 3" bash missions/goals/verify.sh five g:-/2.31,-0.20/-0.64,-1.94  
 | 8 | `--count 1 --all-present --nav reactive --wander wall --give-up 200` | 地図なしで、壁に沿って進んで G1 を見つけてタッチする |
 | 9 | `--count 1 --all-present --known --nav reactive --fence 1 --give-up 120` | 120 秒で `[到達不能] G1` と判断し、`[停止]` |
 
-棒の見分け（navigator.py の `detect_pole`）を変えたときは、three_goals の TESTING.md のとおり、棒の間 0.10 m（`SPACING=0.10`）でも流します。
+棒の見分け（navigator.py の `detect_pole`）を変えたときは、three_goals の TESTING.md のとおり、棒の間 0.10 m（`SPACING=0.10`）でも流します。実物の目印に L 字の柱を使うので、`POLE_SHAPE=l25`（または使う形）でも流します（1.9.0）。
 
 全体の 3.0.0 から、two_goals と three_goals の verify.sh は、この verify.sh を呼ぶだけです。この区画の navigator.py を変えたときは、上の 9 通りに加えて、[three_goals の TESTING.md](../three_goals/TESTING.md) の最低限の 4 通り（three_goals/verify.sh）と、two_goals/verify.sh を 1 回流し、呼び出しの引数も確かめます。
 
@@ -77,6 +77,7 @@ OPTS="--count 3" bash missions/goals/verify.sh five g:-/2.31,-0.20/-0.64,-1.94  
 | 2026-12-17 | 1.6.0 | two_goals・three_goals の verify.sh から呼んだ（記録は two_goals・three_goals の TESTING.md）。navigator.py は変えていない | three_goals 2 回と two_goals five 種 2 は完了。two_goals mod_five（`--speed max`）は未完了（位置のずれ。two_goals の TESTING.md） |
 | 2026-12-17 | 1.7.0 | 目印の位置の推定を、新しい観測ほど重く見るようにした後: two_goals・three_goals の verify.sh から 7 回（記録は全体の TESTING.md の 3.1.0）、goals five 種 3（`--speed max`） | 7 回とも完了 |
 | 2026-12-23 | 1.8.0 | 実物のタッチの距離（ロボットの半径 + 0.12 m）を足した後: 設定ごとの距離を読み込んで確かめた。Gazebo で最低限の 9 通り、three_goals/verify.sh five 3 8 g:-/-0.69,1.99/1.13,-2.22 none、two_goals/verify.sh five 1（通信を分けて） | 距離は mentorpi_m1 0.26 m・ugv_rover 0.30 m（実物）、Gazebo の設定は 0.06 m のまま。14 回とも完了（9 通り: 106.8・20.4・45.4・90.4・75.1・47.0・174.7・72.0・120.1 秒。three_goals: 108.0・114.9 秒ほか。two_goals 69.8 秒）。実物のロボットでは、まだ確かめていない |
+| 2026-12-23 | 1.9.0 | 棒の形（`POLE_SHAPE`）を足した後: MentorPi M1 の Gazebo（ROBOT_PROFILE=mentorpi_m1_sim）で verify.sh --no-rviz five 3 8 g:0.26,-1.63/1.98,0.36/-1.60,1.92 を、l25・l30・round × 棒の間 0.10・0.12 の 6 組、計 18 回（通信を分けて） | 18 回とも完了。かかった時間は形によらずほぼ同じ（種 3 は 136〜139 秒、種 8 は 117〜124 秒、取り違えの配置は 94〜95 秒）。見つけた位置と本当の位置の差は、L 字 0.01〜0.11 m、円柱 0.02〜0.11 m。本数の見直し（G2 と思った目印が G3）は L 字で 1〜3 回、円柱で 0〜1 回で、どれもタッチの前に直った。「別の G1 の候補」の注意が L 字で 3 回（円柱 0 回）出たが、どれも目印から離れた所で、先に見つけた G1 を使い、結果に響かなかった（原因は未確認）。実物の LiDAR の雑音は Gazebo に無いので、実物では確かめていない |
 
 ---
 

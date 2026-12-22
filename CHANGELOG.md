@@ -3,12 +3,18 @@
   概要 / Description: ros2GoalNavigation の版ごとの変更 / Changes in each version
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-13
-  版 / Version: 3.2.0
+  版 / Version: 3.3.0
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
 
 # 変更の記録 / Changelog
+
+## 3.3.0 — 2026-12-23
+
+- goals: Gazebo の棒の形を、試験のために L 字の柱にできるようにした（環境変数 `POLE_SHAPE=l25`・`l30`、goals 1.9.0）。MentorPi M1 の Gazebo で、脚 25・30 mm の L 字の柱でも、棒の間 10・12 cm で 18 回とも完了した。
+  goals: the poles in Gazebo can be made L-shaped angles for tests (environment variable `POLE_SHAPE=l25` or `l30`; goals 1.9.0). With the MentorPi M1 in Gazebo, L-shaped poles with 25 and 30 mm legs at 10 and 12 cm spacing completed all 18 runs.
+
 
 ## 3.2.0 — 2026-12-23
 

@@ -123,6 +123,7 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/miss
 | `--speed SPEED` | Forward speed limit [m/s] (0.05 up to the profile's `speed_limit`, 0.40 for burger and MentorPi M1 in Gazebo; on a real robot, up to the profile's `max_speed`). `--speed max` uses that upper limit. Below 0.20 m/s, timeouts such as the unreachable-frontier timeout are stretched in proportion. The environment variable `ROBOT_SPEED` does the same | `max_speed` in the robot profile (burger 0.20, MentorPi M1 0.15) |
 | `--no-viewer` | Do not open the log window | Opens |
 | `--robot NAME` | The robot placed in Gazebo: `turtlebot3_burger` or `mentorpi_m1_sim` (Hiwonder MentorPi M1, [robots/mentorpi_m1](../../robots/mentorpi_m1/README.en.md)) | `turtlebot3_burger` |
+| Environment variable `POLE_SHAPE` | Shape of the poles in Gazebo (for tests): `round` is a 3 cm cylinder; `l25` and `l30` are L-shaped angles with 25 or 30 mm legs, 2 mm thick (each at a random orientation, the same for the same layout). Used to try shapes for the real markers (1.9.0) | `round` |
 
 On a real robot, run navigator.py directly instead of run.sh ("3. Real-robot mode" in [robots/README.en.md](../../robots/README.en.md)).
 

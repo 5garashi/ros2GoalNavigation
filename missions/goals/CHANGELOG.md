@@ -3,7 +3,7 @@
   概要 / Description: 統合したゴールのルールの版ごとの変更 / Changes in each version
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-16
-  版 / Version: 1.8.0
+  版 / Version: 1.9.0
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -11,6 +11,12 @@
 # 変更の記録 / Changelog（missions/goals）
 
 この区画の版は、リポジトリ全体の版（最上位の VERSION）とは別に数えます。
+
+## 1.9.0 — 2026-12-23
+
+- Gazebo の棒の形を、試験のために変えられるようにした（環境変数 `POLE_SHAPE`: `round`・`l25`・`l30`。省略時は今までどおり円柱）。`l25`・`l30` は脚 25・30 mm、厚さ 2 mm の L 字の柱で、向きは 1 本ずつランダム。実物の目印を 3D プリンターで刷りやすい L 字にしても見分けられるかを確かめるため。全体の 3.3.0。
+  The shape of the poles in Gazebo can now be changed for tests (environment variable `POLE_SHAPE`: `round`, `l25` or `l30`; the default is the cylinder, as before). `l25` and `l30` are L-shaped angles with 25 or 30 mm legs, 2 mm thick, each at a random orientation. This checks whether real markers made as easy-to-print L-shaped angles are still recognised. Repository 3.3.0.
+
 
 ## 1.8.0 — 2026-12-23
 

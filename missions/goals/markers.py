@@ -12,12 +12,17 @@ G3: a yellow disk and THREE yellow poles on an equilateral triangle (side SPACIN
 With poles=False only the disk is placed (the lidar cannot see the floor, so the
 robot can only use the coordinates passed to it).
 The markers have only visuals (no collision); the lidar still sees the poles.
+The environment variable POLE_SHAPE=l25 or l30 makes each pole an L-shaped angle
+(legs 25 or 30 mm, 2 mm thick) instead of a cylinder, at a random orientation, to test
+whether a pole of that shape is still detected (default: round).
 
 A fence is a ring of FENCE_SEGMENTS boxes of radius FENCE_R around a goal. It has
 collisions (the robot cannot pass) and is FENCE_H high, above the lidar plane
 (0.171 m on the burger), so the robot cannot see the poles inside it.
 """
 import math
+import os
+import random
 import subprocess
 
 from i18n import tr
@@ -27,6 +32,11 @@ FENCE_NAMES = {1: 'goal_fence_g1', 2: 'goal_fence_g2', 3: 'goal_fence_g3'}
 POLE_R = 0.015      # 棒の半径 [m]
 POLE_H = 0.5        # 棒の高さ [m]
 SPACING = 0.20      # となりの棒との間 (中心から中心) [m]
+# 棒の形 (試験用): round = 円柱、l25・l30 = 脚 25・30 mm、厚さ 2 mm の L 字の柱 (向きはランダム)
+POLE_SHAPE = os.environ.get('POLE_SHAPE', 'round').lower()
+if POLE_SHAPE not in ('round', 'l25', 'l30'):
+    raise SystemExit(tr(f'POLE_SHAPE は round・l25・l30 のどれかです: {POLE_SHAPE}', f'POLE_SHAPE must be round, l25 or l30: {POLE_SHAPE}'))
+L_T = 0.002         # L 字の柱の厚さ [m]
 DISK_R = 0.15       # 床の円の半径 (審判がタッチとみなす距離と同じ) [m]
 COLORS = {1: '0.9 0 0 1', 2: '0.1 0.3 0.9 1', 3: '0.95 0.8 0 1'}
 RGB = {1: (0.9, 0.0, 0.0), 2: (0.1, 0.3, 0.9), 3: (0.95, 0.8, 0.0)}
@@ -51,6 +61,26 @@ def _visual(name, x, y, z, radius, length, color):
     return (f'<visual name="{name}"><pose>{x:.3f} {y:.3f} {z:.3f} 0 0 0</pose><geometry><cylinder>'
             f'<radius>{radius}</radius><length>{length}</length></cylinder></geometry><material>'
             f'<ambient>{color}</ambient><diffuse>{color}</diffuse></material></visual>')
+
+
+def _vbox(name, x, y, yaw, sx, sy, sz, color):
+    """A box with a visual only (the lidar sees it; the robot does not collide)."""
+    return (f'<visual name="{name}"><pose>{x:.4f} {y:.4f} {sz / 2:.3f} 0 0 {yaw:.4f}</pose><geometry><box>'
+            f'<size>{sx:.4f} {sy:.4f} {sz:.3f}</size></box></geometry><material>'
+            f'<ambient>{color}</ambient><diffuse>{color}</diffuse></material></visual>')
+
+
+def _pole(name, x, y, color, rng):
+    """One pole at (x, y): a cylinder, or an L-shaped angle whose bounding square is centred on (x, y)."""
+    if POLE_SHAPE == 'round':
+        return [_visual(name, x, y, POLE_H / 2, POLE_R, POLE_H, color)]
+    a = 0.025 if POLE_SHAPE == 'l25' else 0.030
+    phi = rng.uniform(0, 2 * math.pi)
+    c, s = math.cos(phi), math.sin(phi)
+    parts = []
+    for i, (lx, ly, sx, sy) in enumerate([(0.0, -a / 2 + L_T / 2, a, L_T), (-a / 2 + L_T / 2, 0.0, L_T, a)]):
+        parts.append(_vbox(f'{name}_{i}', x + lx * c - ly * s, y + lx * s + ly * c, phi, sx, sy, POLE_H, color))
+    return parts
 
 
 def _box(name, x, y, yaw, sx, sy, sz, color):
@@ -91,8 +121,9 @@ def spawn(goals, angles, with_poles=True):
         c = COLORS[k]
         vis = [_visual('disk', 0, 0, 0.005, DISK_R, 0.01, c)]
         if with_poles:
+            rng = random.Random(f'{k} {g[0]:.3f} {g[1]:.3f}')       # L 字の向き: 配置が同じなら同じ
             for i, p in enumerate(poles(k, (0.0, 0.0), angles.get(k, 0.0))):
-                vis.append(_visual(f'pole_{i}', p[0], p[1], POLE_H / 2, POLE_R, POLE_H, c))
+                vis += _pole(f'pole_{i}', p[0], p[1], c, rng)
         ok = _spawn(NAMES[k], g, vis) and ok
     return ok
 
