@@ -3,23 +3,29 @@
   概要 / Description: ros2GoalNavigation の版ごとの変更 / Changes in each version
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-13
-  版 / Version: 3.3.0
+  版 / Version: 3.3.1
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
 
 # 変更の記録 / Changelog
 
+## 3.3.1 — 2026-12-23
+
+- goals: Gazebo の棒の形に `POLE_SHAPE=l18`（脚 18 mm の L 字の柱、実物の目印 goalMarker の形）を足した（goals 1.9.1）。脚 25 mm 以上は、斜めから見ると 1 本の奥行きが上限を超える向きがある。MentorPi M1 の Gazebo で、棒の間 10・12 cm の 6 回とも完了した。
+  goals: added `POLE_SHAPE=l18` (L-shaped poles with 18 mm legs, the shape of the real markers (goalMarker)) for the poles in Gazebo (goals 1.9.1). With legs of 25 mm or more, there are oblique viewing directions in which the depth of a single pole exceeds the limit. With the MentorPi M1 in Gazebo, all 6 runs with pole spacings of 10 and 12 cm completed.
+
+
 ## 3.3.0 — 2026-12-23
 
 - goals: Gazebo の棒の形を、試験のために L 字の柱にできるようにした（環境変数 `POLE_SHAPE=l25`・`l30`、goals 1.9.0）。MentorPi M1 の Gazebo で、脚 25・30 mm の L 字の柱でも、棒の間 10・12 cm で 18 回とも完了した。
-  goals: the poles in Gazebo can be made L-shaped angles for tests (environment variable `POLE_SHAPE=l25` or `l30`; goals 1.9.0). With the MentorPi M1 in Gazebo, L-shaped poles with 25 and 30 mm legs at 10 and 12 cm spacing completed all 18 runs.
+  goals: the poles in Gazebo can be made L-shaped for tests (environment variable `POLE_SHAPE=l25` or `l30`; goals 1.9.0). With the MentorPi M1 in Gazebo, all 18 runs with L-shaped poles with 25 and 30 mm legs, at pole spacings of 10 and 12 cm, completed.
 
 
 ## 3.2.0 — 2026-12-23
 
 - goals（two_goals・three_goals も）: 実物のロボットでは、ゴールの中心から「ロボットの半径 + 0.12 m」（MentorPi M1 で 0.26 m）の手前で止まり、タッチとする（goals 1.8.0）。実物の棒と目印の台にぶつからないため。Gazebo では変わらない。
-  goals (including two_goals and three_goals): on a real robot, the robot stops "robot radius + 0.12 m" (0.26 m for the MentorPi M1) from the goal centre and counts that as a touch (goals 1.8.0), so that it does not hit the real poles and marker base. Nothing changes in Gazebo.
+  goals (including two_goals and three_goals): on a real robot, the robot stops short of the goal centre, at less than "robot radius + 0.12 m" (0.26 m for the MentorPi M1) from it, and counts that as a touch (goals 1.8.0), so that it does not hit the real poles and marker base. Nothing changes in Gazebo.
 
 
 ## 3.1.0 — 2026-12-17

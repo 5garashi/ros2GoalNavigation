@@ -3,7 +3,7 @@
   概要 / Description: 統合したゴールのルール (goals) の、地図を作って探す動き (--nav gridmap、座標を渡さない) のアルゴリズムの図解。three_goals から移した
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-15
-  版 / Version: 1.9.0
+  版 / Version: 1.9.1
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->

@@ -149,7 +149,7 @@ python3 missions/goals/navigator.py --robot mentorpi_m1 --world room --count 1 -
 
 - Ctrl+C stops it at any time; on stopping, the rule sends a zero-velocity command. To be safe, stay where you can switch the robot off at once.
 - Make the goal pole taller than the LiDAR (`lidar_height`). A pole 3 cm in diameter can be hard to detect at a distance; a diameter of about 5 cm is more reliable.
-- On a real robot, the robot does not drive to the goal centre: it stops "robot radius + 0.12 m" from the centre and counts that as a touch, so that it does not hit the poles and base (missions/goals 1.8.0). Keep the marker base 180 mm or less in diameter.
+- On a real robot, the robot does not drive to the goal centre: it stops short of the goal centre, at less than "robot radius + 0.12 m" from it, and counts that as a touch, so that it does not hit the poles and base (missions/goals 1.8.0). Keep the marker base 180 mm or less in diameter.
 - To see the robot's map and laser in RViz2 on the PC, give the PC and the robot the same `ROS_DOMAIN_ID`. The PC runs Jazzy and the robot Humble, so if they do not connect, check the robot's log (its terminal).
 
 ## 5. Adding a new robot

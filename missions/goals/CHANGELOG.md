@@ -3,7 +3,7 @@
   概要 / Description: 統合したゴールのルールの版ごとの変更 / Changes in each version
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-16
-  版 / Version: 1.9.0
+  版 / Version: 1.9.1
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -12,16 +12,22 @@
 
 この区画の版は、リポジトリ全体の版（最上位の VERSION）とは別に数えます。
 
+## 1.9.1 — 2026-12-23
+
+- Gazebo の棒の形に `POLE_SHAPE=l18`（脚 18 mm の L 字の柱）を足した。実物の目印（goalMarker）の形。脚 25 mm 以上の L 字の柱は、2 本の脚の先を結ぶ向きから見ると、1 本の奥行きが上限 3 cm を超える（脚 25 mm で 33.7 mm、360° のうち 50°）ため、18 mm（最大 23.9 mm）にした。全体の 3.3.1。
+  Added `POLE_SHAPE=l18` (an L-shaped pole with 18 mm legs) for the poles in Gazebo; this is the shape of the real markers (goalMarker). Viewed along the line joining the tips of the two legs, an L-shaped pole with legs of 25 mm or more exceeds the 3 cm depth limit for a single pole (33.7 mm for 25 mm legs, over a 50° range out of 360°), so 18 mm legs (at most 23.9 mm) were chosen. Repository 3.3.1.
+
+
 ## 1.9.0 — 2026-12-23
 
 - Gazebo の棒の形を、試験のために変えられるようにした（環境変数 `POLE_SHAPE`: `round`・`l25`・`l30`。省略時は今までどおり円柱）。`l25`・`l30` は脚 25・30 mm、厚さ 2 mm の L 字の柱で、向きは 1 本ずつランダム。実物の目印を 3D プリンターで刷りやすい L 字にしても見分けられるかを確かめるため。全体の 3.3.0。
-  The shape of the poles in Gazebo can now be changed for tests (environment variable `POLE_SHAPE`: `round`, `l25` or `l30`; the default is the cylinder, as before). `l25` and `l30` are L-shaped angles with 25 or 30 mm legs, 2 mm thick, each at a random orientation. This checks whether real markers made as easy-to-print L-shaped angles are still recognised. Repository 3.3.0.
+  The shape of the poles in Gazebo can now be changed for tests (environment variable `POLE_SHAPE`: `round`, `l25` or `l30`; the default is the cylinder, as before). `l25` and `l30` are L-shaped poles (angle sections) with 25 or 30 mm legs, 2 mm thick, each at a random orientation. This checks whether the poles can still be detected when the real markers are made with L-shaped poles, which are easy to 3D-print. Repository 3.3.0.
 
 
 ## 1.8.0 — 2026-12-23
 
 - 実物のロボットでは、ゴールの中心まで行かず、手前で止まった所をタッチとするようにした。距離は「ロボットの半径 + 目印の台の半径の上限 0.09 m + 0.03 m」（MentorPi M1 で 0.26 m。`MARKER_BASE_R`・`TOUCH_MARGIN`）で、ログの `[配置]` に出る。Gazebo の目印は見た目だけでぶつからないが、実物の棒と台は本物なので、中心（0.06 m 未満）まで行くとぶつかる。Gazebo では変わらない（0.06 m）。全体の 3.2.0。
-  On a real robot, the robot no longer drives to the goal centre: it stops short and counts that as a touch. The distance is "robot radius + upper limit of the marker base radius 0.09 m + 0.03 m" (0.26 m for the MentorPi M1; `MARKER_BASE_R`, `TOUCH_MARGIN`) and is shown in `[setup]` in the log. The Gazebo markers are visual only, but real poles and bases are solid, so driving to the centre (under 0.06 m) would hit them. Nothing changes in Gazebo (0.06 m). Repository 3.2.0.
+  On a real robot, the robot no longer drives to the goal centre: it stops short and counts that as a touch. The touch distance is "robot radius + upper limit of the marker base radius 0.09 m + 0.03 m" (0.26 m for the MentorPi M1; `MARKER_BASE_R`, `TOUCH_MARGIN`) and is shown in `[setup]` in the log. The Gazebo markers are visual only, but real poles and bases are solid, so driving to within less than 0.06 m of the centre would hit them. In Gazebo, the distance remains 0.06 m. Repository 3.2.0.
 
 
 ## 1.7.0 — 2026-12-17

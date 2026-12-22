@@ -3,7 +3,7 @@
   概要 / Description: 統合したゴールのルール (ゴールの数・置き方・座標を渡すか・動き方を選ぶ) の決まり・仕様・使い方
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-16
-  版 / Version: 1.9.0
+  版 / Version: 1.9.1
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -123,7 +123,7 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/miss
 | `--speed m/s` | 進む速さの上限 [m/s]（0.05 から設定の `speed_limit` まで。Gazebo の burger と MentorPi M1 では 0.40、実物は設定の `max_speed` まで）。`--speed max` で、その上限にする。0.20 m/s より遅くすると、着けないとあきらめるまでの時間などを、速さに反比例して伸ばす。環境変数 `ROBOT_SPEED` でも同じ | ロボットの設定の `max_speed`（burger 0.20、MentorPi M1 0.15） |
 | `--no-viewer` | ログを見る窓を開かない | 開く |
 | `--robot 名前` | Gazebo に置くロボット。`turtlebot3_burger` か `mentorpi_m1_sim`（Hiwonder MentorPi M1、[robots/mentorpi_m1](../../robots/mentorpi_m1/README.md)） | `turtlebot3_burger` |
-| 環境変数 `POLE_SHAPE` | Gazebo の棒の形（試験用）。`round` は太さ 3 cm の円柱、`l25`・`l30` は脚 25・30 mm、厚さ 2 mm の L 字の柱（向きは 1 本ずつランダム。配置が同じなら同じ向き）。実物の目印の形を検討するときに使う（1.9.0） | `round` |
+| 環境変数 `POLE_SHAPE` | Gazebo の棒の形（試験用）。`round` は太さ 3 cm の円柱、`l18`・`l25`・`l30` は脚 18・25・30 mm、厚さ 2 mm の L 字の柱（向きは 1 本ずつランダム。配置が同じなら同じ向き）。実物の目印（goalMarker）は `l18`。脚 25 mm 以上は、斜めから見た奥行きが 1 本の棒の上限 3 cm を超える向きがある（1.9.0、`l18` は 1.9.1） | `round` |
 
 実物のロボットで動かすときは、run.sh を使わず、navigator.py を直接動かします（[robots/README.md](../../robots/README.md) の「3. 実物で動かす形」）。
 

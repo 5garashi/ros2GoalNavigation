@@ -79,7 +79,7 @@ The only thing it knows in advance about the building is the start point (`spawn
 
 1. If the right number of poles for that goal is seen 5 times (3 times for G2 and G3) near the given coordinates (within 0.30 m), the robot uses the position of the poles it saw, and writes `[pole]` (`[棒]`) to the log.
 2. If not, it uses the given coordinates as they are (always so with `--no-pole`).
-3. When the robot's estimated position comes within 0.06 m of the position used, it considers the goal touched (on a real robot, within "robot radius + 0.12 m" of the goal centre; see "real robot" below). `[touch]` in the log says whether it judged "by the pole position" or "by the given coordinates".
+3. When the robot's estimated position comes to less than 0.06 m from the position used, it judges that the goal has been touched (on a real robot, when it comes to less than "robot radius + 0.12 m" from the goal centre; see the real-robot notes below). `[touch]` in the log says whether it judged "by the pole position" or "by the given coordinates".
 
 Why it uses the poles: when heading for a pole it can see, both the pole position and the robot position are expressed in coordinates with the same dead-reckoning drift, so the drift cancels out. When it heads only for coordinates it has been given, only the robot position drifts, so the longer it drives, the farther it ends up from the true position. For the drift to cancel out, the pole position has to come from observations that include the current drift. So newer observations of a pole count for more (the first 10 observations are averaged; after that, each new observation is blended in with a weight of 1/10; since 1.7.0). Even for a pole seen many times earlier, looking at it again up close makes its estimated position follow the drift.
 
@@ -123,7 +123,7 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/miss
 | `--speed SPEED` | Forward speed limit [m/s] (0.05 up to the profile's `speed_limit`, 0.40 for burger and MentorPi M1 in Gazebo; on a real robot, up to the profile's `max_speed`). `--speed max` uses that upper limit. Below 0.20 m/s, timeouts such as the unreachable-frontier timeout are stretched in proportion. The environment variable `ROBOT_SPEED` does the same | `max_speed` in the robot profile (burger 0.20, MentorPi M1 0.15) |
 | `--no-viewer` | Do not open the log window | Opens |
 | `--robot NAME` | The robot placed in Gazebo: `turtlebot3_burger` or `mentorpi_m1_sim` (Hiwonder MentorPi M1, [robots/mentorpi_m1](../../robots/mentorpi_m1/README.en.md)) | `turtlebot3_burger` |
-| Environment variable `POLE_SHAPE` | Shape of the poles in Gazebo (for tests): `round` is a 3 cm cylinder; `l25` and `l30` are L-shaped angles with 25 or 30 mm legs, 2 mm thick (each at a random orientation, the same for the same layout). Used to try shapes for the real markers (1.9.0) | `round` |
+| Environment variable `POLE_SHAPE` | Shape of the poles in Gazebo (for tests): `round` is a cylinder 3 cm in diameter; `l18`, `l25` and `l30` are L-shaped poles with 18, 25 or 30 mm legs, 2 mm thick (each pole is given a random orientation, which is reproduced when the same layout is used). The real markers (goalMarker) use `l18`. With legs of 25 mm or more, there are oblique viewing directions in which the depth of a single pole exceeds the 3 cm limit (1.9.0; `l18` from 1.9.1) | `round` |
 
 On a real robot, run navigator.py directly instead of run.sh ("3. Real-robot mode" in [robots/README.en.md](../../robots/README.en.md)).
 
@@ -132,7 +132,7 @@ python3 missions/goals/navigator.py --robot mentorpi_m1 --world room --count 1 -
 ```
 
 - The Gazebo markers, fences and referee are not used. The goal positions appear in `[setup]` (`[配置]`) in the log as "○ m forward and ○ m left of the start point"; a person places the poles (and fences) and then presses Enter (`--no-wait` skips the wait).
-- The real poles and base are solid, so the robot does not drive to the goal centre. It stops where it comes within "robot radius + upper limit of the marker base radius 0.09 m + 0.03 m" of the centre (0.26 m for the MentorPi M1) and counts that as a touch (1.8.0). Keep the marker base 180 mm or less in diameter. The distance is shown in `[setup]` in the log.
+- The real poles and base are solid, so the robot does not drive to the goal centre. It stops when it comes to less than "robot radius + the upper limit of the marker base radius, 0.09 m, + 0.03 m" from the centre (0.26 m for the MentorPi M1), and counts that as a touch (1.8.0). Keep the marker base 180 mm or less in diameter. The distance is shown in `[setup]` in the log.
 - The result is reported as "結果（ロボットの判断）" (result, the robot's own judgement). A person checks whether it really touched.
 - On a real robot, use the options in the table above, with these differences: choose the robot with `--robot`, `--world` is required, and `--no-wait` is also available (`--no-viewer` belongs to run.sh and is not used). Set `--spacing` to match the spacing of the G2 and G3 poles you place.
 
