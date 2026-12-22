@@ -3,7 +3,7 @@
   概要 / Description: 統合したゴールのルールの版ごとの変更 / Changes in each version
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-16
-  版 / Version: 1.7.0
+  版 / Version: 1.8.0
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -11,6 +11,12 @@
 # 変更の記録 / Changelog（missions/goals）
 
 この区画の版は、リポジトリ全体の版（最上位の VERSION）とは別に数えます。
+
+## 1.8.0 — 2026-12-23
+
+- 実物のロボットでは、ゴールの中心まで行かず、手前で止まった所をタッチとするようにした。距離は「ロボットの半径 + 目印の台の半径の上限 0.09 m + 0.03 m」（MentorPi M1 で 0.26 m。`MARKER_BASE_R`・`TOUCH_MARGIN`）で、ログの `[配置]` に出る。Gazebo の目印は見た目だけでぶつからないが、実物の棒と台は本物なので、中心（0.06 m 未満）まで行くとぶつかる。Gazebo では変わらない（0.06 m）。全体の 3.2.0。
+  On a real robot, the robot no longer drives to the goal centre: it stops short and counts that as a touch. The distance is "robot radius + upper limit of the marker base radius 0.09 m + 0.03 m" (0.26 m for the MentorPi M1; `MARKER_BASE_R`, `TOUCH_MARGIN`) and is shown in `[setup]` in the log. The Gazebo markers are visual only, but real poles and bases are solid, so driving to the centre (under 0.06 m) would hit them. Nothing changes in Gazebo (0.06 m). Repository 3.2.0.
+
 
 ## 1.7.0 — 2026-12-17
 

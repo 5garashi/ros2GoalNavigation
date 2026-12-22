@@ -3,7 +3,7 @@
   概要 / Description: 統合したゴールのルールの確かめ方
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-16
-  版 / Version: 1.7.0
+  版 / Version: 1.8.0
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -76,6 +76,7 @@ OPTS="--count 3" bash missions/goals/verify.sh five g:-/2.31,-0.20/-0.64,-1.94  
 | 2026-12-17 | 1.5.0 | `--speed`: ROBOT_SPEED=0.40 で OPTS="--count 3" verify.sh --no-rviz five 3 と OPTS="--count 2 --all-present --known --nav reactive" five 1 | 2 つとも完了（76.8 秒・29.3 秒） |
 | 2026-12-17 | 1.6.0 | two_goals・three_goals の verify.sh から呼んだ（記録は two_goals・three_goals の TESTING.md）。navigator.py は変えていない | three_goals 2 回と two_goals five 種 2 は完了。two_goals mod_five（`--speed max`）は未完了（位置のずれ。two_goals の TESTING.md） |
 | 2026-12-17 | 1.7.0 | 目印の位置の推定を、新しい観測ほど重く見るようにした後: two_goals・three_goals の verify.sh から 7 回（記録は全体の TESTING.md の 3.1.0）、goals five 種 3（`--speed max`） | 7 回とも完了 |
+| 2026-12-23 | 1.8.0 | 実物のタッチの距離（ロボットの半径 + 0.12 m）を足した後: 設定ごとの距離を読み込んで確かめた。Gazebo で最低限の 9 通り、three_goals/verify.sh five 3 8 g:-/-0.69,1.99/1.13,-2.22 none、two_goals/verify.sh five 1（通信を分けて） | 距離は mentorpi_m1 0.26 m・ugv_rover 0.30 m（実物）、Gazebo の設定は 0.06 m のまま。14 回とも完了（9 通り: 106.8・20.4・45.4・90.4・75.1・47.0・174.7・72.0・120.1 秒。three_goals: 108.0・114.9 秒ほか。two_goals 69.8 秒）。実物のロボットでは、まだ確かめていない |
 
 ---
 

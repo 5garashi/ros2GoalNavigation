@@ -3,12 +3,18 @@
   概要 / Description: ros2GoalNavigation の版ごとの変更 / Changes in each version
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-13
-  版 / Version: 3.0.0
+  版 / Version: 3.2.0
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
 
 # 変更の記録 / Changelog
+
+## 3.2.0 — 2026-12-23
+
+- goals（two_goals・three_goals も）: 実物のロボットでは、ゴールの中心から「ロボットの半径 + 0.12 m」（MentorPi M1 で 0.26 m）の手前で止まり、タッチとする（goals 1.8.0）。実物の棒と目印の台にぶつからないため。Gazebo では変わらない。
+  goals (including two_goals and three_goals): on a real robot, the robot stops "robot radius + 0.12 m" (0.26 m for the MentorPi M1) from the goal centre and counts that as a touch (goals 1.8.0), so that it does not hit the real poles and marker base. Nothing changes in Gazebo.
+
 
 ## 3.1.0 — 2026-12-17
 

@@ -106,7 +106,11 @@ OBS_KEEP = 10               # 目印の位置は、新しい観測ほど重く�
 SAME_KIND_R = 0.5           # 同じ種類の候補がこの距離以内に 2 つあれば、同じゴール [m]
 R_GOAL = 0.20               # 目指すゴールのまわりの、壁にしない範囲 [m] (塀の内側 0.275 m より内側)
 KEEP_OUT = 0.40             # 順番がまだのゴールのまわりのこの範囲に入らない [m]
-TOUCH_ROBOT = 0.06          # ロボットが「タッチした」と判断する距離 (審判の 0.15 m より内側を狙う) [m]
+MARKER_BASE_R = 0.09        # 実物: 目印の台の半径の上限 (A1 mini で刷れる直径 180 mm 以下) [m]
+TOUCH_MARGIN = 0.03         # 実物: ロボットの体と目印の台の間に残す距離 [m]
+# ロボットが「タッチした」と判断する距離 [m]。Gazebo: 審判の 0.15 m より内側を狙う (目印は見た目だけで、ぶつからない)。
+# 実物: 棒と台は本物なので、中心まで行くとぶつかる。体 (半径) が台に触れない手前で止まった所をタッチとする (1.8.0)
+TOUCH_ROBOT = ROBOT_R + MARKER_BASE_R + TOUCH_MARGIN if nav_base.REAL else 0.06
 TOUCH_PAUSE = 1.0           # タッチしたら、この秒数止まる [s]
 REFINE_R = 0.30             # --known: 渡した座標からこの距離以内に、その本数の棒が見えたら、棒の位置に合わせる [m]
 NOPATH_WAIT = 10.0          # gridmap: 位置の分かったゴールへの道がない状態がこの秒数続いたら、行けないと疑う [s]
@@ -1214,6 +1218,8 @@ def main():
     log('記録', tr(f'このログ: {log.path}  位置の記録 (1 秒ごと): {log.csv_path}', f'This log: {log.path}  position record (every second): {log.csv_path}'))
     if real:
         log('配置', tr('実物: Gazebo の目印・塀・審判は使いません。人が次の位置にゴールの棒（と塀）を置き、結果も人が見て確かめます', 'Real robot: no Gazebo marks, fences or referee. A person places the goal poles (and fences) at the positions below and checks the result by eye'))
+        log('配置', tr(f'実物: ゴールの中心から {TOUCH_ROBOT:.2f} m の所で止まり、タッチとします（ロボットの半径 {ROBOT_R:.2f} m + 目印の台の半径 {MARKER_BASE_R:.2f} m + {TOUCH_MARGIN:.2f} m）',
+                       f'Real robot: the robot stops {TOUCH_ROBOT:.2f} m from the goal centre and counts that as a touch (robot radius {ROBOT_R:.2f} m + marker base radius {MARKER_BASE_R:.2f} m + {TOUCH_MARGIN:.2f} m)'))
         for k in GOALS:
             g = goals[k]
             if g:
