@@ -3,7 +3,7 @@
   概要 / Description: 統合したゴールのルールの版ごとの変更 / Changes in each version
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-16
-  版 / Version: 1.9.2
+  版 / Version: 1.10.0
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -11,6 +11,12 @@
 # 変更の記録 / Changelog（missions/goals）
 
 この区画の版は、リポジトリ全体の版（最上位の VERSION）とは別に数えます。
+
+## 1.10.0 — 2026-12-24
+
+- 実物のタッチの距離に使う、ゴールの中心から目印の台の縁までの上限（`MARKER_BASE_R`）を、引数 `--marker-reach m`（0〜0.30、省略時 0.095）で変えられるようにした。goalMarker 以外の台を使うとき用。ログの `[配置]` に、使った値と止まる距離（小数 3 桁）が出る。Gazebo では使わない（0.06 m のまま）。全体の 3.4.0。
+  The upper limit of the distance from the goal centre to the edge of the marker base (`MARKER_BASE_R`), used for the touch distance on a real robot, can now be set with `--marker-reach M` (0 to 0.30; default 0.095), for bases other than goalMarker. `[setup]` in the log shows the value used and the stop distance (three decimals). Not used in Gazebo (still 0.06 m). Repository 3.4.0.
+
 
 ## 1.9.2 — 2026-12-24
 

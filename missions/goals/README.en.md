@@ -3,7 +3,7 @@
   Description: English edition: rules, specification and usage of the combined goal task (choose the number of goals, how they are placed, whether coordinates are passed, and how to move)
   Author: 5garashi.com Design Office
   Created: 2026-12-16
-  Version: 1.9.2
+  Version: 1.10.0
   License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -12,7 +12,7 @@
 
 [日本語](README.md) | English
 
-Version: 1.9.2 · Changes: [CHANGELOG.md](CHANGELOG.md) · Testing: [TESTING.md](TESTING.md) (Japanese) · Diagrams: [ALGORITHM.md](ALGORITHM.md) (Japanese)
+Version: 1.10.0 · Changes: [CHANGELOG.md](CHANGELOG.md) · Testing: [TESTING.md](TESTING.md) (Japanese) · Diagrams: [ALGORITHM.md](ALGORITHM.md) (Japanese)
 
 This program combines single-goal navigation (gridmap and explore in navigators/) with multi-goal navigation, in which the robot touches several goals in order ([two_goals](../two_goals/README.en.md), [three_goals](../three_goals/README.en.md)). It is built on three_goals. These four things are chosen with parameters:
 
@@ -118,6 +118,7 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/miss
 | `--g1 X Y`, `--g2 X Y`, `--g3 X Y` | Place that goal here (world coordinates, m). If any is given, only the given goals are placed | Random |
 | `--none` | Place no goals at all | |
 | `--spacing METRES` | Distance between the poles of G2 and G3, in metres (0.10–0.25) | 0.20 |
+| `--marker-reach M` | On a real robot, the upper limit of the distance from the goal centre to the edge of the marker base [m] (0 to 0.30). The robot stops at "robot radius + this + 0.03 m" and counts that as a touch. Not used in Gazebo (1.10.0) | 0.095 |
 | `--world NAME` | World | `five` |
 | `--time-limit SECONDS` | Time-out | 900 for gridmap; the formula above for reactive |
 | `--speed SPEED` | Forward speed limit [m/s] (0.05 up to the profile's `speed_limit`, 0.40 for burger and MentorPi M1 in Gazebo; on a real robot, up to the profile's `max_speed`). `--speed max` uses that upper limit. Below 0.20 m/s, timeouts such as the unreachable-frontier timeout are stretched in proportion. The environment variable `ROBOT_SPEED` does the same | `max_speed` in the robot profile (burger 0.20, MentorPi M1 0.15) |
@@ -132,7 +133,7 @@ python3 missions/goals/navigator.py --robot mentorpi_m1 --world room --count 1 -
 ```
 
 - The Gazebo markers, fences and referee are not used. The goal positions appear in `[setup]` (`[配置]`) in the log as "○ m forward and ○ m left of the start point"; a person places the poles (and fences) and then presses Enter (`--no-wait` skips the wait).
-- The real poles and base are solid, so the robot does not drive to the goal centre. It stops when it comes to less than "robot radius + the upper limit of the distance from the goal centre to the edge of the marker base, 0.095 m, + 0.03 m" from the centre (0.265 m for the MentorPi M1), and counts that as a touch (1.8.0; the limit was raised from 0.09 m to 0.095 m in 1.9.2). Keep every edge of the marker base within 95 mm of the goal centre (for G2 in goalMarker 0.2.0, the midpoint of the two poles is off the centre of the base, and the farthest edge is 92.9 mm away). The distance is shown in `[setup]` in the log.
+- The real poles and base are solid, so the robot does not drive to the goal centre. It stops when it comes to less than "robot radius + the upper limit of the distance from the goal centre to the edge of the marker base, 0.095 m, + 0.03 m" from the centre (0.265 m for the MentorPi M1), and counts that as a touch (1.8.0; the limit was raised from 0.09 m to 0.095 m in 1.9.2). Keep every edge of the marker base within 95 mm of the goal centre (for G2 in goalMarker 0.2.0, the midpoint of the two poles is off the centre of the base, and the farthest edge is 92.9 mm away). For other bases, change it with `--marker-reach` (1.10.0). The distance is shown in `[setup]` in the log.
 - The result is reported as "結果（ロボットの判断）" (result, the robot's own judgement). A person checks whether it really touched.
 - On a real robot, use the options in the table above, with these differences: choose the robot with `--robot`, `--world` is required, and `--no-wait` is also available (`--no-viewer` belongs to run.sh and is not used). Set `--spacing` to match the spacing of the G2 and G3 poles you place.
 

@@ -3,7 +3,7 @@
   概要 / Description: 統合したゴールのルール (ゴールの数・置き方・座標を渡すか・動き方を選ぶ) の決まり・仕様・使い方
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-16
-  版 / Version: 1.9.2
+  版 / Version: 1.10.0
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -12,7 +12,7 @@
 
 日本語 | [English](README.en.md)
 
-バージョン / Version: 1.9.2 ・ 変更の記録: [CHANGELOG.md](CHANGELOG.md) ・ 確かめ方: [TESTING.md](TESTING.md) ・ 図解: [ALGORITHM.md](ALGORITHM.md)
+バージョン / Version: 1.10.0 ・ 変更の記録: [CHANGELOG.md](CHANGELOG.md) ・ 確かめ方: [TESTING.md](TESTING.md) ・ 図解: [ALGORITHM.md](ALGORITHM.md)
 
 1 つのゴールへ向かう課題（navigators/ の gridmap・explore）と、複数のゴールに順にタッチする課題（[two_goals](../two_goals/README.md)・[three_goals](../three_goals/README.md)）を、1 つのプログラムにまとめた区画です。three_goals を土台にしています。次の 4 つをパラメーターで選びます。
 
@@ -118,6 +118,7 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/miss
 | `--g1 X Y`・`--g2 X Y`・`--g3 X Y` | そのゴールを、この位置（世界の座標、単位 m）に置く。1 つでも指定すると、指定したゴールだけを置く | ランダム |
 | `--none` | ゴールを 1 つも置かない | |
 | `--spacing m` | G2・G3 の棒の間（0.10〜0.25） | 0.20 |
+| `--marker-reach m` | 実物で、ゴールの中心から目印の台の縁までの上限 [m]（0〜0.30）。ロボットは「ロボットの半径 + これ + 0.03 m」の所で止まり、タッチとする。Gazebo では使わない（1.10.0） | 0.095 |
 | `--world 名前` | 世界 | `five` |
 | `--time-limit 秒` | 時間切れ | gridmap 900、reactive は上の式 |
 | `--speed m/s` | 進む速さの上限 [m/s]（0.05 から設定の `speed_limit` まで。Gazebo の burger と MentorPi M1 では 0.40、実物は設定の `max_speed` まで）。`--speed max` で、その上限にする。0.20 m/s より遅くすると、着けないとあきらめるまでの時間などを、速さに反比例して伸ばす。環境変数 `ROBOT_SPEED` でも同じ | ロボットの設定の `max_speed`（burger 0.20、MentorPi M1 0.15） |
@@ -132,7 +133,7 @@ python3 missions/goals/navigator.py --robot mentorpi_m1 --world room --count 1 -
 ```
 
 - Gazebo の目印・塀・審判は使いません。ゴールの位置は、ログの `[配置]` に「出発点から前へ ○ m、左へ ○ m」と出るので、人が棒（と塀）を置いてから Enter を押します（`--no-wait` で待たない）。
-- 実物の棒と台はぶつかるので、ロボットはゴールの中心まで行きません。中心から「ロボットの半径 + ゴールの中心から目印の台の縁までの上限 0.095 m + 0.03 m」（MentorPi M1 で 0.265 m）未満になった所で止まり、タッチとします（1.8.0、上限は 1.9.2 で 0.09 m から 0.095 m）。目印の台は、ゴールの中心から縁まで 95 mm 以内にします（goalMarker 0.2.0 の G2 は、2 本の棒の真ん中が台の中心からずれていて、最も遠い縁まで 92.9 mm）。距離はログの `[配置]` に出ます。
+- 実物の棒と台はぶつかるので、ロボットはゴールの中心まで行きません。中心から「ロボットの半径 + ゴールの中心から目印の台の縁までの上限 0.095 m + 0.03 m」（MentorPi M1 で 0.265 m）未満になった所で止まり、タッチとします（1.8.0、上限は 1.9.2 で 0.09 m から 0.095 m）。目印の台は、ゴールの中心から縁まで 95 mm 以内にします（goalMarker 0.2.0 の G2 は、2 本の棒の真ん中が台の中心からずれていて、最も遠い縁まで 92.9 mm）。ほかの台を使うときは、`--marker-reach` で変えます（1.10.0）。距離はログの `[配置]` に出ます。
 - 結果は「結果（ロボットの判断）」として出ます。タッチできたかは、人が見て確かめます。
 - 実物で使う引数は `--robot`・`--world`（必須）・`--no-wait` のほかは、上の表と同じです（`--no-viewer` は run.sh の引数なので使いません）。`--spacing` は、人が置く G2・G3 の棒の間に合わせます。
 

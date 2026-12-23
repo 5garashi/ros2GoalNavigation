@@ -3,7 +3,7 @@
   概要 / Description: 統合したゴールのルール (goals) の、地図を作って探す動き (--nav gridmap、座標を渡さない) のアルゴリズムの図解。three_goals から移した
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-15
-  版 / Version: 1.9.2
+  版 / Version: 1.10.0
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -437,7 +437,7 @@ GoalsNavigator は explore を受け継ぎ、次を差し替えています。
 | `SAME_KIND_R` | 0.5 m | 同じ番号の候補がこの距離以内なら、同じゴール |
 | `R_GOAL` | G1 0.20、G2 0.28、G3 0.30 m | 今の順番のゴールのまわりの、壁にしない範囲 |
 | `KEEP_OUT` | 0.40 m | 順番がまだのゴールのまわりの、通れない範囲 |
-| `TOUCH_ROBOT` | 0.06 m（実物は ロボットの半径 + `MARKER_BASE_R` 0.095 m + `TOUCH_MARGIN` 0.03 m） | ロボットがタッチしたと判断する距離（審判は 0.15 m）。実物の棒と台はぶつかるので、手前で止まる（1.8.0）。`MARKER_BASE_R` は、ゴールの中心から台の縁までの上限（1.9.2 で 0.09 m から 0.095 m） |
+| `TOUCH_ROBOT` | 0.06 m（実物は ロボットの半径 + `MARKER_BASE_R` 0.095 m + `TOUCH_MARGIN` 0.03 m） | ロボットがタッチしたと判断する距離（審判は 0.15 m）。実物の棒と台はぶつかるので、手前で止まる（1.8.0）。`MARKER_BASE_R` は、ゴールの中心から台の縁までの上限（1.9.2 で 0.09 m から 0.095 m。1.10.0 から `--marker-reach` で変えられる） |
 | `TOUCH_PAUSE` | 1 秒 | タッチしたら止まる時間 |
 | `NONE_WAIT` | 2 秒 | 境目がない状態が、止まったままこの時間続いたら、調べ終えたとする（1.2.2 までは 13 秒、その場で回った） |
 | `SEARCH_R` | 3.0 m | この距離以内でレーザーが見た所を、棒を探した所として記録する（地図は 3.4 m まで） |

@@ -3,7 +3,7 @@
   概要 / Description: 統合したゴールのルールの確かめ方
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-16
-  版 / Version: 1.9.2
+  版 / Version: 1.10.0
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -21,6 +21,7 @@ bash -n run.sh && bash -n verify.sh
 python3 navigator.py --no-pole          # エラー: --no-pole は --known と一緒に
 python3 navigator.py --count 2 --g3 1 1 # エラー: --g3 は --count 2 では使えない
 python3 navigator.py --fence 4          # エラー: --fence の番号
+python3 navigator.py --marker-reach 0.5 # エラー: --marker-reach の範囲 (1.10.0)
 ```
 
 ## 2. 自動の確認（verify.sh）
@@ -80,6 +81,7 @@ OPTS="--count 3" bash missions/goals/verify.sh five g:-/2.31,-0.20/-0.64,-1.94  
 | 2026-12-23 | 1.9.0 | 棒の形（`POLE_SHAPE`）を足した後: MentorPi M1 の Gazebo（ROBOT_PROFILE=mentorpi_m1_sim）で verify.sh --no-rviz five 3 8 g:0.26,-1.63/1.98,0.36/-1.60,1.92 を、l25・l30・round × 棒の間 0.10・0.12 の 6 組、計 18 回（通信を分けて） | 18 回とも完了。かかった時間は形によらずほぼ同じ（種 3 は 136〜139 秒、種 8 は 117〜124 秒、取り違えの配置は 94〜95 秒）。見つけた位置と本当の位置の差は、L 字 0.01〜0.11 m、円柱 0.02〜0.11 m。本数の見直し（G2 と思った目印が G3）は L 字で 1〜3 回、円柱で 0〜1 回で、どれもタッチの前に直った。「別の G1 の候補」の注意が L 字で 3 回（円柱 0 回）出たが、どれも目印から離れた所で、先に見つけた G1 を使い、結果に響かなかった（原因は未確認）。実物の LiDAR の雑音は Gazebo に無いので、実物では確かめていない |
 | 2026-12-23 | 1.9.1 | `POLE_SHAPE=l18`（実物の目印 goalMarker の形）を足した後: 1.9.0 と同じ条件（MentorPi M1 の Gazebo、five 3 8 g:0.26,-1.63/1.98,0.36/-1.60,1.92）で、棒の間 0.10・0.12 の 6 回 | 6 回とも完了（種 3 は 137〜138 秒、種 8 は 118〜120 秒、取り違えの配置は 95〜97 秒）。見つけた位置と本当の位置の差は 0.01〜0.09 m。本数の見直しは 3 回・2 回で、どれもタッチの前に直った（円柱は 1 回・0 回）。「別の G1 の候補」の注意は 0 回。実物では確かめていない |
 | 2026-12-24 | 1.9.2 | `MARKER_BASE_R` を 0.095 m にした後: 「1. 構文と引数の確認」と、設定ごとのタッチの距離の読み込み（実物の値だけが変わる変更なので、Gazebo は流していない） | 構文・引数のエラーは 3 つとも期待どおり。距離は mentorpi_m1 0.265 m・ugv_rover 0.305 m（実物）、mentorpi_m1_sim・turtlebot3_burger は 0.06 m のまま。実物のロボットでは、まだ確かめていない |
+| 2026-12-24 | 1.10.0 | `--marker-reach` を足した後: 「1. 構文と引数の確認」（`--marker-reach 0.5` のエラーを足した）。引数を読んだ後の止まる距離を、設定 3 つ × 値 3 つ（省略・0.12・0）で読んだ。MentorPi M1 の Gazebo で OPTS="--count 3" verify.sh --no-rviz five 3 を 1 回（通信を分けて） | エラーは 4 つとも期待どおり。止まる距離は、mentorpi_m1 0.265・0.29・0.17 m、ugv_rover 0.305・0.33・0.21 m、mentorpi_m1_sim は 0.06 m のまま。Gazebo は G1 → G2 → G3 で完了（136.0 秒、1.9.1 の種 3 と同じくらい）。引数の読み方だけの変更で、Gazebo の動きは変わらないため、最低限の 9 通りと three_goals・two_goals は流していない。実物では確かめていない |
 
 ---
 

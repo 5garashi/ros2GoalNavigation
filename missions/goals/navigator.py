@@ -106,8 +106,9 @@ OBS_KEEP = 10               # 目印の位置は、新しい観測ほど重く�
 SAME_KIND_R = 0.5           # 同じ種類の候補がこの距離以内に 2 つあれば、同じゴール [m]
 R_GOAL = 0.20               # 目指すゴールのまわりの、壁にしない範囲 [m] (塀の内側 0.275 m より内側)
 KEEP_OUT = 0.40             # 順番がまだのゴールのまわりのこの範囲に入らない [m]
-MARKER_BASE_R = 0.095       # 実物: ゴールの中心から目印の台の縁までの上限 [m]。goalMarker 0.2.0 の G2 は台の中心から 28.9 mm ずれ、最も遠い縁まで 92.9 mm (1.9.2。前は台の半径の上限 0.09)
+MARKER_BASE_R = 0.095       # 実物: ゴールの中心から目印の台の縁までの上限 [m] (--marker-reach で変える。1.10.0)。goalMarker 0.2.0 の G2 は台の中心から 28.9 mm ずれ、最も遠い縁まで 92.9 mm (1.9.2。前は台の半径の上限 0.09)
 TOUCH_MARGIN = 0.03         # 実物: ロボットの体と目印の台の間に残す距離 [m]
+MARKER_REACH_RANGE = (0.0, 0.30)   # --marker-reach に使える範囲 [m]
 # ロボットが「タッチした」と判断する距離 [m]。Gazebo: 審判の 0.15 m より内側を狙う (目印は見た目だけで、ぶつからない)。
 # 実物: 棒と台は本物なので、中心まで行くとぶつかる。体 (半径) が台に触れない手前で止まった所をタッチとする (1.8.0)
 TOUCH_ROBOT = ROBOT_R + MARKER_BASE_R + TOUCH_MARGIN if nav_base.REAL else 0.06
@@ -1096,7 +1097,7 @@ def pick_goals(spec, start, rng, all_present):
 
 
 def main():
-    global GOALS, KNOWN, NAV, WANDER, GIVE_UP
+    global GOALS, KNOWN, NAV, WANDER, GIVE_UP, MARKER_BASE_R, TOUCH_ROBOT
     ap = argparse.ArgumentParser(description=tr('ゴールの数・置き方・座標を渡すか・動き方を選び、行けるゴールに G1→G2→G3 の順にタッチする', 'Choose the number of goals, the layout, whether to pass coordinates and the navigation strategy, and touch the reachable goals in the order G1->G2->G3'))
     ap.add_argument('--count', type=int, default=3, choices=(1, 2, 3), help=tr('ゴールの数 (G1〜GN)。省略時 3', 'number of goals (G1 to GN), default 3'))
     ap.add_argument('--all-present', action='store_true', help=tr('ゴールを必ず置く (省略時は、それぞれ 70%% の確率で置く)', 'always place every goal (default: each with a 70%% chance)'))
@@ -1114,6 +1115,9 @@ def main():
     ap.add_argument('--none', action='store_true', help=tr('ゴールを 1 つも置かない', 'place no goal at all'))
     ap.add_argument('--spacing', type=float, default=markers.SPACING,
                     help=tr(f'G2・G3 の棒の間 (中心から中心) [m]。{SPACING_RANGE[0]}〜{SPACING_RANGE[1]}、省略時 {markers.SPACING}', f'spacing of the G2 and G3 poles (center to center) [m], {SPACING_RANGE[0]} to {SPACING_RANGE[1]}, default {markers.SPACING}'))
+    ap.add_argument('--marker-reach', type=float, default=MARKER_BASE_R,
+                    help=tr(f'実物: ゴールの中心から目印の台の縁までの上限 [m]。止まる距離は ロボットの半径 + これ + {TOUCH_MARGIN}。{MARKER_REACH_RANGE[0]}〜{MARKER_REACH_RANGE[1]}、省略時 {MARKER_BASE_R}',
+                            f'real robot: upper limit of the distance from the goal centre to the edge of the marker base [m]; the robot stops at robot radius + this + {TOUCH_MARGIN}; {MARKER_REACH_RANGE[0]} to {MARKER_REACH_RANGE[1]}, default {MARKER_BASE_R}'))
     ap.add_argument('--world', choices=world_spec.names(), help=tr('世界 (省略時は、動いている世界を自動で判定)', 'world (default: detect the running world)'))
     ap.add_argument('--time-limit', type=float,
                     help=tr('あきらめるまでの秒数 (シミュレーション時間)。省略時は gridmap 900、reactive は ゴールの数 × --give-up + 300', 'seconds before giving up (simulation time); default 900 for gridmap, number of goals x --give-up + 300 for reactive'))
@@ -1128,6 +1132,10 @@ def main():
         ap.error(tr(f'--spacing は {SPACING_RANGE[0]}〜{SPACING_RANGE[1]} m にしてください', f'--spacing must be {SPACING_RANGE[0]} to {SPACING_RANGE[1]} m'))
     if args.no_pole and not args.known:
         ap.error(tr('--no-pole は --known と一緒に使ってください (棒がないと、ロボットはゴールを探せません)', 'Use --no-pole together with --known (without poles the robot cannot search for the goals)'))
+    if not MARKER_REACH_RANGE[0] <= args.marker_reach <= MARKER_REACH_RANGE[1]:
+        ap.error(tr(f'--marker-reach は {MARKER_REACH_RANGE[0]}〜{MARKER_REACH_RANGE[1]} m にしてください', f'--marker-reach must be {MARKER_REACH_RANGE[0]} to {MARKER_REACH_RANGE[1]} m'))
+    MARKER_BASE_R = args.marker_reach
+    TOUCH_ROBOT = ROBOT_R + MARKER_BASE_R + TOUCH_MARGIN if real else 0.06
     if args.give_up <= 0:
         ap.error(tr('--give-up は 0 より大きくしてください', '--give-up must be greater than 0'))
     GOALS = tuple(range(1, args.count + 1))
@@ -1218,8 +1226,8 @@ def main():
     log('記録', tr(f'このログ: {log.path}  位置の記録 (1 秒ごと): {log.csv_path}', f'This log: {log.path}  position record (every second): {log.csv_path}'))
     if real:
         log('配置', tr('実物: Gazebo の目印・塀・審判は使いません。人が次の位置にゴールの棒（と塀）を置き、結果も人が見て確かめます', 'Real robot: no Gazebo marks, fences or referee. A person places the goal poles (and fences) at the positions below and checks the result by eye'))
-        log('配置', tr(f'実物: ゴールの中心から {TOUCH_ROBOT:.2f} m の所で止まり、タッチとします（ロボットの半径 {ROBOT_R:.2f} m + 目印の台の半径 {MARKER_BASE_R:.2f} m + {TOUCH_MARGIN:.2f} m）',
-                       f'Real robot: the robot stops {TOUCH_ROBOT:.2f} m from the goal centre and counts that as a touch (robot radius {ROBOT_R:.2f} m + marker base radius {MARKER_BASE_R:.2f} m + {TOUCH_MARGIN:.2f} m)'))
+        log('配置', tr(f'実物: ゴールの中心から {TOUCH_ROBOT:.3f} m の所で止まり、タッチとします（ロボットの半径 {ROBOT_R:.2f} m + ゴールの中心から台の縁まで {MARKER_BASE_R:.3f} m（--marker-reach） + {TOUCH_MARGIN:.2f} m）',
+                       f'Real robot: the robot stops {TOUCH_ROBOT:.3f} m from the goal centre and counts that as a touch (robot radius {ROBOT_R:.2f} m + goal centre to base edge {MARKER_BASE_R:.3f} m (--marker-reach) + {TOUCH_MARGIN:.2f} m)'))
         for k in GOALS:
             g = goals[k]
             if g:

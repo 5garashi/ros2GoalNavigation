@@ -3,12 +3,18 @@
   概要 / Description: ros2GoalNavigation の版ごとの変更 / Changes in each version
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-13
-  版 / Version: 3.3.2
+  版 / Version: 3.4.0
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
 
 # 変更の記録 / Changelog
+
+## 3.4.0 — 2026-12-24
+
+- goals: 実物で、ゴールの中心から目印の台の縁までの上限を、引数 `--marker-reach m`（省略時 0.095）で変えられるようにした（goals 1.10.0）。
+  goals: on a real robot, the upper limit of the distance from the goal centre to the edge of the marker base can now be set with `--marker-reach M` (default 0.095) (goals 1.10.0).
+
 
 ## 3.3.2 — 2026-12-24
 
