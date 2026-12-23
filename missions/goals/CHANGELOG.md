@@ -3,7 +3,7 @@
   概要 / Description: 統合したゴールのルールの版ごとの変更 / Changes in each version
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-16
-  版 / Version: 1.9.1
+  版 / Version: 1.9.2
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -11,6 +11,12 @@
 # 変更の記録 / Changelog（missions/goals）
 
 この区画の版は、リポジトリ全体の版（最上位の VERSION）とは別に数えます。
+
+## 1.9.2 — 2026-12-24
+
+- 実物のタッチの距離に使う `MARKER_BASE_R` を、0.09 m から 0.095 m にした。意味も「台の半径の上限」から「ゴールの中心から台の縁までの上限」に改めた。goalMarker 0.2.0 の G2 は、G3 の溝 2 本を使うため、2 本の棒の真ん中（ゴールの中心）が台の中心から 28.9 mm ずれ、最も遠い縁まで 92.9 mm になり、0.09 m では体と台の間が 30 mm より狭くなる向きがあったため。MentorPi M1 で 0.26 m から 0.265 m。Gazebo では変わらない（0.06 m）。区画の VERSION と README の版の表示が古いまま（1.7.0・1.6.0）だったので、あわせて直した。全体の 3.3.2。
+  Raised `MARKER_BASE_R`, used for the touch distance on a real robot, from 0.09 m to 0.095 m, and redefined it from "upper limit of the marker base radius" to "upper limit of the distance from the goal centre to the edge of the base". In goalMarker 0.2.0, G2 uses two of the G3 slots, so the midpoint of its two poles (the goal centre) is 28.9 mm from the centre of the base and the farthest edge is 92.9 mm away; with 0.09 m, the gap between the robot body and the base could be less than 30 mm in some directions. For the MentorPi M1, the distance goes from 0.26 m to 0.265 m. Gazebo is unchanged (0.06 m). The section's VERSION file and the version shown in the README were out of date (1.7.0 and 1.6.0) and were corrected too. Repository 3.3.2.
+
 
 ## 1.9.1 — 2026-12-23
 

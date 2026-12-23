@@ -3,7 +3,7 @@
   概要 / Description: ROS 2 でゴールを探して向かうロボットのルールを、WSL2 上の Gazebo シミュレーションで学ぶ環境の説明と使い方
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-13
-  版 / Version: 3.3.1
+  版 / Version: 3.3.2
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->

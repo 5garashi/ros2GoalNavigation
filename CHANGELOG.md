@@ -3,12 +3,18 @@
   概要 / Description: ros2GoalNavigation の版ごとの変更 / Changes in each version
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-13
-  版 / Version: 3.3.1
+  版 / Version: 3.3.2
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
 
 # 変更の記録 / Changelog
+
+## 3.3.2 — 2026-12-24
+
+- goals: 実物のタッチの距離に使う `MARKER_BASE_R` を、0.09 m から 0.095 m にした（goals 1.9.2）。goalMarker 0.2.0 の G2 は、ゴールの中心から台の最も遠い縁まで 92.9 mm あるため。MentorPi M1 で 0.265 m。Gazebo では変わらない。
+  goals: raised `MARKER_BASE_R`, used for the touch distance on a real robot, from 0.09 m to 0.095 m (goals 1.9.2), because for G2 in goalMarker 0.2.0 the farthest edge of the base is 92.9 mm from the goal centre. 0.265 m for the MentorPi M1. Gazebo is unchanged.
+
 
 ## 3.3.1 — 2026-12-23
 
