@@ -3,12 +3,18 @@
   概要 / Description: ros2GoalNavigation の版ごとの変更 / Changes in each version
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-13
-  版 / Version: 3.4.0
+  版 / Version: 3.4.1
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
 
 # 変更の記録 / Changelog
+
+## 3.4.1 — 2026-12-27
+
+- robots/mentorpi_m1.yaml: 実物の MentorPi M1（ロボットのソフト V2.0.2）で確かめ、レーザーのトピックを `/scan` から `/scan_raw` に直した。Hiwonder の `lidar.launch.py` では `/scan` を出す部品がコメントで外されていて、`/scan` は出ない。速さの指令（`/controller/cmd_vel`、Twist）・`/odom`・`/imu` は元の値のままで合った。レーザーの角度 0 が前で、左回りに増えることも、箱を置いて確かめた。半径を、実物を巻き尺で測った 0.135 m にした（0.14 m から）。実物でのタッチの距離は 0.265 m から 0.26 m になる（missions/goals の README も直した）。レーザーの位置・速さは、まだ仮の値。robots/README と README の説明も合わせた。
+  robots/mentorpi_m1.yaml: checked on the real MentorPi M1 (robot software V2.0.2) and changed the laser topic from `/scan` to `/scan_raw`. In Hiwonder's `lidar.launch.py` the node that publishes `/scan` is commented out, so `/scan` is not published. The velocity command (`/controller/cmd_vel`, Twist), `/odom` and `/imu` matched the existing values. Placing a box confirmed that laser angle 0 points forward and angles increase counter-clockwise. Changed the radius to 0.135 m (from 0.14 m), as measured on the real robot with a tape measure; the touch distance on the real robot changes from 0.265 m to 0.26 m (the missions/goals README was also updated). The laser position and speeds are still provisional. Also updated the descriptions in robots/README and README to match.
+
 
 ## 3.4.0 — 2026-12-24
 

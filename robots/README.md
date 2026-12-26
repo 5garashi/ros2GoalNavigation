@@ -17,7 +17,7 @@
 | :--- | :--- | :--- |
 | [turtlebot3_burger.yaml](turtlebot3_burger.yaml) | TurtleBot3 burger（Gazebo のシミュレーション） | 省略時に使う。これまでプログラムに直接書いていた値と同じ |
 | [ugv_rover.yaml](ugv_rover.yaml) | Waveshare UGV Rover（実物、D500 LiDAR 付き、ROS 2 Humble） | 仮の値。実物で確かめていない |
-| [mentorpi_m1.yaml](mentorpi_m1.yaml) | Hiwonder MentorPi M1（実物、メカナムホイール、LiDAR 付き、ROS 2 Humble） | 仮の値。Hiwonder の説明と公式のソースから決めた。実物で確かめていない |
+| [mentorpi_m1.yaml](mentorpi_m1.yaml) | Hiwonder MentorPi M1（実物、メカナムホイール、LiDAR 付き、ROS 2 Humble） | トピックとレーザーの向きは実物で確かめた（2026-12-27）。半径は実物で測った。レーザーの位置・速さは、まだ仮の値 |
 | [mentorpi_m1_sim.yaml](mentorpi_m1_sim.yaml) | Hiwonder MentorPi M1 の Gazebo のシミュレーション（モデルは [mentorpi_m1/](mentorpi_m1/README.md)） | 実物の設定と同じトピック・大きさ・速さ。時間だけシミュレーション時間 |
 
 ## 1. 項目
@@ -131,7 +131,7 @@ ros2 topic info -v /controller/cmd_vel
 ros2 topic echo --once /odom --field pose.pose.position
 ```
 
-- `topics` の名前と、速さの指令の型（Twist か TwistStamped）を、[mentorpi_m1.yaml](mentorpi_m1.yaml) と合わせます。公式のソース（Hiwonder/MentorPi-ROS）では、速さの指令は `/controller/cmd_vel` の Twist、レーザーは `/scan`（LiDAR の部品が出す `scan_raw` から、体に当たった点を除いたもの）です。
+- `topics` の名前と、速さの指令の型（Twist か TwistStamped）を、[mentorpi_m1.yaml](mentorpi_m1.yaml) と合わせます。実物（ロボットのソフト V2.0.2、2026-12-27）では、速さの指令は `/controller/cmd_vel` の Twist、レーザーは `/scan_raw` でした。Hiwonder の `lidar.launch.py` では、体に当たった点を除いて `/scan` を出す部品がコメントで外されていて、`/scan` は出ません。レーザーの角度 0 は前で、左回りに増えます（ROS の決まりのとおり）。
 - LiDAR の取り付けの位置と高さ、ロボットの半径を巻き尺で測り、`lidar_x`・`lidar_height`・`radius` を直します。
 
 **4-5. プログラムを入れる**
@@ -161,4 +161,4 @@ python3 missions/goals/navigator.py --robot mentorpi_m1 --world room --count 1 -
 ---
 
 **作成者 / Author**: 5garashi.com設計事務所 / 5garashi.com Design Office
-**最終更新 / Last updated**: 2026-12-17 JST
+**最終更新 / Last updated**: 2026-12-27 JST

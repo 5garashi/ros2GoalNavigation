@@ -503,7 +503,7 @@ ros2GoalNavigation/
 │   ├─ three_goals/       The task of touching the placed goals (up to 3) in the order G1 → G2 → G3, skipping missing ones. Since 3.0.0, run.sh and verify.sh only run goals without adding any arguments of its own
 │   └─ goals/             The program for the tasks above (navigator.py, markers.py, referee.py). Number of goals, whether coordinates are passed, whether a map is built, and fences are chosen by options. ALGORITHM.md (diagrams)
 │                         (mission logs are kept in goals/logs/)
-├─ robots/                Robot settings (one robot = one YAML: size, speed, topics). Default turtlebot3_burger. ugv_rover and mentorpi_m1 hold provisional values for real robots; mentorpi_m1_sim is the MentorPi M1 in Gazebo. README.md (how to run on a real robot)
+├─ robots/                Robot settings (one robot = one YAML: size, speed, topics). Default turtlebot3_burger. ugv_rover holds provisional values for a real robot; mentorpi_m1 is for the real robot, with its topics checked on the real robot; mentorpi_m1_sim is the MentorPi M1 in Gazebo. README.md (how to run on a real robot)
 │   └─ mentorpi_m1/       The MentorPi M1 model for Gazebo (model.sdf, bridge.yaml, Hiwonder's official meshes)
 ├─ common/                Parts used by every rule
 │   ├─ nav_base.py        Base of the rules (position estimate, markers, time display, log, options, exit codes)
@@ -858,7 +858,7 @@ The rule programs need no changes: they read the goal choice and the start point
 
 ### Switching and adding robots
 
-The robot's size, speed and topic names and types are written in the YAML files in [robots/](robots/README.en.md). Choose one with `--robot NAME` on navigator.py or with the `ROBOT_PROFILE` environment variable. The default is TurtleBot3 burger in Gazebo (`turtlebot3_burger`). The settings for the Waveshare UGV Rover (`ugv_rover`) and the Hiwonder MentorPi M1 (`mentorpi_m1`) are provisional values not yet checked on real robots.
+The robot's size, speed and topic names and types are written in the YAML files in [robots/](robots/README.en.md). Choose one with `--robot NAME` on navigator.py or with the `ROBOT_PROFILE` environment variable. The default is TurtleBot3 burger in Gazebo (`turtlebot3_burger`). The settings for the Waveshare UGV Rover (`ugv_rover`) are provisional values not yet checked on the real robot. For the Hiwonder MentorPi M1 (`mentorpi_m1`), the topics and laser orientation were checked and the radius was measured on the real robot (2026-12-27); the laser position and speeds are still provisional.
 
 The MentorPi M1 can also run in Gazebo. Add `--robot mentorpi_m1_sim` to a start script (`scripts/goal_demo.sh`, `missions/goals/run.sh`) to place a MentorPi M1 instead of TurtleBot3 in the world (pentagon or five); the rules then use the same settings. How the model is built is in [robots/mentorpi_m1/README.en.md](robots/mentorpi_m1/README.en.md).
 
@@ -1018,4 +1018,4 @@ OPTS="--count 2 --all-present --known" bash missions/goals/verify.sh --no-rviz f
 ---
 
 **Author**: 5garashi.com Design Office
-**Last updated**: 2026-12-17 JST
+**Last updated**: 2026-12-27 JST

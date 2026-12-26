@@ -165,8 +165,9 @@ OPTS="--count 3" bash missions/goals/verify.sh five 3
 | 2026-12-17 | 2.5.0 | `--speed` を足した後: 2-2.（verify_robot_profile.py に `--speed` の確かめを 12 項目足した）、Python のコンパイル。Gazebo（five、`--no-rviz`、環境変数 `ROBOT_SPEED`）で three_goals 種 3 を 0.40・0.10 m/s、goals 種 3 を 0.40 m/s（gridmap）、goals `--count 2 --all-present --known --nav reactive` 種 1 を 0.40 m/s、verify_nav gridmap five 1 を 0.40 m/s | すべて OK。three_goals は 0.40 m/s で 66.1 秒（0.20 m/s で 109.6 秒）、0.10 m/s で 192.8 秒、どちらも 3 / 3。goals は 76.8 秒・29.3 秒で完了。gridmap は到着。`--speed max` を足した後、ROBOT_SPEED=max で three_goals 種 3 を流し、0.40 m/s で完了 3 / 3（68.2 秒）、ログの `[setup]` に `--speed max` とメーカーの公表値が出た。two_goals は、ログに速さの行を足しただけなので Gazebo では流していない |
 | 2026-12-17 | 3.0.0 | two_goals・three_goals を goals の呼び出しにした後: 各区画の TESTING.md の記録のとおり Gazebo で 4 回（通信を分けて、`--no-rviz`）。run.sh・verify.sh の構文、md の相対リンク | 3 回は完了。mod_five（使う人が作った世界）の two_goals、`--speed max` の 1 回は未完了（位置のずれ）。構文 OK、リンク切れ 0 件 |
 | 2026-12-17 | 3.1.0 | goals の目印の位置の推定を、新しい観測ほど重く見るようにした後（通信を分けて、`--no-rviz`）: two_goals mod_five（3.0.0 で未完了の配置、`--speed max`）、two_goals mod_five 種 1・2・3（`--speed max`）、three_goals five 種 3・ゴールなし、goals five 種 3（`--speed max`） | 7 回とも完了。3.0.0 で未完了の配置は 99.6 秒で 2/2 |
+| 2026-12-27 | 3.4.1 | mentorpi_m1.yaml のレーザーを `/scan_raw` に、半径を実物で測った 0.135 m にした後（それぞれの後に 1 回ずつ）: 2-2.（verify_robot_profile.py、`/opt/ros/jazzy/setup.bash` を読み込んで）。実物の MentorPi M1 で、トピックの名前と型（`ros2 topic info -v`）、`/scan_raw` の点の数と近い点、真正面と左に置いた箱が映る角度を確かめた | 62 項目すべて OK、`RESULT: OK`。ROS の環境を読み込まずに流すと、多くの項目が NG になる（読み込むこと）。実物: 箱は真正面で 358°（0.388 m）、左で 86°（0.400 m）。実物で走らせるのは、まだ |
 
 ---
 
 **作成者 / Author**: 5garashi.com設計事務所 / 5garashi.com Design Office
-**最終更新 / Last updated**: 2026-12-17 JST
+**最終更新 / Last updated**: 2026-12-27 JST

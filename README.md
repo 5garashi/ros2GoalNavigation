@@ -3,7 +3,7 @@
   概要 / Description: ROS 2 でゴールを探して向かうロボットのルールを、WSL2 上の Gazebo シミュレーションで学ぶ環境の説明と使い方
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-13
-  版 / Version: 3.4.0
+  版 / Version: 3.4.1
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -501,7 +501,7 @@ ros2GoalNavigation/
 │   ├─ three_goals/       置かれたゴール（最大 3 つ）に G1 → G2 → G3 の順にタッチし、無いものは飛ばす課題。run.sh・verify.sh は goals に引数を足さずに動かすだけ（3.0.0 から）
 │   └─ goals/             上の課題のプログラム（navigator.py・markers.py・referee.py）。ゴールの数・座標を渡すか・地図を作るか・塀を引数で選ぶ。ALGORITHM.md（図解）
 │                         （missions のログは goals/logs/ に残る）
-├─ robots/                ロボットの設定（1 台 = 1 つの YAML。大きさ・速さ・トピック）。省略時は turtlebot3_burger。ugv_rover・mentorpi_m1 は実物用の仮の値。mentorpi_m1_sim は Gazebo の MentorPi M1。README.md（実物で動かす手順）
+├─ robots/                ロボットの設定（1 台 = 1 つの YAML。大きさ・速さ・トピック）。省略時は turtlebot3_burger。ugv_rover は実物用の仮の値。mentorpi_m1 は実物用で、トピックは実物で確かめた。mentorpi_m1_sim は Gazebo の MentorPi M1。README.md（実物で動かす手順）
 │   └─ mentorpi_m1/       Gazebo の MentorPi M1 のモデル（model.sdf・bridge.yaml・Hiwonder の公式の 3D データ）
 ├─ common/                どのルールでも使う部品
 │   ├─ nav_base.py        ルールの土台（位置の推定、目印、時間の表示、ログ、引数、終了コード）
@@ -856,7 +856,7 @@ TurtleBot3 の元のファイル（Apache-2.0）から作った worlds/pentagon�
 
 ### ロボットを切り替える・足す
 
-ロボットの大きさ・速さ・トピックの名前と型は、[robots/](robots/README.md) の YAML に書いています。navigator.py に `--robot 名前` を付けるか、環境変数 `ROBOT_PROFILE` で選びます。省略すると、Gazebo の TurtleBot3 burger（`turtlebot3_burger`）です。Waveshare UGV Rover（`ugv_rover`）と Hiwonder MentorPi M1（`mentorpi_m1`）の設定は、実物で確かめていない仮の値です。
+ロボットの大きさ・速さ・トピックの名前と型は、[robots/](robots/README.md) の YAML に書いています。navigator.py に `--robot 名前` を付けるか、環境変数 `ROBOT_PROFILE` で選びます。省略すると、Gazebo の TurtleBot3 burger（`turtlebot3_burger`）です。Waveshare UGV Rover（`ugv_rover`）の設定は、実物で確かめていない仮の値です。Hiwonder MentorPi M1（`mentorpi_m1`）は、トピックとレーザーの向きを実物で確かめ、半径を実物で測りました（2026-12-27）。レーザーの位置・速さは、まだ仮の値です。
 
 Gazebo でも MentorPi M1 を動かせます。起動のスクリプト（`scripts/goal_demo.sh`・`missions/goals/run.sh`）に `--robot mentorpi_m1_sim` を付けると、世界（pentagon・five）に TurtleBot3 の代わりに MentorPi M1 を置き、ルールも同じ設定で動きます。モデルの作りは [robots/mentorpi_m1/README.md](robots/mentorpi_m1/README.md) です。
 
@@ -1016,4 +1016,4 @@ OPTS="--count 2 --all-present --known" bash missions/goals/verify.sh --no-rviz f
 ---
 
 **作成者 / Author**: 5garashi.com設計事務所 / 5garashi.com Design Office
-**最終更新 / Last updated**: 2026-12-17 JST
+**最終更新 / Last updated**: 2026-12-27 JST

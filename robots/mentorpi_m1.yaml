@@ -1,22 +1,30 @@
 # ファイル名 / File: robots/mentorpi_m1.yaml
-# 概要 / Description: ロボットの設定: Hiwonder MentorPi M1 (実物、メカナムホイール、COIN-D6 LiDAR、ROS 2 Humble)。仮の値
+# 概要 / Description: ロボットの設定: Hiwonder MentorPi M1 (実物、メカナムホイール、COIN 系列の LiDAR、ROS 2 Humble)。トピックとレーザーの向きは実物で確かめた
 # 作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
 # 作成日 / Created: 2026-12-16
 # ライセンス / License: MIT
 # SPDX-License-Identifier: MIT
 #
-# 仮の値: 実物で確かめていない。Hiwonder の商品ページと説明 (wiki.hiwonder.com/projects/MentorPi) から決めた
-# (2026-12-16 に読んだ。説明の一部は、読み取りの道具の要約から写したもの)。届いたら、次のことを確かめて直す。
-#   - ros2 topic list と ros2 topic info -v で、トピックの名前と型
-#     (説明では、速さの指令は /controller/cmd_vel の Twist。レーザーは /scan_raw かもしれない)
-#   - レーザーの取り付け位置と高さ (巻き尺で測る)
-#   - 半径: 上から見て、ロボットの中心からいちばん遠い角までの距離
+# 2026-12-27 に実物で確かめたこと (ロボットのソフト V2.0.2 (2026-11-11)、設定の道具の Lidar は sclidar):
+#   - トピックの名前と型: ros2 topic list と ros2 topic info -v で確かめた。
+#     速さの指令 /controller/cmd_vel は Twist で、受け取るのは odom_publisher だけ。
+#   - レーザーは /scan_raw。Hiwonder の lidar.launch.py では、体に当たった点を除いて /scan を出す部品
+#     (laser_filter_node) がコメントで外されていて、/scan は出ない。/scan_raw は 1 周 400 点、10 Hz。
+#     ロボットの体はレーザーに映らない (0.20 m より近い点は 0 個)。
+#   - radius: 上から見て、ロボットの中心からいちばん遠い角までを、所有者が巻き尺で測った (0.135 m)。
+#   - レーザーの向き: ロボットの真正面に置いた箱が角度 0 度のあたりに、左に置いた箱が 90 度のあたりに映った。
+#     角度 0 が前で、左回りに増える (ROS の決まりのとおり。向きを直す必要はない)。
+#   - Hiwonder のアプリは、電源を入れると自動で動き、/controller/cmd_vel に送る部品が 5 つある。
+#     スマホのアプリで操作していないあいだは、5 秒間に 1 つも指令が流れなかった。
+# まだ確かめていないこと:
+#   - lidar_x・lidar_height: Hiwonder のソースの形のファイル (mecanum.xacro) の値と同じ。巻き尺で測っていない
+#   - 速さと加速: 実物で走らせていない
 # 長さは m、速さは m/s、回る速さは rad/s。
 
 label: MentorPi M1 (実物)
 simulated: false         # 実物なので、実際の時間を使う
-radius: 0.14             # 仮: 本体 212 × 171 mm の対角の半分 (0.136 m) から
-lidar_x: -0.012          # 公式の形のファイル (Hiwonder/MentorPi-ROS の mecanum.xacro) から。測って確かめる
+radius: 0.135            # 実物を巻き尺で測った (2026-12-27)。本体 212 × 171 mm の対角の半分 (0.136 m) とも合う
+lidar_x: -0.012          # Hiwonder のソース (ロボット V2.0.2 の mecanum.xacro の lidar_Joint: x -0.012242)。測って確かめる
 lidar_height: 0.143      # 同上 (床から base_link 0.051 m + 0.0925 m)。測って確かめる。ゴールの棒と塀は、これより高くする
 max_speed: 0.15          # 初めは遅く。speed_limit が無いので、--speed max もこの値 (実物で確かめたら speed_limit を足して上げる)
 hw_max_speed: 0.6        # メーカーの公表値 (参考のみ。走りには使わない)。出典: Hiwonder の製品説明
@@ -24,8 +32,8 @@ max_turn: 1.0            # 説明の推奨は 2 rad/s まで
 accel: 0.3
 turn_accel: 0.8
 topics:
-  cmd_vel: /controller/cmd_vel   # 説明の値。アプリの自動起動 (~/.stop_ros.sh で止める) も、ここに送る
+  cmd_vel: /controller/cmd_vel   # 実物で確かめた (Twist、受け取るのは odom_publisher)
   cmd_vel_type: Twist
-  odom: /odom            # 説明では、車輪の /odom_raw と IMU を EKF でまとめたもの
-  scan: /scan            # 公式の lidar.launch.py: LiDAR の部品が scan_raw を出し、体に当たった点を除いて scan を出す
+  odom: /odom            # 車輪の /odom_raw と IMU を EKF でまとめたもの (controller.launch.py で odometry/filtered を odom に付け替え)
+  scan: /scan_raw        # 実物で確かめた。/scan は出ない (上の説明)
   imu: /imu

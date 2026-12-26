@@ -17,7 +17,7 @@ The robot-specific values and topics used by the robot rules (navigator.py in na
 | :--- | :--- | :--- |
 | [turtlebot3_burger.yaml](turtlebot3_burger.yaml) | TurtleBot3 burger (Gazebo simulation) | The default. The same values that used to be written directly in the programs |
 | [ugv_rover.yaml](ugv_rover.yaml) | Waveshare UGV Rover (real robot, D500 LiDAR, ROS 2 Humble) | Provisional values, not checked on the real robot |
-| [mentorpi_m1.yaml](mentorpi_m1.yaml) | Hiwonder MentorPi M1 (real robot, mecanum wheels, LiDAR, ROS 2 Humble) | Provisional values taken from Hiwonder's documentation and official source code, not checked on the real robot |
+| [mentorpi_m1.yaml](mentorpi_m1.yaml) | Hiwonder MentorPi M1 (real robot, mecanum wheels, LiDAR, ROS 2 Humble) | Topics and laser orientation checked on the real robot (2026-12-27). Radius measured on the real robot. Laser position and speeds are still provisional |
 | [mentorpi_m1_sim.yaml](mentorpi_m1_sim.yaml) | Hiwonder MentorPi M1 in Gazebo simulation (model in [mentorpi_m1/](mentorpi_m1/README.en.md)) | Same topics, size and speeds as the real-robot settings; only the time is simulation time |
 
 ## 1. Keys
@@ -131,7 +131,7 @@ ros2 topic info -v /controller/cmd_vel
 ros2 topic echo --once /odom --field pose.pose.position
 ```
 
-- Update the topic names and the velocity command message type (Twist or TwistStamped) in [mentorpi_m1.yaml](mentorpi_m1.yaml) to match those on the robot. In the official source code (Hiwonder/MentorPi-ROS), velocity commands go to `/controller/cmd_vel` as Twist, and the laser is `/scan` (the LiDAR driver's `scan_raw` with the points that hit the robot's body removed).
+- Update the topic names and the velocity command message type (Twist or TwistStamped) in [mentorpi_m1.yaml](mentorpi_m1.yaml) to match those on the robot. On the real robot (robot software V2.0.2, 2026-12-27), velocity commands go to `/controller/cmd_vel` as Twist, and the laser is `/scan_raw`. In Hiwonder's `lidar.launch.py`, the node that removes the points hitting the robot's body and publishes `/scan` is commented out, so `/scan` is not published. Laser angle 0 points forward and angles increase counter-clockwise (the ROS convention).
 - Measure the LiDAR mounting position and height and the robot radius with a tape measure, and fix `lidar_x`, `lidar_height` and `radius`.
 
 **4-5. Install the program**
@@ -161,4 +161,4 @@ python3 missions/goals/navigator.py --robot mentorpi_m1 --world room --count 1 -
 ---
 
 **Author**: 5garashi.com Design Office
-**Last updated**: 2026-12-17 JST
+**Last updated**: 2026-12-27 JST
