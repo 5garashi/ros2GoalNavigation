@@ -3,7 +3,7 @@
   概要 / Description: 統合したゴールのルール (ゴールの数・置き方・座標を渡すか・動き方を選ぶ) の決まり・仕様・使い方
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-16
-  版 / Version: 1.10.0
+  版 / Version: 1.10.1
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -12,7 +12,7 @@
 
 日本語 | [English](README.en.md)
 
-バージョン / Version: 1.10.0 ・ 変更の記録: [CHANGELOG.md](CHANGELOG.md) ・ 確かめ方: [TESTING.md](TESTING.md) ・ 図解: [ALGORITHM.md](ALGORITHM.md)
+バージョン / Version: 1.10.1 ・ 変更の記録: [CHANGELOG.md](CHANGELOG.md) ・ 確かめ方: [TESTING.md](TESTING.md) ・ 図解: [ALGORITHM.md](ALGORITHM.md)
 
 1 つのゴールへ向かう課題（navigators/ の gridmap・explore）と、複数のゴールに順にタッチする課題（[two_goals](../two_goals/README.md)・[three_goals](../three_goals/README.md)）を、1 つのプログラムにまとめた区画です。three_goals を土台にしています。次の 4 つをパラメーターで選びます。
 
@@ -182,4 +182,4 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/miss
 ---
 
 **作成者 / Author**: 5garashi.com設計事務所 / 5garashi.com Design Office
-**最終更新 / Last updated**: 2026-12-17 JST
+**最終更新 / Last updated**: 2026-12-27 JST

@@ -8,7 +8,8 @@
 
 A navigator subclasses BaseNavigator, implements control(), and calls run().
 BaseNavigator keeps the pose (dead reckoning: /odom distance along the /imu
-heading, in odom coordinates whose origin is the spawn point), publishes
+heading, in odom coordinates whose origin is the spawn point; on a real robot the
+pose where the run starts becomes the origin, whatever /odom says), publishes
 /cmd_vel with acceleration limits, shows the goal in RViz2, checks for arrival
 and the time limit, and prints progress. run() parses the common arguments,
 picks the goal, places the Gazebo marker, runs the node and prints the result.
@@ -101,6 +102,7 @@ class BaseNavigator(Node):
         self.w_out = 0.0
         self.imu_yaw = None       # /imu の向き / heading from the gyro
         self.yaw_offset = None    # odom の向きと IMU の向きの差 (最初に1回決める)
+        self.odom_yaw0 = 0.0      # 実物: 走り始めた時の odom の向き (これを 0 とする) / odom heading at the start on a real robot
         self.odom_t = None
         self.log = RunLog(None)   # run() が、ファイルにも書くログに差し替える / replaced by run()
         self.pose_hist = collections.deque(maxlen=150)   # (時刻, x, y, yaw): レーザーを測った時刻の位置を求める
@@ -128,9 +130,17 @@ class BaseNavigator(Node):
         """
         t = m.header.stamp.sec + m.header.stamp.nanosec * 1e-9
         if self.pose is None:
-            # 最初の位置と向きは odom から (起動直後は odom も正しい)
-            self.pose = (m.pose.pose.position.x, m.pose.pose.position.y,
-                         self.yaw_of(m.pose.pose.orientation))
+            if REAL:
+                # 実物: odom の原点は、ロボットを動かす部分 (bringup) が起動した所で、出発点とは限らない
+                # (前に走った後や、手で動かした後)。走り始めた所と向きを原点にする
+                # Real robot: the odom origin is where the bringup started, not necessarily the start
+                # (after an earlier run, or after the robot was carried). The start pose becomes the origin.
+                self.odom_yaw0 = self.yaw_of(m.pose.pose.orientation)
+                self.pose = (0.0, 0.0, 0.0)
+            else:
+                # Gazebo: odom の原点は出発点 (世界の起動のたびに出発点から始まる)
+                self.pose = (m.pose.pose.position.x, m.pose.pose.position.y,
+                             self.yaw_of(m.pose.pose.orientation))
             self.odom_t = t
             self.pose_hist.append((t,) + self.pose)
             return
@@ -139,7 +149,7 @@ class BaseNavigator(Node):
         if not 0 < dt < 0.5:
             return
         if self.imu_yaw is None:
-            yaw = self.yaw_of(m.pose.pose.orientation)   # IMU がまだ: odom の向きを使う
+            yaw = self.yaw_of(m.pose.pose.orientation) - self.odom_yaw0   # IMU がまだ: odom の向きを使う
         else:
             if self.yaw_offset is None:
                 self.yaw_offset = self.pose[2] - self.imu_yaw
@@ -345,7 +355,7 @@ def run(navigator_cls, description):
                     else 'Stop teleop_keyboard with Ctrl+C, then run again.')))
         return 2
     p = got['odom'].pose.pose.position
-    start_w = (p.x + spawn[0], p.y + spawn[1])
+    start_w = spawn if REAL else (p.x + spawn[0], p.y + spawn[1])   # 実物は、走り始めた所が出発点
     probe.destroy_node()
 
     if args.goal:

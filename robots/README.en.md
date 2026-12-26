@@ -88,9 +88,9 @@ Choosing a robot with `simulated: false` puts the robot rules into "real-robot m
 
 Only a start heading of +x in the world (`yaw: 0` in world.yaml) is supported. Place the robot facing +x.
 
-## 4. Running on the MentorPi M1 (after it arrives; not yet tried)
+## 4. Running on the MentorPi M1
 
-These steps were written from Hiwonder's documentation (MentorPi on wiki.hiwonder.com, read 2026-12-16). They will be checked and corrected on the real robot.
+These steps were written from Hiwonder's documentation (MentorPi on wiki.hiwonder.com, read 2026-12-16). On 2026-12-27, steps 4-2 and 4-4, and a single gridmap goal in step 4-6 (at 0.08 m/s), were checked and corrected on the real robot (robot software V2.0.2). Step 4-3, the git clone in step 4-5, and missions/goals have not yet been checked on the real robot.
 
 **4-1. Connect**
 
@@ -104,13 +104,16 @@ These steps were written from Hiwonder's documentation (MentorPi on wiki.hiwonde
 
 **4-2. Stop the robot's auto-started app**
 
-When powered on, the robot automatically runs Hiwonder's app (handheld control and so on), which sends velocity commands. These would conflict with the rule's commands, so stop it first.
+When powered on, the robot automatically runs Hiwonder's app (handheld control and so on). Five of its nodes publish velocity commands (`/controller/cmd_vel`). If anything else publishes velocity commands, the rule stops without driving. Inside the container, stop only these five nodes. The nodes that run the motors, the LiDAR and `/odom` keep running, so step 4-3 is not needed (checked with robot software V2.0.2, 2026-12-27).
 
 ```bash
-~/.stop_ros.sh
+for p in lidar_controller line_following object_tracking hand_gesture joystick_control; do
+  pkill -INT -f "install/.*/lib/.*/$p --ros-args"
+done
+ros2 topic info /controller/cmd_vel   # check that Publisher count is 0
 ```
 
-To bring it back afterwards: `sudo systemctl restart start_node.service`.
+You can also stop them with `~/.stop_ros.sh`, but it stops every ROS node, so the bringup in step 4-3 has to be started again. To bring the app back afterwards, run `sudo systemctl restart start_node.service` outside the container (on the robot's Raspberry Pi).
 
 **4-3. Start the parts that run the robot (bringup)**
 
@@ -141,6 +144,9 @@ Inside the robot, get this repository with `git clone https://github.com/5garash
 **4-6. Run**
 
 Build an enclosure in the room (a 2.4 m square in the [worlds/room](../worlds/room/README.en.md) example) and place the robot at the start point facing +x. Start with a single goal whose coordinates are passed to the robot's rule.
+
+- The rule takes the position and heading where the run starts as its origin. You can run it as it is after an earlier run or after carrying the robot by hand (since 3.4.2).
+- `--goal` takes room coordinates. The start point in the room world is (-0.80, 0.00), so `--goal 0.8 0.0` is 1.60 m ahead of the start point and `--goal -0.4 0.0` is 0.40 m ahead of it. The `[setup]` line in the log shows it as "the goal is X m ahead of and Y m to the left of the start".
 
 ```bash
 python3 navigators/gridmap/navigator.py --robot mentorpi_m1 --world room --goal 0.8 0.0

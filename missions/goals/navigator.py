@@ -1184,7 +1184,7 @@ def main():
                  + ('Stop the app of the robot (and its automatic start) (robots/README.en.md).' if real else 'Stop teleop_keyboard.')))
         return 2
     p = got['odom'].pose.pose.position
-    start_w = (p.x + spawn[0], p.y + spawn[1])
+    start_w = spawn if real else (p.x + spawn[0], p.y + spawn[1])   # 実物は、走り始めた所が出発点 (nav_base と同じ)
     probe.destroy_node()
 
     rng = random.Random(args.seed)

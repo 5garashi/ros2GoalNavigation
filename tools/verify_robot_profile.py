@@ -18,9 +18,11 @@ Each case runs in a fresh Python process (the profile is chosen once, at import)
     and --robot is removed from the arguments the navigators parse,
   - an unknown name stops with the list of profiles,
   - the velocity command is built as TwistStamped or Twist, as the profile says,
-  - --speed / ROBOT_SPEED set the forward speed limit within the profile's speed_limit.
+  - --speed / ROBOT_SPEED set the forward speed limit within the profile's speed_limit,
+  - on a real robot the pose where the run starts is the origin, whatever /odom says.
 """
 import json
+import math
 import os
 import subprocess
 import sys
@@ -240,6 +242,59 @@ def main():
         check(f'robots/{name}.yaml: 速さの値の大小が正しい (max_speed <= speed_limit' + (' <= hw_max_speed)' if hw and not q['simulated'] else ')'),
               q['max_speed'] <= q.get('speed_limit', q['max_speed']) and (not hw or q['simulated'] or q.get('speed_limit', q['max_speed']) <= hw),
               (q['max_speed'], q.get('speed_limit'), hw))
+
+    # 9. 位置の原点: 実物では、走り始めた所と向きが原点 (odom の原点は、前に走った後や手で動かした後は出発点と違う。3.4.2)
+    #    Gazebo では、これまでどおり odom の値をそのまま使う (odom の原点 = 出発点)
+    origin = r'''
+import json, math, os, sys
+ROOT = sys.argv.pop(1)
+sys.path.insert(0, os.path.join(ROOT, 'common'))
+import nav_base
+import rclpy
+from nav_msgs.msg import Odometry
+from sensor_msgs.msg import Imu
+rclpy.init()
+class Probe(nav_base.BaseNavigator):
+    def control(self, t, dist):
+        pass
+def odom(t, x, y, yaw, v):
+    m = Odometry(); m.header.stamp.sec = int(t); m.header.stamp.nanosec = int(round((t % 1) * 1e9))
+    m.pose.pose.position.x, m.pose.pose.position.y = x, y
+    m.pose.pose.orientation.z, m.pose.pose.orientation.w = math.sin(yaw / 2), math.cos(yaw / 2)
+    m.twist.twist.linear.x = v
+    return m
+def imu(yaw):
+    m = Imu(); m.orientation.z, m.orientation.w = math.sin(yaw / 2), math.cos(yaw / 2)
+    return m
+out = {}
+for use_imu in (True, False):
+    n = Probe((1.0, 0.0), (0.0, 0.0), 10)
+    if use_imu:
+        n.on_imu(imu(math.pi / 2))
+    n.on_odom(odom(10.0, 1.0, 0.5, math.pi / 2, 0.0))   # odom の原点から (1.0, 0.5)、左へ 90 度の所から走り始める
+    first = n.pose
+    n.on_odom(odom(10.1, 1.0, 0.5, math.pi / 2, 1.0))   # 前へ 1 m/s で 0.1 s
+    out['imu' if use_imu else 'noimu'] = {'first': first, 'after': n.pose}
+    n.destroy_node()
+rclpy.shutdown()
+print('ORIGIN ' + json.dumps(out))
+'''
+    def near(a, b):
+        return all(abs(u - v) < 1e-6 for u, v in zip(a, b))
+    for args, real in ((['--robot', 'mentorpi_m1'], True), ([], False)):
+        q = subprocess.run([sys.executable, '-c', origin, ROOT] + args, capture_output=True, text=True, timeout=60)
+        line = next((ln for ln in q.stdout.splitlines() if ln.startswith('ORIGIN ')), None)
+        d = json.loads(line[7:]) if line else None
+        who = 'mentorpi_m1 (実物)' if real else 'turtlebot3_burger (Gazebo)'
+        for k, how in (('imu', 'IMU あり'), ('noimu', 'IMU なし')):
+            if real:
+                want_first, want_after = (0, 0, 0), (0.1, 0, 0)
+                text = f'{who}・{how}: odom の (1.0, 0.5)・左 90 度から走り始めても、そこが原点 (0, 0, 0) になり、前へ進むと +x へ進む'
+            else:
+                want_first, want_after = (1.0, 0.5, math.pi / 2), (1.0, 0.6, math.pi / 2)
+                text = f'{who}・{how}: これまでどおり odom の値を使う (原点 = 出発点)'
+            check(text, d is not None and near(d[k]['first'], want_first) and near(d[k]['after'], want_after),
+                  d[k] if d else (q.stdout + q.stderr)[-300:])
 
     print('RESULT: ' + ('OK' if not failures else f'NG ({len(failures)} 件)'), flush=True)
     return 0 if not failures else 1

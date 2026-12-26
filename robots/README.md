@@ -88,9 +88,9 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/scri
 
 出発点の向きは、世界の +x（world.yaml の `yaw: 0`）だけに対応しています。ロボットは、正面を +x に向けて置きます。
 
-## 4. MentorPi M1 で動かす手順（届いてから。まだ試していない）
+## 4. MentorPi M1 で動かす手順
 
-Hiwonder の説明（wiki.hiwonder.com の MentorPi、2026-12-16 に読んだ）から書いた手順です。届いたら、実物で確かめて直します。
+Hiwonder の説明（wiki.hiwonder.com の MentorPi、2026-12-16 に読んだ）から書いた手順です。2026-12-27 に、実物（ロボットのソフト V2.0.2）で 4-2・4-4 と、4-6 の gridmap のゴール 1 つ（0.08 m/s）を確かめて直しました。4-3・4-5 の git clone と、missions/goals は、まだ実物で確かめていません。
 
 **4-1. つなぐ**
 
@@ -104,13 +104,16 @@ Hiwonder の説明（wiki.hiwonder.com の MentorPi、2026-12-16 に読んだ）
 
 **4-2. ロボットのアプリの自動起動を止める**
 
-ロボットは電源を入れると、Hiwonder のアプリ（手元の操作など）が自動で動き、速さの指令を送ります。ルールの指令とぶつかるので、先に止めます。
+ロボットは電源を入れると、Hiwonder のアプリ（手元の操作など）が自動で動きます。そのうち 5 つの部品が、速さの指令（`/controller/cmd_vel`）を送る口を持っています。ルールは、ほかに速さの指令を送るものがあると、走らずに止まります。コンテナの中で、この 5 つだけを止めます。モーター・LiDAR・`/odom` を動かす部分は止めないので、4-3 は要りません（ロボットのソフト V2.0.2 で確かめた。2026-12-27）。
 
 ```bash
-~/.stop_ros.sh
+for p in lidar_controller line_following object_tracking hand_gesture joystick_control; do
+  pkill -INT -f "install/.*/lib/.*/$p --ros-args"
+done
+ros2 topic info /controller/cmd_vel   # Publisher count: 0 になったことを確かめる
 ```
 
-終わった後に戻すときは、`sudo systemctl restart start_node.service` です。
+`~/.stop_ros.sh` でも止められますが、ROS の部品をすべて止めるため、4-3 の bringup を起動し直す必要があります。終わった後にアプリを戻すときは、コンテナの外（ロボットの Raspberry Pi）で `sudo systemctl restart start_node.service` を実行します。
 
 **4-3. ロボットを動かす部分（bringup）を起動する**
 
@@ -141,6 +144,9 @@ ros2 topic echo --once /odom --field pose.pose.position
 **4-6. 動かす**
 
 部屋に囲い（[worlds/room](../worlds/room/README.md) の例では一辺 2.4 m）を作り、ロボットを出発点に、正面を +x に向けて置きます。初めは、ゴールの座標をロボットのルールに渡す、ゴール 1 つの形から始めます。
+
+- ルールは、走り始めた所と向きを原点にします。前に走った後や、ロボットを手で運んだ後でも、そのまま走らせられます（3.4.2 から）。
+- `--goal` は部屋の座標です。room の出発点は (-0.80, 0.00) なので、`--goal 0.8 0.0` は出発点から前へ 1.60 m、`--goal -0.4 0.0` は前へ 0.40 m です。ログの `[配置]` に「出発点から前へ ○ m、左へ ○ m」と出ます。
 
 ```bash
 python3 navigators/gridmap/navigator.py --robot mentorpi_m1 --world room --goal 0.8 0.0

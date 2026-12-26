@@ -3,12 +3,18 @@
   概要 / Description: ros2GoalNavigation の版ごとの変更 / Changes in each version
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-13
-  版 / Version: 3.4.1
+  版 / Version: 3.4.2
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
 
 # 変更の記録 / Changelog
+
+## 3.4.2 — 2026-12-27
+
+- common/nav_base.py・missions/goals（1.10.1）: 実物のロボットで、走り始めた所と向きを、位置の推定の原点にするようにした。これまでは、`/odom` の原点を出発点とみなしていた。実物の `/odom` の原点は、ロボットを動かす部分（bringup）が起動した所で、前に走った後や、ロボットを手で運んだ後は出発点と違う。そのため、実物の MentorPi M1 を手で出発点に戻して走らせると、ゴールを違う向きに置き、90° 回ってから進んだ。Gazebo では、これまでどおり `/odom` の値を使う（世界の起動のたびに、原点が出発点になるため）。tools/verify_robot_profile.py に、この確かめを 4 項目足した（直す前のコードで NG になることも確かめた）。robots/README の実物の手順に、アプリの止め方（速さの指令を出す 5 つの部品だけを止める）と、`--goal` が部屋の座標であることを書き足した。
+  common/nav_base.py and missions/goals (1.10.1): on a real robot, the pose where the run starts is now the origin of the pose estimate. Before, the origin of `/odom` was taken as the start point. On a real robot, the `/odom` origin is the place where the bringup was started, which differs from the start point after an earlier run or after the robot has been carried by hand. As a result, when the real MentorPi M1 was carried back to the start and run again, the goal was placed in the wrong direction, and the robot turned 90° before driving. In Gazebo, the `/odom` values are used as before (the origin is the start point each time the world is started). Added four checks for this behaviour to tools/verify_robot_profile.py (they were also confirmed to fail on the code before the fix). In robots/README, the real-robot steps now say how to stop the app (stop only the five nodes that send velocity commands) and that `--goal` takes room coordinates.
+
 
 ## 3.4.1 — 2026-12-27
 

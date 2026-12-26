@@ -3,7 +3,7 @@
   概要 / Description: 統合したゴールのルールの版ごとの変更 / Changes in each version
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-16
-  版 / Version: 1.10.0
+  版 / Version: 1.10.1
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -11,6 +11,12 @@
 # 変更の記録 / Changelog（missions/goals）
 
 この区画の版は、リポジトリ全体の版（最上位の VERSION）とは別に数えます。
+
+## 1.10.1 — 2026-12-27
+
+- 実物のロボットで、出発点（ゴールを乱数で選ぶときの基準）を、`/odom` の位置ではなく、部屋の世界の出発点にした。位置の推定の原点を走り始めた所にする、全体の common/nav_base.py の直しに合わせた。全体の 3.4.2。
+  On a real robot, the start point (the reference for picking goals at random) is now the room world's start point, not the `/odom` position, to match the fix in common/nav_base.py that makes the pose where the run starts the origin of the pose estimate. Repository 3.4.2.
+
 
 ## 1.10.0 — 2026-12-24
 
@@ -125,4 +131,4 @@
 ---
 
 **作成者 / Author**: 5garashi.com設計事務所 / 5garashi.com Design Office
-**最終更新 / Last updated**: 2026-12-17 JST
+**最終更新 / Last updated**: 2026-12-27 JST
