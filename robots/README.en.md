@@ -104,7 +104,7 @@ These steps were written from Hiwonder's documentation (MentorPi on wiki.hiwonde
 
 **4-2. Stop the robot's auto-started app**
 
-When powered on, the robot automatically runs Hiwonder's app (handheld control and so on). Five of its nodes publish velocity commands (`/controller/cmd_vel`). If anything else publishes velocity commands, the rule stops without driving. Inside the container, stop only these five nodes. The nodes that run the motors, the LiDAR and `/odom` keep running, so step 4-3 is not needed (checked with robot software V2.0.2, 2026-12-27).
+When powered on, the robot automatically runs Hiwonder's app (handheld control and so on). Five of its nodes have publishers for velocity commands (`/controller/cmd_vel`). If anything else publishes velocity commands, the rule stops without driving. Inside the container, stop only these five nodes. The nodes that run the motors, the LiDAR and `/odom` keep running, so in step 4-3 only the last part, the node that measures the distance moved from the LiDAR, needs to be started (checked with robot software V2.0.2, 2026-12-27).
 
 ```bash
 for p in lidar_controller line_following object_tracking hand_gesture joystick_control; do
@@ -125,6 +125,14 @@ ros2 launch controller controller.launch.py                        # velocity co
 ros2 launch controller odom_publisher.launch.py                    # /odom (wheels and gyro combined with an EKF)
 ros2 launch peripherals lidar.launch.py                            # LiDAR
 ```
+
+Next, start the node that measures the distance moved from the LiDAR (it publishes `/odom_rf2o`). Hiwonder's auto-started app does not run it, so start it in either case (from 3.5.0).
+
+```bash
+ros2 launch controller rf2o_laser_odometry.launch.py
+```
+
+On the MentorPi M1, the `/odom` speed is the commanded speed itself, not a measured value (Hiwonder's `odom_publisher_node.py`). Driving straight at 0.08 m/s for 4 s, `/odom` said 0.317 m while the robot actually moved 0.28 m. `/odom_rf2o` said 0.279 m (actual 0.29 m), so the rule measures the distance moved with `/odom_rf2o` (`topics.position` in the profile). The heading still comes from the gyro (`/imu`). If `/odom_rf2o` is not being published, the rule shows the command to start it and stops. Because it is computed from the LiDAR, it is more prone to error in open spaces with no walls or objects around.
 
 **4-4. Check the topics and fix the settings**
 

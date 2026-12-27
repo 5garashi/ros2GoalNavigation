@@ -45,6 +45,7 @@ from runlog import RunLog
 ROBOT = robot_profile.PROFILE   # ロボットの設定 (robots/<名前>.yaml) / robot profile
 TOPICS = ROBOT['topics']
 REAL = not ROBOT['simulated']   # 実物: Gazebo の目印を置かず、世界は --world で指定する
+POSITION = TOPICS.get('position')   # 進んだ距離を測るトピック (無ければ /odom の速さから) / topic that measures the distance moved
 ROBOT_R = ROBOT['radius']   # ロボットの半径 / robot radius [m]
 GOAL_MARGIN = 0.35          # ゴールと壁・柱の間 / clearance around goals [m]
 GOAL_MIN_DIST = 1.5         # 今の位置からゴールまでの最短 / minimum goal distance [m]
@@ -54,6 +55,26 @@ REF_SPEED = 0.20            # 時間の閾値 (着けないとあきらめる秒
 TIME_SCALE = max(1.0, REF_SPEED / ROBOT['max_speed'])   # 遅いときは、その分だけ時間の閾値を伸ばす / stretch time thresholds when slower
 SCAN_X = ROBOT['lidar_x']   # レーザーの取り付け位置 (ロボットの中心から) / lidar offset [m]
 MARKER_IGNORE = 0.10        # ゴールの目印の棒をレーザーが見るため、ゴールのこの範囲の点は障害物にしない [m]
+
+
+def position_missing(probe, wait=5.0):
+    """True (after printing how to start it) when topics.position is set but nothing arrives on it."""
+    if not POSITION:
+        return False
+    got = []
+    sub = probe.create_subscription(Odometry, POSITION, lambda m: got.append(1), 10)
+    t_end = time.time() + wait
+    while not got and time.time() < t_end:
+        rclpy.spin_once(probe, timeout_sec=0.2)
+    probe.destroy_subscription(sub)
+    if got:
+        return False
+    start = ROBOT.get('position_start', '')
+    print(tr(f'中止: 進んだ距離を測る {POSITION} を受け取れませんでした。'
+             + (f'先に起動してください: {start}' if start else 'それを出す部品を起動してください。') + ' (robots/README.md)',
+             f'Aborted: no messages received on {POSITION}, which measures the distance moved. '
+             + (f'Start it first: {start}' if start else 'Start the node that publishes it.') + ' (robots/README.en.md)'))
+    return True
 
 
 def speed_text():
@@ -103,6 +124,9 @@ class BaseNavigator(Node):
         self.imu_yaw = None       # /imu の向き / heading from the gyro
         self.yaw_offset = None    # odom の向きと IMU の向きの差 (最初に1回決める)
         self.odom_yaw0 = 0.0      # 実物: 走り始めた時の odom の向き (これを 0 とする) / odom heading at the start on a real robot
+        self.odom_v = 0.0         # /odom の前へ進む速さ (position を使うとき、前か後ろかを決める) / forward speed from /odom
+        self.pos_prev = None      # position の前の値 (x, y) / previous position from the position topic
+        self.pos_pending = 0.0    # position で測り、まだ位置に足していない距離 [m] / distance measured but not yet applied
         self.odom_t = None
         self.log = RunLog(None)   # run() が、ファイルにも書くログに差し替える / replaced by run()
         self.pose_hist = collections.deque(maxlen=150)   # (時刻, x, y, yaw): レーザーを測った時刻の位置を求める
@@ -112,6 +136,8 @@ class BaseNavigator(Node):
         self.create_subscription(Odometry, TOPICS['odom'], self.on_odom, 10)
         self.create_subscription(LaserScan, TOPICS['scan'], self.on_scan, qos_profile_sensor_data)
         self.create_subscription(Imu, TOPICS['imu'], self.on_imu, qos_profile_sensor_data)
+        if POSITION:
+            self.create_subscription(Odometry, POSITION, self.on_position, 10)
         self.create_timer(0.1, self.step)
 
     # ---- センサー / sensors -------------------------------------------------------
@@ -127,8 +153,10 @@ class BaseNavigator(Node):
 
         Wheel odometry alone loses its heading when the wheels slip while
         turning (86 degrees in one test), so the heading comes from the IMU.
+        With topics.position (on_position), the distance comes from that topic instead.
         """
         t = m.header.stamp.sec + m.header.stamp.nanosec * 1e-9
+        self.odom_v = m.twist.twist.linear.x
         if self.pose is None:
             if REAL:
                 # 実物: odom の原点は、ロボットを動かす部分 (bringup) が起動した所で、出発点とは限らない
@@ -148,13 +176,42 @@ class BaseNavigator(Node):
         self.odom_t = t
         if not 0 < dt < 0.5:
             return
+        if POSITION:              # 距離は on_position で測った分 (向きはここで、/odom の周期で更新する)
+            ds, self.pos_pending = self.pos_pending, 0.0
+        else:
+            ds = m.twist.twist.linear.x * dt
+        self.advance(t, ds, self.yaw_of(m.pose.pose.orientation))
+
+    def on_position(self, m):
+        """Distance moved, measured by the position topic (topics.position, e.g. /odom_rf2o from the LiDAR).
+
+        On the MentorPi M1 the /odom speed is the commanded speed, not a measurement, so on the
+        real robot it said 0.317 m where the robot moved 0.28 m (2026-12-27); /odom_rf2o said 0.279 m.
+        Only the size of each step is used: forward or backward comes from the sign of the /odom
+        speed, and the heading from the IMU, so the axes of the topic do not matter (on the robot,
+        the /odom_rf2o position moved opposite to its heading). No step while /odom says the robot
+        is not driving forward or backward (turning in place, standing). The steps are applied at
+        the next /odom message, so the pose keeps one clock and the /odom rate.
+        """
+        if self.pose is None:
+            return                # 原点は on_odom で決める / the origin is set in on_odom
+        p = (m.pose.pose.position.x, m.pose.pose.position.y)
+        prev, self.pos_prev = self.pos_prev, p
+        if prev is None:
+            return
+        step = math.hypot(p[0] - prev[0], p[1] - prev[1])
+        if abs(self.odom_v) < 1e-3 or step > 0.3:   # 止まっている・その場で回る / 飛んだ値 / standing, turning in place, or a jump
+            step = 0.0
+        self.pos_pending += math.copysign(step, self.odom_v)   # 次の /odom で位置に足す / applied at the next /odom
+
+    def advance(self, t, ds, odom_yaw):
+        """Move the pose ds metres along the heading (IMU; odom_yaw until the IMU has spoken)."""
         if self.imu_yaw is None:
-            yaw = self.yaw_of(m.pose.pose.orientation) - self.odom_yaw0   # IMU がまだ: odom の向きを使う
+            yaw = odom_yaw - self.odom_yaw0   # IMU がまだ: odom の向きを使う
         else:
             if self.yaw_offset is None:
                 self.yaw_offset = self.pose[2] - self.imu_yaw
             yaw = self.imu_yaw + self.yaw_offset
-        ds = m.twist.twist.linear.x * dt
         x = self.pose[0] + ds * math.cos(yaw)
         y = self.pose[1] + ds * math.sin(yaw)
         if self.t0_sim is not None and self.done is None:
@@ -353,6 +410,8 @@ def run(navigator_cls, description):
                  f'Aborted: another publisher is sending on {TOPICS["cmd_vel"]} ({others}). '
                  + ('Stop the app of the robot (and its automatic start), then run again (robots/README.en.md).' if REAL
                     else 'Stop teleop_keyboard with Ctrl+C, then run again.')))
+        return 2
+    if position_missing(probe):
         return 2
     p = got['odom'].pose.pose.position
     start_w = spawn if REAL else (p.x + spawn[0], p.y + spawn[1])   # 実物は、走り始めた所が出発点

@@ -1183,6 +1183,8 @@ def main():
                  f'Aborted: another publisher is sending on {nav_base.TOPICS["cmd_vel"]} ({others}). '
                  + ('Stop the app of the robot (and its automatic start) (robots/README.en.md).' if real else 'Stop teleop_keyboard.')))
         return 2
+    if nav_base.position_missing(probe):
+        return 2
     p = got['odom'].pose.pose.position
     start_w = spawn if real else (p.x + spawn[0], p.y + spawn[1])   # 実物は、走り始めた所が出発点 (nav_base と同じ)
     probe.destroy_node()

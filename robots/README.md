@@ -104,7 +104,7 @@ Hiwonder の説明（wiki.hiwonder.com の MentorPi、2026-12-16 に読んだ）
 
 **4-2. ロボットのアプリの自動起動を止める**
 
-ロボットは電源を入れると、Hiwonder のアプリ（手元の操作など）が自動で動きます。そのうち 5 つの部品が、速さの指令（`/controller/cmd_vel`）を送る口を持っています。ルールは、ほかに速さの指令を送るものがあると、走らずに止まります。コンテナの中で、この 5 つだけを止めます。モーター・LiDAR・`/odom` を動かす部分は止めないので、4-3 は要りません（ロボットのソフト V2.0.2 で確かめた。2026-12-27）。
+ロボットは電源を入れると、Hiwonder のアプリ（手元の操作など）が自動で動きます。そのうち 5 つの部品が、速さの指令（`/controller/cmd_vel`）を送る口を持っています。ルールは、ほかに速さの指令を送るものがあると、走らずに止まります。コンテナの中で、この 5 つだけを止めます。モーター・LiDAR・`/odom` を動かす部分は止めないので、4-3 は、最後の「LiDAR から進んだ距離を求める部品」だけを起動します（ロボットのソフト V2.0.2 で確かめた。2026-12-27）。
 
 ```bash
 for p in lidar_controller line_following object_tracking hand_gesture joystick_control; do
@@ -125,6 +125,14 @@ ros2 launch controller controller.launch.py                        # 速さの�
 ros2 launch controller odom_publisher.launch.py                    # /odom（車輪とジャイロを EKF でまとめる）
 ros2 launch peripherals lidar.launch.py                            # LiDAR
 ```
+
+次に、LiDAR から進んだ距離を求める部品（`/odom_rf2o` を出す）を起動します。Hiwonder のアプリの自動起動では動かないので、どちらの場合も起動します（3.5.0 から）。
+
+```bash
+ros2 launch controller rf2o_laser_odometry.launch.py
+```
+
+MentorPi M1 の `/odom` の速さは、送った速さの指令そのもので、測った値ではありません（Hiwonder の `odom_publisher_node.py`）。0.08 m/s で 4 秒まっすぐ進めると、`/odom` は 0.317 m、実際は 0.28 m でした。`/odom_rf2o` は 0.279 m（実際は 0.29 m）だったので、ルールは進んだ距離を `/odom_rf2o` で測ります（設定の `topics.position`）。向きは、これまでどおりジャイロ（`/imu`）です。`/odom_rf2o` が出ていないと、ルールは起動のコマンドを示して止まります。LiDAR から求めるため、周りに壁や物がない広い所では、ずれやすくなります。
 
 **4-4. トピックを確かめて、設定を直す**
 

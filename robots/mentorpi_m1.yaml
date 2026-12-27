@@ -16,6 +16,10 @@
 #     角度 0 が前で、左回りに増える (ROS の決まりのとおり。向きを直す必要はない)。
 #   - Hiwonder のアプリは、電源を入れると自動で動き、/controller/cmd_vel に送る部品が 5 つある。
 #     スマホのアプリで操作していないあいだは、5 秒間に 1 つも指令が流れなかった。
+#   - 進んだ距離: /odom の速さは、送った速さの指令そのもので、測った値ではない (Hiwonder の odom_publisher_node.py)。
+#     0.08 m/s で 4 秒まっすぐ進めると、/odom は 0.317 m、実際は 0.28 m。曲がりながらでは 0.28 m に対し 0.22 m。
+#     LiDAR から動きを求める /odom_rf2o は 0.279 m (実際は 0.29 m)。そのため、距離は /odom_rf2o で測る (position)。
+#     /odom_rf2o は自動では起動しない (Hiwonder の EKF の設定は、受け取る作りになっている)。position_start で起動する。
 # まだ確かめていないこと:
 #   - lidar_x・lidar_height: Hiwonder のソースの形のファイル (mecanum.xacro) の値と同じ。巻き尺で測っていない
 #   - 速さと加速: 実物で走らせていない
@@ -37,3 +41,5 @@ topics:
   odom: /odom            # 車輪の /odom_raw と IMU を EKF でまとめたもの (controller.launch.py で odometry/filtered を odom に付け替え)
   scan: /scan_raw        # 実物で確かめた。/scan は出ない (上の説明)
   imu: /imu
+  position: /odom_rf2o   # 進んだ距離を測る (LiDAR から。上の説明)。向きは imu、前か後ろかは odom の速さの符号
+position_start: ros2 launch controller rf2o_laser_odometry.launch.py   # position が出ていないときに示す、起動のコマンド

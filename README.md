@@ -3,7 +3,7 @@
   概要 / Description: ROS 2 でゴールを探して向かうロボットのルールを、WSL2 上の Gazebo シミュレーションで学ぶ環境の説明と使い方
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-13
-  版 / Version: 3.4.2
+  版 / Version: 3.5.0
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -856,7 +856,7 @@ TurtleBot3 の元のファイル（Apache-2.0）から作った worlds/pentagon�
 
 ### ロボットを切り替える・足す
 
-ロボットの大きさ・速さ・トピックの名前と型は、[robots/](robots/README.md) の YAML に書いています。navigator.py に `--robot 名前` を付けるか、環境変数 `ROBOT_PROFILE` で選びます。省略すると、Gazebo の TurtleBot3 burger（`turtlebot3_burger`）です。Waveshare UGV Rover（`ugv_rover`）の設定は、実物で確かめていない仮の値です。Hiwonder MentorPi M1（`mentorpi_m1`）は、トピックとレーザーの向きを実物で確かめ、半径を実物で測りました（2026-12-27）。レーザーの位置・速さは、まだ仮の値です。
+ロボットの大きさ・速さ・トピックの名前と型は、[robots/](robots/README.md) の YAML に書いています。navigator.py に `--robot 名前` を付けるか、環境変数 `ROBOT_PROFILE` で選びます。省略すると、Gazebo の TurtleBot3 burger（`turtlebot3_burger`）です。Waveshare UGV Rover（`ugv_rover`）の設定は、実物で確かめていない仮の値です。Hiwonder MentorPi M1（`mentorpi_m1`）は、トピックとレーザーの向きを実物で確かめ、半径を実物で測りました（2026-12-27）。進んだ距離は、LiDAR から求める `/odom_rf2o` で測ります（3.5.0）。レーザーの位置・速さは、まだ仮の値です。
 
 Gazebo でも MentorPi M1 を動かせます。起動のスクリプト（`scripts/goal_demo.sh`・`missions/goals/run.sh`）に `--robot mentorpi_m1_sim` を付けると、世界（pentagon・five）に TurtleBot3 の代わりに MentorPi M1 を置き、ルールも同じ設定で動きます。モデルの作りは [robots/mentorpi_m1/README.md](robots/mentorpi_m1/README.md) です。
 

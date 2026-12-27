@@ -3,7 +3,7 @@
   概要 / Description: ROS 2 学習環境の確かめ方
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-13
-  版 / Version: 2.4.0
+  版 / Version: 2.5.0
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -85,6 +85,7 @@ python3 tools/verify_robot_profile.py
 | 知らない名前 | 選べるものを示して止まる |
 | 設定ファイル | `robots/` のすべての YAML に、必要な項目がそろっている |
 | 実物の形 | `--robot mentorpi_m1` で `--world` を付けないと、gridmap と goals が部屋の世界の指定を求めて止まる。Gazebo の gz の部品が無くても、読み込みで失敗しない |
+| 進んだ距離を測るトピック | `topics.position` は mentorpi_m1 だけが `/odom_rf2o`（起動のコマンド `position_start` もある）。mentorpi_m1 では、`/odom_rf2o` の 1 歩の大きさだけ前へ進み、`/odom` の速さ（指令）は足さない。`/odom` の速さが 0 のあいだは進まず、負なら後ろへ進み、0.3 m より大きい 1 歩は数えない（3.5.0） |
 | 位置の原点 | 実物（mentorpi_m1）では、`/odom` の (1.0, 0.5)・左 90° の所から走り始めても、そこが原点 (0, 0, 0) になり、前へ進むと +x へ進む（IMU あり・なしの両方）。Gazebo（burger）では、これまでどおり `/odom` の値をそのまま使う（3.4.2） |
 | 進む速さ（`--speed`） | `--speed`・`--speed=`・環境変数 `ROBOT_SPEED` で、gridmap・reactive の速さの上限と goals の歩き回る速さ（0.9 倍）が変わり、`--speed` が優先され、ルールの引数から取り除かれる。0.20 m/s より遅いと時間の閾値が伸び（0.10 で 2 倍）、ログの `[配置]` に値が出る。範囲の外（burger の 0.40 より速い、0.05 より遅い、数でない、実物で設定の値より速い）は、範囲を示して止まる。`--speed max`（大文字・環境変数でも）は burger で 0.40、実物の mentorpi_m1 で 0.15（メーカーの公表値 0.6 にはならない）。すべての設定で max_speed ≤ speed_limit（実物は ≤ hw_max_speed） |
 
@@ -168,6 +169,7 @@ OPTS="--count 3" bash missions/goals/verify.sh five 3
 | 2026-12-17 | 3.1.0 | goals の目印の位置の推定を、新しい観測ほど重く見るようにした後（通信を分けて、`--no-rviz`）: two_goals mod_five（3.0.0 で未完了の配置、`--speed max`）、two_goals mod_five 種 1・2・3（`--speed max`）、three_goals five 種 3・ゴールなし、goals five 種 3（`--speed max`） | 7 回とも完了。3.0.0 で未完了の配置は 99.6 秒で 2/2 |
 | 2026-12-27 | 3.4.1 | mentorpi_m1.yaml のレーザーを `/scan_raw` に、半径を実物で測った 0.135 m にした後（それぞれの後に 1 回ずつ）: 2-2.（verify_robot_profile.py、`/opt/ros/jazzy/setup.bash` を読み込んで）。実物の MentorPi M1 で、トピックの名前と型（`ros2 topic info -v`）、`/scan_raw` の点の数と近い点、真正面と左に置いた箱が映る角度を確かめた | 62 項目すべて OK、`RESULT: OK`。ROS の環境を読み込まずに流すと、多くの項目が NG になる（読み込むこと）。実物: 箱は真正面で 358°（0.388 m）、左で 86°（0.400 m）。実物で走らせるのは、まだ |
 | 2026-12-27 | 3.4.2 | 実物で走らせる位置の原点を直した後: 2-2.（verify_robot_profile.py に位置の原点を 4 項目足した。直す前の nav_base.py に戻して NG になることも確かめた）、Python のコンパイル。Gazebo（通信を分けて）で verify_nav の gridmap・reactive・explore を pentagon 種 1 2 3、goals の `OPTS="--count 3" verify.sh five 3`。実物の MentorPi M1（room、gridmap、`--goal -0.4 0.0 --speed 0.08`）で、手で出発点に戻した後（`/odom` の向きが左 75°）に 1 回 | 66 項目すべて OK（直す前は 2 項目 NG）。Gazebo は 9 回とも到着、goals は G1 → G2 → G3 で完了。実物: 直す前は右へ 90° 回ってから進んだが、直した後は回らずに前へ進んだ。止まった位置は、推定 0.28 m に対し実測 約 0.22 m、向きは左へ約 30°、走る間に左右にふらついた（車輪の距離の係数か向きの推定のずれ。別に調べる） |
+| 2026-12-27 | 3.5.0 | 進んだ距離を `/odom_rf2o` で測るようにした後: 2-2.（verify_robot_profile.py に 8 項目足した。3.4.2 の nav_base.py に戻して NG になることも確かめた）、Python のコンパイル。Gazebo（通信を分けて）で verify_nav の gridmap・reactive・explore を pentagon 種 1 2 3、goals の `OPTS="--count 3" verify.sh five 3`。実物の MentorPi M1（room、gridmap、`--goal -0.4 0.0 --speed 0.08`）で、`/odom_rf2o` を起動せずに 1 回、起動して 1 回。その前に、速さの指令だけでまっすぐ 0.08 m/s・4 秒進め、`/odom`・`/odom_rf2o`・実測を比べた | 74 項目すべて OK（3.4.2 のコードでは 8 項目 NG）。Gazebo は 9 回とも到着（ゴールとの差 0.10〜0.18 m）、goals は G1 → G2 → G3 で完了。実物: 起動しないときは、起動のコマンドを示して止まった（終了コード 2）。起動したときは到着し、推定で前へ 0.28 m・横 0.00 m・左へ 11° に対し、実測は前へ 約 0.28 m・左へ 約 3 cm・左へ 約 12°（3.4.2 では推定 0.28 m に対し実測 約 0.225 m）。まっすぐの試し: `/odom` 0.317 m・`/odom_rf2o` 0.279 m・実測 約 0.29 m。走る間に右へ約 12° 曲がってから左へ曲がる S 字は残る（別に調べる） |
 
 ---
 

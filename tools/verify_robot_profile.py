@@ -19,7 +19,8 @@ Each case runs in a fresh Python process (the profile is chosen once, at import)
   - an unknown name stops with the list of profiles,
   - the velocity command is built as TwistStamped or Twist, as the profile says,
   - --speed / ROBOT_SPEED set the forward speed limit within the profile's speed_limit,
-  - on a real robot the pose where the run starts is the origin, whatever /odom says.
+  - on a real robot the pose where the run starts is the origin, whatever /odom says,
+  - with topics.position (MentorPi M1: /odom_rf2o), the distance moved comes from that topic.
 """
 import json
 import math
@@ -273,6 +274,9 @@ for use_imu in (True, False):
         n.on_imu(imu(math.pi / 2))
     n.on_odom(odom(10.0, 1.0, 0.5, math.pi / 2, 0.0))   # odom の原点から (1.0, 0.5)、左へ 90 度の所から走り始める
     first = n.pose
+    if nav_base.POSITION:                               # 距離を測るトピックがある設定 (mentorpi_m1): それも 0.1 m 動かす
+        n.odom_v = 1.0
+        n.on_position(Odometry()); p = Odometry(); p.pose.pose.position.x = 0.1; n.on_position(p)
     n.on_odom(odom(10.1, 1.0, 0.5, math.pi / 2, 1.0))   # 前へ 1 m/s で 0.1 s
     out['imu' if use_imu else 'noimu'] = {'first': first, 'after': n.pose}
     n.destroy_node()
@@ -295,6 +299,69 @@ print('ORIGIN ' + json.dumps(out))
                 text = f'{who}・{how}: これまでどおり odom の値を使う (原点 = 出発点)'
             check(text, d is not None and near(d[k]['first'], want_first) and near(d[k]['after'], want_after),
                   d[k] if d else (q.stdout + q.stderr)[-300:])
+
+    # 10. 進んだ距離を測るトピック (topics.position。3.5.0): MentorPi M1 の /odom の速さは指令そのもので、測った値ではない。
+    #     LiDAR の /odom_rf2o の 1 歩の大きさを、/odom の速さの符号の向き (前・後ろ) に、IMU の向きで進める
+    for name in robot_profile.names():
+        q = robot_profile.load(name)
+        want = '/odom_rf2o' if name == 'mentorpi_m1' else None
+        check(f'robots/{name}.yaml: topics.position は {want or "無い (/odom の速さから距離を出す)"}',
+              q['topics'].get('position') == want and (want is None or bool(q.get('position_start'))), q['topics'].get('position'))
+    pos = r'''
+import json, math, os, sys
+ROOT = sys.argv.pop(1)
+sys.path.insert(0, os.path.join(ROOT, 'common'))
+import nav_base
+import rclpy
+from nav_msgs.msg import Odometry
+from sensor_msgs.msg import Imu
+rclpy.init()
+class Probe(nav_base.BaseNavigator):
+    def control(self, t, dist):
+        pass
+def odom(t, v, x=0.0, y=0.0):
+    m = Odometry(); m.header.stamp.sec = int(t); m.header.stamp.nanosec = int(round((t % 1) * 1e9))
+    m.pose.pose.position.x, m.pose.pose.position.y = x, y
+    m.pose.pose.orientation.w = 1.0
+    m.twist.twist.linear.x = v
+    return m
+def at(x, y):
+    m = Odometry(); m.pose.pose.position.x, m.pose.pose.position.y = x, y
+    return m
+imu = Imu(); imu.orientation.z, imu.orientation.w = math.sin(math.pi / 4), math.cos(math.pi / 4)   # 左 90 度
+n = Probe((1.0, 0.0), (0.0, 0.0), 10)
+n.on_imu(imu)
+out = {'position': nav_base.POSITION}
+n.on_odom(odom(10.00, 0.0))                     # 原点
+n.on_odom(odom(10.05, 0.08))                    # 前へ進み始める (速さの指令 0.08 m/s)
+n.on_position(at(5.00, 5.00)); n.on_position(at(5.06, 5.08))   # LiDAR: 0.10 m 動いた (軸の向きは関係ない)
+n.on_odom(odom(10.10, 0.08))
+out['forward'] = n.pose
+n.on_odom(odom(10.15, 0.0))                     # その場で回る・止まる: LiDAR の値が動いても進まない
+n.on_position(at(5.07, 5.10))
+n.on_odom(odom(10.20, 0.0))
+out['still'] = n.pose
+n.on_odom(odom(10.25, -0.08))                   # 後ろへ
+n.on_position(at(5.10, 5.14))                   # 0.05 m
+n.on_odom(odom(10.30, -0.08))
+out['back'] = n.pose
+n.on_odom(odom(10.35, 0.08))
+n.on_position(at(9.0, 9.0))                     # 飛んだ値 (0.3 m より大きい 1 歩) は数えない
+n.on_odom(odom(10.40, 0.08))
+out['jump'] = n.pose
+n.destroy_node(); rclpy.shutdown()
+print('POS ' + json.dumps(out))
+'''
+    q = subprocess.run([sys.executable, '-c', pos, ROOT, '--robot', 'mentorpi_m1'], capture_output=True, text=True, timeout=60)
+    line = next((ln for ln in q.stdout.splitlines() if ln.startswith('POS ')), None)
+    d = json.loads(line[4:]) if line else None
+    def at_x(k, x):
+        return d is not None and abs(d[k][0] - x) < 1e-6 and abs(d[k][1]) < 1e-6 and abs(d[k][2]) < 1e-6
+    check('mentorpi_m1: /odom_rf2o の 1 歩の大きさ (0.10 m) だけ前へ進む。/odom の速さ (指令) は足さない。軸の向きは関係ない',
+          d is not None and d['position'] == '/odom_rf2o' and at_x('forward', 0.10), d or (q.stdout + q.stderr)[-300:])
+    check('mentorpi_m1: /odom の速さが 0 (止まる・その場で回る) のあいだは、/odom_rf2o が動いても進まない', at_x('still', 0.10), d and d['still'])
+    check('mentorpi_m1: /odom の速さが負なら、後ろへ進む (0.05 m)', at_x('back', 0.05), d and d['back'])
+    check('mentorpi_m1: 0.3 m より大きい 1 歩 (飛んだ値) は数えない', at_x('jump', 0.05), d and d['jump'])
 
     print('RESULT: ' + ('OK' if not failures else f'NG ({len(failures)} 件)'), flush=True)
     return 0 if not failures else 1

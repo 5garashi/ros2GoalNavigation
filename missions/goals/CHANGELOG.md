@@ -3,7 +3,7 @@
   概要 / Description: 統合したゴールのルールの版ごとの変更 / Changes in each version
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-16
-  版 / Version: 1.10.1
+  版 / Version: 1.11.0
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -11,6 +11,12 @@
 # 変更の記録 / Changelog（missions/goals）
 
 この区画の版は、リポジトリ全体の版（最上位の VERSION）とは別に数えます。
+
+## 1.11.0 — 2026-12-27
+
+- 実物で、進んだ距離を測るトピック（ロボットの設定の `topics.position`。MentorPi M1 は `/odom_rf2o`）が出ていないときは、起動のコマンドを示して止まるようにした。距離の測り方は、全体の common/nav_base.py の変更による。全体の 3.5.0。
+  On a real robot, the rule now shows the start command and stops if the topic that measures the distance moved (`topics.position` in the robot profile; `/odom_rf2o` on the MentorPi M1) is not being published. The distance measurement itself comes from the change to common/nav_base.py. Repository 3.5.0.
+
 
 ## 1.10.1 — 2026-12-27
 

@@ -3,12 +3,18 @@
   概要 / Description: ros2GoalNavigation の版ごとの変更 / Changes in each version
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-13
-  版 / Version: 3.4.2
+  版 / Version: 3.5.0
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
 
 # 変更の記録 / Changelog
+
+## 3.5.0 — 2026-12-27
+
+- common/nav_base.py・robots/mentorpi_m1.yaml・missions/goals（1.11.0）: ロボットの設定に、進んだ距離を測るトピック（`topics.position`）と、それを起動するコマンド（`position_start`）を書けるようにした。MentorPi M1 は、LiDAR から動きを求める `/odom_rf2o` を使う。MentorPi M1 の `/odom` の速さは、送った速さの指令そのもので、測った値ではない（Hiwonder の `odom_publisher_node.py`）。実物で 0.08 m/s・4 秒まっすぐ進めると、`/odom` は 0.317 m、実際は 0.28 m だった（曲がりながら進むと、0.28 m に対し 0.22 m）。`/odom_rf2o` は 0.279 m（実際は 0.29 m）だった。`/odom_rf2o` からは 1 歩の大きさだけを使い、前か後ろかは `/odom` の速さの符号、向きはこれまでどおり IMU で決める（実物では、`/odom_rf2o` の位置が、その向きと逆へ動いたため）。`/odom_rf2o` が出ていないときは、起動のコマンドを示して止まる。ほかのロボットと Gazebo は、これまでどおり `/odom` の速さから距離を出す。tools/verify_robot_profile.py に 8 項目を足した。robots/README の実物の手順に、`/odom_rf2o` の起動を書き足した。
+  common/nav_base.py, robots/mentorpi_m1.yaml and missions/goals (1.11.0): a robot profile can now name a topic that measures the distance moved (`topics.position`) and the command that starts it (`position_start`). The MentorPi M1 uses `/odom_rf2o`, which estimates the motion from the LiDAR. On the MentorPi M1, the `/odom` speed is the commanded speed itself, not a measured value (Hiwonder's `odom_publisher_node.py`). Driving the real robot straight at 0.08 m/s for 4 s, `/odom` said 0.317 m while the robot actually moved 0.28 m (when it also turned on the way, `/odom` said 0.28 m while the robot moved 0.22 m); `/odom_rf2o` said 0.279 m (actual 0.29 m). Only the size of each step is taken from `/odom_rf2o`: forward or backward comes from the sign of the `/odom` speed, and the heading still comes from the IMU (on the real robot, the `/odom_rf2o` position moved opposite to its heading). If `/odom_rf2o` is not being published, the rule shows the start command and stops. Other robots and Gazebo still take the distance from the `/odom` speed. Added eight checks to tools/verify_robot_profile.py. The real-robot steps in robots/README now include starting `/odom_rf2o`.
+
 
 ## 3.4.2 — 2026-12-27
 
