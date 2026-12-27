@@ -1,5 +1,5 @@
 # ファイル名 / File: missions/goals/markers.py
-# 概要 / Description: ゴールの目印 (G1 赤い棒 1 本、G2 青い棒 2 本、G3 黄の棒 3 本) と、ゴールを囲む塀を Gazebo に置く・消す
+# 概要 / Description: ゴールの目印 (G1 は棒 1 本、G2 は 2 本、G3 は 3 本。色は --colors で選び、省略時は黒) と、ゴールを囲む塀を Gazebo に置く・消す
 # 作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
 # 作成日 / Created: 2026-12-16
 # ライセンス / License: MIT
@@ -39,9 +39,33 @@ if POLE_SHAPE != 'round' and POLE_SHAPE not in L_LEG:
     raise SystemExit(tr(f'POLE_SHAPE は round・l18・l25・l30 のどれかです: {POLE_SHAPE}', f'POLE_SHAPE must be round, l18, l25 or l30: {POLE_SHAPE}'))
 L_T = 0.002         # L 字の柱の厚さ [m]
 DISK_R = 0.15       # 床の円の半径 (審判がタッチとみなす距離と同じ) [m]
-COLORS = {1: '0.9 0 0 1', 2: '0.1 0.3 0.9 1', 3: '0.95 0.8 0 1'}
-RGB = {1: (0.9, 0.0, 0.0), 2: (0.1, 0.3, 0.9), 3: (0.95, 0.8, 0.0)}
-LABELS = {1: tr('赤い棒 1 本', '1 red pole'), 2: tr('青い棒 2 本', '2 blue poles'), 3: tr('黄の棒 3 本', '3 yellow poles')}
+# 目印の色 (--colors で選ぶ名前): Gazebo の色 (RGB)、日本語、英語。カメラで見分ける範囲は navigator.py の color_mask
+COLOR_NAMES = {
+    'black': ((0.05, 0.05, 0.05), '黒い', 'black'),
+    'white': ((0.95, 0.95, 0.95), '白い', 'white'),
+    'red': ((0.9, 0.0, 0.0), '赤い', 'red'),
+    'blue': ((0.1, 0.3, 0.9), '青い', 'blue'),
+    'yellow': ((0.95, 0.8, 0.0), '黄の', 'yellow'),
+    'green': ((0.1, 0.7, 0.2), '緑の', 'green'),
+}
+COLOR_JA = {n: v[1].rstrip('いの') for n, v in COLOR_NAMES.items()}   # 黒・白・赤・青・黄・緑
+DEFAULT_COLORS = ('black', 'black', 'black')   # 実物の目印 (goalMarker) の色
+GOAL_COLORS, COLORS, RGB, LABELS = {}, {}, {}, {}
+# RViz2 のゴールの円の色。目印の色によらず、番号ごとに決まった色にする (黒い円は RViz2 の暗い背景で見えにくいため。3.7.0)
+VIEW_RGB = {1: COLOR_NAMES['red'][0], 2: COLOR_NAMES['blue'][0], 3: COLOR_NAMES['yellow'][0]}
+
+
+def set_colors(names):
+    """Colour of G1, G2, G3 (names in COLOR_NAMES): the Gazebo markers, the labels in the log, and what the camera checks."""
+    for k, n in zip((1, 2, 3), names):
+        rgb, ja, en = COLOR_NAMES[n]
+        GOAL_COLORS[k] = n
+        RGB[k] = rgb
+        COLORS[k] = f'{rgb[0]} {rgb[1]} {rgb[2]} 1'
+        LABELS[k] = tr(f'{ja}棒 {k} 本', f'{k} {en} pole{"s" if k != 1 else ""}')
+
+
+set_colors(DEFAULT_COLORS)
 FENCE_R = 0.29      # 塀の中心線の、ゴールからの距離 [m] (内側 0.275 m、外側 0.305 m。ゴールと壁の間 0.35 m より内側)
 FENCE_T = 0.03      # 塀の厚さ [m]
 FENCE_H = 0.35      # 塀の高さ [m] (レーザーの高さ 0.171 m より高い)

@@ -55,6 +55,8 @@ sys.path.insert(0, os.path.join(ROOT, 'common'))
 sys.path.insert(0, HERE)
 import rclpy  # noqa: E402
 from nav_msgs.msg import Odometry  # noqa: E402
+from rclpy.qos import qos_profile_sensor_data  # noqa: E402
+from sensor_msgs.msg import CameraInfo, Image  # noqa: E402
 from rclpy.node import Node  # noqa: E402
 from visualization_msgs.msg import Marker  # noqa: E402
 
@@ -114,6 +116,28 @@ MARKER_REACH_RANGE = (0.0, 0.30)   # --marker-reach に使える範囲 [m]
 TOUCH_ROBOT = ROBOT_R + MARKER_BASE_R + TOUCH_MARGIN if nav_base.REAL else 0.06
 TOUCH_PAUSE = 1.0           # タッチしたら、この秒数止まる [s]
 REFINE_R = 0.30             # --known: 渡した座標からこの距離以内に、その本数の棒が見えたら、棒の位置に合わせる [m]
+CAMERA = True               # --no-camera で False: カメラで色を確かめない
+CAM_MAX_AGE = 0.3           # これより古い画像は使わない (ロボットが回ると、写った位置がずれる) [s]
+CAM_RANGE = (0.25, 2.0)     # カメラから前へこの距離の目印だけ、色を見る (ロボットの中心から約 0.3 m より先。近いほど、少しの位置のずれで棒から外れる。2026-12-27 実機) [m]
+POLE_BAND = (0.04, 0.15)    # 色を見る、棒の床からの高さの範囲 (実物の棒は 0.178 m、台の上から) [m]
+POLE_STRIP = 0.006          # 色を見る、棒の真ん中の帯の半分の幅 [m] (棒の太さは約 0.02 m)
+POLE_SLIDE = 0.015          # 色を見る帯を、写るはずの位置から左右にこの幅 (棒の太さの半分ほど) まで動かし、色がいちばんはっきりした所で測る [m]
+POLE_SLIDE_PX = 6           # 動かす幅の下限 [画素] (遠くても、向きの 1° ほどのずれを拾う)
+DEPTH_TOL = 0.10            # 深さの画像で、棒の距離からこの差までの画素を棒とみなす [m]
+DEPTH_MAX_DT = 0.25         # 色の画像とこの時間差までの深さの画像を使う [s]
+COLOR_PIX = 0.4             # 帯の点のうち、この割合以上がその色なら、その色の棒 (1 回の見え方)
+COLOR_LOOKS = 3             # 色で判断するのに要る、カメラで見た回数
+COLOR_OK = 0.5              # 見た回数のうち、この割合以上がゴールの色なら「色が合う」
+COLOR_BAD = 0.25            # 見た回数のうち、ゴールの色がこの割合より少なければ「色が違う」: そのゴールに決めない
+STALL_PROMOTE = 2           # 見つけたゴールへ向かう間に、近づけずに地図を作り直した回数がこれに達し、同じ本数のほかの候補があれば、ほかの候補に繰り上げる
+HIDE_HALF = 0.03            # 色を見る前に、棒の中心から左右この幅の向きにレーザーで手前のものがないかを確かめる [m]
+HIDE_MARGIN = 0.06          # 棒よりこれ以上手前に何かあれば、棒は隠れているとして色を数えない [m]
+CAM_TURN_MAX = 0.15         # これより速く回っている間 (rad/s) は、カメラで色を数えない
+CAM_TURN_DT = 0.2           # 回る速さを、画像を撮った時刻の前のこの時間 (s) の向きの差で測る
+BASE_CLEAR = 0.03            # 実物: 棒の形の候補の台の縁から、ロボットの縁までこれだけ離して通る [m]
+CAM_DEBUG = None            # --camera-debug: カメラで色を見た画像を保存するフォルダー
+CAM_DEBUG_MAX = 400         # 保存する画像の数の上限
+RECOUNT_TIMEOUT = 50.0 * nav_base.TIME_SCALE    # 色の合う候補を見直しに行って、この秒数で終わらなければやめる [s]
 NOPATH_WAIT = 10.0          # gridmap: 位置の分かったゴールへの道がない状態がこの秒数続いたら、行けないと疑う [s]
 VIEW_DIST = 1.0             # 目印からこの距離以内で見たときだけ、見た向きを数える (遠いと細い棒を見落とす) [m]
 VIEW_SPAN = math.radians(30)  # 見た向きの広がりがこれ以上になってからタッチする (3 本の棒が隠れて見える向きは ±9°、60° ごと)
@@ -178,6 +202,30 @@ class RunLog:
         self.csv.close()
 
 
+def color_mask(name, rgb):
+    """Pixels (N x 3, RGB 0..1) that look like the colour name. Ranges in HSV, checked under room light (2026-12-27)."""
+    mx = rgb.max(axis=1)
+    mn = rgb.min(axis=1)
+    v = mx
+    s = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-6), 0.0)
+    r, g, b = rgb[:, 0], rgb[:, 1], rgb[:, 2]
+    d = np.maximum(mx - mn, 1e-6)
+    h = np.where(mx == r, (g - b) / d % 6, np.where(mx == g, (b - r) / d + 2, (r - g) / d + 4)) * 60.0
+    if name == 'black':
+        return v < 0.25
+    if name == 'white':
+        return (v > 0.65) & (s < 0.2)
+    if name == 'red':
+        return (s > 0.45) & (v > 0.25) & ((h < 15) | (h >= 345))
+    if name == 'yellow':
+        return (s > 0.45) & (v > 0.35) & (h >= 40) & (h < 70)
+    if name == 'green':
+        return (s > 0.35) & (v > 0.25) & (h >= 80) & (h < 160)
+    if name == 'blue':
+        return (s > 0.35) & (v > 0.2) & (h >= 190) & (h < 260)
+    return np.zeros(len(rgb), bool)
+
+
 class Cand:
     """A place where poles were seen together: a goal candidate (odom coordinates)."""
 
@@ -189,6 +237,8 @@ class Cand:
         self.n[count] = 1
         self.kind = None          # 決めたゴールの番号 (1〜3)
         self.views = []           # 近くで見たときの、目印から見たロボットの向き [rad]
+        self.looks = 0            # カメラで見た回数
+        self.seen_col = {}        # 色の名前 -> その色に見えた回数
 
     def add_view(self, robot):
         if robot is not None and math.hypot(robot[0] - self.x, robot[1] - self.y) <= VIEW_DIST:
@@ -201,6 +251,14 @@ class Cand:
         a = sorted(v % (2 * math.pi) for v in self.views)
         gaps = [b - c for c, b in zip(a, a[1:])] + [a[0] + 2 * math.pi - a[-1]]
         return 2 * math.pi - max(gaps)
+
+    def top(self):
+        """The largest pole count seen side by side often enough (CONFIRM), or None.
+        A count seen only once or twice (a pole of something else lined up by chance) does not decide the goal."""
+        return next((j for j in (3, 2, 1) if self.n[j] >= CONFIRM[j]), None)
+
+    def counts(self):
+        return ', '.join(f'{j}:{self.n[j]}' for j in (1, 2, 3) if self.n[j])
 
     def observe(self, x, y, count):
         self.n[count] += 1
@@ -224,6 +282,29 @@ class GoalsNavigator(explore.ExploreNavigator):
         self.given = dict(self.goals_o) if KNOWN else {}    # ロボットのルールに渡したゴールの座標 (odom)
         self.refined = {}                                   # --known: 棒に合わせた位置 (odom)
         self.log = log
+        self.rejected = set()                               # 違うと分かった候補 (id)。もう番号を付けない
+        self.rc_cand, self.rc_pt, self.rc_since, self.rc_done = None, None, None, set()   # 色の合う候補の本数の見直し
+        self.stalls = {}                                    # 候補 (id) -> 向かう間に、近づけずに地図を作り直した回数
+        self.beeper = nav_base.make_beeper(self)            # ロボットの設定の buzzer。無ければ None
+        self.cam = nav_base.ROBOT.get('camera') if CAMERA else None   # ロボットの設定の camera。無ければ色を確かめない
+        self.cam_on = self.cam is not None
+        self.cam_img = None                                 # (画像 H x W x 3, 'rgb8' か 'bgr8')
+        self.cam_t = None
+        self.cam_K = None                                   # (fx, fy, cx, cy)
+        self.cam_warned = False
+        self.depth = None                                   # (深さ H x W [m]、0 は測れなかった画素, 撮った時刻)
+        if self.cam_on:
+            self.create_subscription(Image, self.cam['image'], self.on_image, qos_profile_sensor_data)
+            self.create_subscription(CameraInfo, self.cam['info'], self.on_cam_info, qos_profile_sensor_data)
+            if self.cam.get('depth'):
+                self.create_subscription(Image, self.cam['depth'], self.on_depth, qos_profile_sensor_data)
+        cols = '、'.join(f'G{k} {markers.COLOR_JA[markers.GOAL_COLORS[k]]}' for k in GOALS)
+        cols_en = ', '.join(f'G{k} {markers.GOAL_COLORS[k]}' for k in GOALS)
+        self.log('配置', tr(f'目印の色: {cols}（' + ('LiDAR で見つけた目印の色を、カメラで確かめる' if self.cam_on else 'カメラは使わない') + '）',
+                 f'marker colours: {cols_en} (' + ('the camera checks the colour of the markers found with the LiDAR' if self.cam_on else 'the camera is not used') + ')'))
+        if self.beeper:
+            self.log('配置', tr('タッチしたと判断したら、ブザーをゴールの番号の回数鳴らします（G1 は 1 回、G2 は 2 回、G3 は 3 回）',
+                     'When the robot judges that it touched a goal, it sounds the buzzer as many times as the goal number (G1 once, G2 twice, G3 three times)'))
         self.true_pose = true_pose                          # CSV に書くためだけ。ルールは使わない
         self.cands3 = []                                    # Cand の並び
         self.by_kind = {}                                   # 決めたゴール: 番号 -> Cand
@@ -290,6 +371,8 @@ class GoalsNavigator(explore.ExploreNavigator):
             return self.view_pt
         k = self.current()
         g = self.known(k) if k else None
+        if g is None and self.rc_pt is not None:
+            return self.rc_pt
         return g if g is not None else self.frontier
 
     def marker_o(self):
@@ -334,6 +417,199 @@ class GoalsNavigator(explore.ExploreNavigator):
         self.retried = False
         self.none_since = None
         self.log('地図', tr('見つけたゴールの位置は覚えています', 'Keeping the positions of the goals already found'))
+        self.note_stall()
+
+    # ---- カメラで色を確かめる / checking the colour with the camera ---------------------------------
+    def on_image(self, msg):
+        if msg.encoding not in ('rgb8', 'bgr8'):
+            if not self.cam_warned:
+                self.cam_warned = True
+                self.log('注意', tr(f'カメラの画像の形式 {msg.encoding} には対応していないため、色を確かめません',
+                         f'The camera image encoding {msg.encoding} is not supported, so the colour is not checked'))
+            return
+        a = np.frombuffer(msg.data, np.uint8).reshape(msg.height, msg.step)[:, :msg.width * 3]
+        self.cam_img = (a.reshape(msg.height, msg.width, 3), msg.encoding)
+        self.cam_t = self.now()
+        self.cam_stamp = self.stamp_of(msg)
+
+    def on_depth(self, msg):
+        """The depth image registered to the colour image (camera.depth): 16UC1 in mm or 32FC1 in m."""
+        if msg.encoding in ('16UC1', 'mono16'):
+            d = np.frombuffer(msg.data, np.uint16).reshape(msg.height, msg.step // 2)[:, :msg.width].astype(np.float32) / 1000.0
+        elif msg.encoding == '32FC1':
+            d = np.nan_to_num(np.frombuffer(msg.data, np.float32).reshape(msg.height, msg.step // 4)[:, :msg.width], nan=0.0, posinf=0.0)
+        else:
+            return
+        self.depth = (d, self.stamp_of(msg))
+
+    def on_cam_info(self, msg):
+        if msg.k[0] > 0:
+            self.cam_K = (msg.k[0], msg.k[4], msg.k[2], msg.k[5])
+
+    def look_color(self, c, pts):
+        """If the poles pts (odom) are all in the camera view, look at the middle strip of each pole and count the colour seen."""
+        if not self.cam_on or self.cam_img is None or self.cam_K is None or self.pose is None:
+            return
+        if self.now() - self.cam_t > CAM_MAX_AGE:
+            return
+        img, enc = self.cam_img
+        fx, fy, cx, cy = self.cam_K
+        fx, fy = fx * self.cam.get('focal_scale', 1.0), fy * self.cam.get('focal_scale', 1.0)
+        h, w = img.shape[:2]
+        x, y, yaw = self.pose
+        stamp = getattr(self, 'cam_stamp', None)
+        hist = getattr(self, 'pose_hist', None)
+        if stamp is not None and hist and abs(stamp - hist[-1][0]) > 1.0:
+            stamp = hist[-1][0]                                # 時刻が合っていないカメラ: いまの向きで回る速さを測る
+        if stamp is not None and hist:
+            # 画像を撮った時の向きで写す。速く回っている間は、時刻の小さなずれでも棒から外れるため数えない
+            # (2026-12-27 実機: 約 1 rad/s で回りながら白い棒を見て、3 回とも棒の外を測った)
+            x, y, yaw = self.pose_at(stamp)
+            before = self.pose_at(stamp - CAM_TURN_DT)[2]
+            if abs(nav_base.wrap(yaw - before)) > CAM_TURN_MAX * CAM_TURN_DT:
+                return
+        dep = None
+        if self.depth is not None and stamp is not None and abs(self.depth[1] - stamp) <= DEPTH_MAX_DT \
+                and self.depth[0].shape[:2] == img.shape[:2]:
+            dep = self.depth[0]
+        cs, sn = math.cos(yaw), math.sin(yaw)
+        names, boxes = [], []
+        for px, py in pts:
+            dx, dy = px - x, py - y
+            fwd = cs * dx + sn * dy - self.cam['x']
+            left = -sn * dx + cs * dy - self.cam.get('y', 0.0)
+            if not CAM_RANGE[0] <= fwd <= CAM_RANGE[1]:
+                return                                     # 目印の全部が写っていない
+            if self.hidden(dx * cs + dy * sn, -dx * sn + dy * cs):
+                return                                     # 手前のものに隠れている: 色はそのものの色
+            u = int(round(cx - fx * left / fwd))
+            hw = max(1, int(fx * POLE_STRIP / fwd))
+            v0 = max(0, int(cy + fy * (self.cam['z'] - POLE_BAND[1]) / fwd))
+            v1 = min(h - 1, int(cy + fy * (self.cam['z'] - POLE_BAND[0]) / fwd))
+            sl = max(POLE_SLIDE_PX, int(fx * POLE_SLIDE / fwd))
+            if u - sl - hw < 0 or u + sl + hw >= w or v1 - v0 < 3:
+                return
+            # 写るはずの位置のまわり (±sl) を見て、帯の幅で色がいちばんはっきりした所の色にする
+            # (2026-12-27 実機: 走りながらだと、焦点距離を直した後も 1〜2° ずれて、棒の横を測ることがあった)
+            area = img[v0:v1 + 1, u - sl - hw:u + sl + hw + 1].astype(np.float32) / 255.0
+            if enc == 'bgr8':
+                area = area[:, :, ::-1]
+            rows, cols = area.shape[:2]
+            ker = np.ones(2 * hw + 1) / (2 * hw + 1)
+            use = np.ones((rows, cols), bool)
+            if dep is not None:
+                # 深さで棒と背景を分ける: 棒の距離にある画素 (白などの棒)。無ければ、距離の出ない画素 (黒い棒は赤外線を返さない)。
+                # 距離の違う背景は使わない (2026-12-27 実機: 白い棒の横の暗い背景を「黒」と測った)
+                d = dep[v0:v1 + 1, u - sl - hw:u + sl + hw + 1]
+                at = np.abs(d - fwd) < DEPTH_TOL                   # 深さはカメラから前への距離
+                use = at if at.mean(axis=0).max() >= 0.5 else (d <= 0)
+            okcol = np.convolve(use.mean(axis=0), ker, mode='valid')     # 帯の位置ごとの、使える画素の割合
+            best, best_f, best_u = None, 0.0, u
+            for name in set(markers.GOAL_COLORS[k] for k in GOALS):
+                m = color_mask(name, area.reshape(-1, 3)).reshape(rows, cols) & use
+                share = np.convolve(m.sum(axis=0) / rows, ker, mode='valid') / np.maximum(okcol, 1e-6)
+                share[okcol < 0.5] = 0.0                                 # 帯の半分以上が棒の画素の所だけ
+                i = int(np.argmax(share))
+                if share[i] > best_f:
+                    best, best_f, best_u = name, float(share[i]), u - sl + i
+            names.append(best if best_f >= COLOR_PIX else None)
+            boxes.append((best_u - hw, v0, best_u + hw, v1, best, best_f, u - sl - hw, u + sl + hw))
+        c.looks += 1
+        if CAM_DEBUG:
+            self.save_look(img, enc, c, boxes)
+        top = max(set(names), key=names.count)
+        if top is not None and names.count(top) * 2 > len(names):
+            c.seen_col[top] = c.seen_col.get(top, 0) + 1
+
+    def save_look(self, img, enc, c, boxes):
+        """--camera-debug: save the picture of one look, with the measured strips and the colour found."""
+        n = getattr(self, '_debug_n', 0)
+        if n >= CAM_DEBUG_MAX:
+            return
+        self._debug_n = n + 1
+        try:
+            import cv2
+        except ImportError:
+            return
+        out = np.ascontiguousarray(img if enc == 'bgr8' else img[:, :, ::-1])
+        for x0, y0, x1, y1, best, f, a0, a1 in boxes:
+            cv2.rectangle(out, (a0, y0), (a1, y1), (0, 200, 255), 1)          # 探した範囲 / searched
+            cv2.rectangle(out, (x0, y0), (x1, y1), (0, 0, 255), 1)            # 色を決めた帯 / strip used
+            cv2.putText(out, f'{best or "-"} {f:.2f}', (max(0, x0 - 20), max(10, y0 - 4)),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.4, (0, 0, 255), 1)
+        os.makedirs(CAM_DEBUG, exist_ok=True)
+        num = self.cands3.index(c) + 1 if c in self.cands3 else 0
+        cv2.imwrite(os.path.join(CAM_DEBUG, f'{self.el():07.1f}s_cand{num:03d}_{c.top() or 0}_at{c.x:+.2f}{c.y:+.2f}.jpg'), out)
+
+    def hidden(self, rx, ry):
+        """True if the latest scan sees something clearly nearer than the pole at (rx, ry) (robot frame),
+        in the directions the camera looks through to reach the pole's middle strip. The camera sits
+        close to the lidar, so a nearer object there also covers the pole in the image (2026-12-27: a
+        near black pole was measured as the colour of the white poles behind it)."""
+        s = getattr(self, 'scan', None)
+        if s is None:
+            return False
+        lx = rx - nav_base.SCAN_X
+        d = math.hypot(lx, ry)
+        if d < 1e-3:
+            return False
+        a0 = math.atan2(ry, lx)
+        half = math.atan2(HIDE_HALF, d)
+        r = np.asarray(s.ranges, np.float32)
+        a = s.angle_min + np.arange(len(r)) * s.angle_increment
+        diff = np.abs((a - a0 + math.pi) % (2 * math.pi) - math.pi)
+        near = (diff <= half) & np.isfinite(r) & (r > s.range_min) & (r < d - HIDE_MARGIN)
+        return bool(near.any())
+
+    def color_state(self, c, k):
+        """'ok' / 'bad' / 'unknown': whether candidate c looked like the colour of G{k} in the camera."""
+        if not self.cam_on or c.looks < COLOR_LOOKS:
+            return 'unknown'
+        f = c.seen_col.get(markers.GOAL_COLORS[k], 0) / c.looks
+        return 'ok' if f >= COLOR_OK else 'bad' if f < COLOR_BAD else 'unknown'
+
+    def color_note(self, c, k):
+        """Text for the log: the colour check of candidate c as G{k}."""
+        if not self.cam_on:
+            return '', ''
+        name = markers.GOAL_COLORS[k]
+        n = c.seen_col.get(name, 0)
+        if c.looks < COLOR_LOOKS:
+            return (f'。色はカメラで確かめられなかった（{c.looks} 回しか写らなかった）',
+                    f'; the colour could not be checked with the camera (seen only {c.looks} times)')
+        return (f'。色: {markers.COLOR_JA[name]}に見えたのは、カメラで {c.looks} 回見たうち {n} 回',
+                f'; colour: looked {name} in {n} of {c.looks} camera views')
+
+    # ---- 違うと分かった候補と、繰り上げ / rejecting a candidate and promoting the next ------------
+    def alternatives(self, k, c):
+        """Other candidates that may become G{k} when c is rejected: seen often enough as k poles, not part of another marker."""
+        return [o for o in self.cands3 if o is not c and id(o) not in self.rejected
+                and o.kind is None and o.top() == k and self.free_or_vouched(o, k)]
+
+    def reject(self, c, k, ja, en):
+        """The marker c taken for G{k} is wrong: never use it again. classify() then promotes the next candidate."""
+        self.rejected.add(id(c))
+        c.kind = -1
+        self.nopath_since = None
+        self.nopath_reset.discard(k)
+        self.drop_kind(c, k, ja, en)
+        self.classify()
+
+    def note_stall(self):
+        """Count map rebuilds while heading for a goal already found. After STALL_PROMOTE, if another candidate
+        with the same number of poles exists, the found one is taken as wrong (e.g. an object that looks like
+        a pole, behind another marker) and the next candidate is promoted."""
+        if KNOWN:
+            return
+        k = self.current()
+        c = self.by_kind.get(k) if k is not None else None
+        if c is None:
+            return
+        self.stalls[id(c)] = self.stalls.get(id(c), 0) + 1
+        if self.stalls[id(c)] >= STALL_PROMOTE and self.alternatives(k, c):
+            n = self.stalls[id(c)]
+            self.reject(c, k, f'地図を {n} 回作り直しても近づけないため、使わないことにしました',
+                        f'could not be reached even after rebuilding the map {n} times, so it is no longer used')
 
     # ---- 棒の見分け / pole grouping -----------------------------------------------------
     def detect_pole(self):
@@ -445,6 +721,17 @@ class GoalsNavigator(explore.ExploreNavigator):
                 best = Cand(cx, cy, len(g))
                 self.cands3.append(best)
             best.add_view(self.pose)
+            self.look_color(best, g)
+
+    def free_or_vouched(self, c, k):
+        """ring_clear, or the camera confirmed the colour of G{k} (not black). A marker placed close to a box
+        or a wall fails the ring check, but furniture ends are rarely white or coloured; black is not used
+        this way (furniture legs and shadows look black). 2026-12-27 real robot: the white G2 beside a box
+        was taken as the end of a wall."""
+        if self.ring_clear(c):
+            return True
+        col = markers.GOAL_COLORS[k]
+        return col != 'black' and self.color_state(c, k) == 'ok'
 
     def ring_clear(self, c):
         """Few wall cells on a ring around c: a marker standing free, not the end of a wall.
@@ -470,7 +757,7 @@ class GoalsNavigator(explore.ExploreNavigator):
             if g is None or k in self.refined:
                 continue
             for c in self.cands3:
-                if c.m == k and c.n[k] >= CONFIRM[k] and math.hypot(c.x - g[0], c.y - g[1]) <= REFINE_R:
+                if c.top() == k and math.hypot(c.x - g[0], c.y - g[1]) <= REFINE_R:
                     self.refined[k] = (c.x, c.y)
                     self.log('棒', tr(f'G{k} の棒 ({markers.LABELS[k]}) が、渡された座標 {self.w(g)} から '
                      f'{math.hypot(c.x - g[0], c.y - g[1]):.2f} m の {self.w((c.x, c.y))} に見えました。'
@@ -484,14 +771,33 @@ class GoalsNavigator(explore.ExploreNavigator):
         if KNOWN:
             self.refine()
             return
-        for c in self.cands3:
-            m = c.m
-            if m not in GOALS:
-                continue                                   # --count より多い本数: このルールのゴールではない
+        # カメラで色が合うと確かめた候補を先に見る (ほかは見つけた順)。色の違う候補を外した後、遠くの
+        # 確かめていない候補より、色の合う候補を繰り上げる (2026-12-27 実機: 3 m 先の届かない候補に 90 s ずつ使った)
+        for c in list(self.cands3):                        # 先に、色の違う候補からゴールの番号を外す
+            m = c.top()
+            if id(c) in self.rejected or m is None or m not in GOALS:
+                continue
+            if c.kind == m and self.by_kind.get(m) is c and self.color_state(c, m) == 'bad':
+                c.kind = None                              # 色が違う: その番号を外す (本数が変われば、別の番号になれる)
+                ja, en = self.color_note(c, m)
+                self.drop_kind(c, m, f'カメラで見ると、色が {markers.COLOR_JA[markers.GOAL_COLORS[m]]} ではありませんでした{ja}',
+                               f'did not look {markers.GOAL_COLORS[m]} in the camera{en}')
+
+        def color_ok(c):
+            m = c.top()
+            return m in GOALS and self.color_state(c, m) == 'ok'
+        for c in sorted(self.cands3, key=lambda c: not color_ok(c)):
+            if id(c) in self.rejected:
+                continue                                   # 違うと分かった候補
+            m = c.top()                                    # 決めるのに足りる回数見えた、いちばん多い本数
+            if m is None or m not in GOALS:
+                continue                                   # まだ決められない / --count より多い本数: このルールのゴールではない
             if c.kind is not None and c.kind >= m:
                 continue
-            if c.n[m] < CONFIRM[m] or not self.ring_clear(c):
+            if not self.free_or_vouched(c, m):
                 continue
+            if self.color_state(c, m) == 'bad':
+                continue                                   # カメラで見ると、そのゴールの色ではない
             # 本数の多い目印のすぐそば: その目印の棒が隠れて少なく見えただけ (ゴールどうしは GOAL_MIN_DIST 以上離れる)
             # next to a marker with more poles: the same marker seen with fewer poles because one is hidden (goals are at least GOAL_MIN_DIST apart)
             big = next(((j, o) for j, o in self.by_kind.items()
@@ -548,7 +854,11 @@ class GoalsNavigator(explore.ExploreNavigator):
                     note = tr('。順番がまだなので、位置を覚えて近づきません', '. Not its turn yet, so saving its position and not going near it')
                 elif m in self.touched or m in self.missing or m in self.unreachable or (turn is None or m < turn):
                     note = tr('。順番は過ぎています', '. Its turn has passed')
-                self.log('発見', tr(f'G{m}（{markers.LABELS[m]}）を見つけました: 位置 {self.w((c.x, c.y))}、{seen}{note}', f'Found G{m} ({markers.LABELS[m]}): position {self.w((c.x, c.y))}, {seen}{note}'))
+                if (m, id(c)) in self.warned:              # 前に「別の場所にも G{m} らしい目印」とした候補
+                    self.log('繰り上げ', tr(f'G{m} と思っていた目印が違うと分かったため、次の候補 {self.w((c.x, c.y))} を G{m} にします（{seen}{note}）',
+                             f'The marker taken for G{m} turned out to be wrong, so the next candidate at {self.w((c.x, c.y))} becomes G{m} ({seen}{note})'))
+                else:
+                    self.log('発見', tr(f'G{m}（{markers.LABELS[m]}）を見つけました: 位置 {self.w((c.x, c.y))}、{seen}{note}', f'Found G{m} ({markers.LABELS[m]}): position {self.w((c.x, c.y))}, {seen}{note}'))
 
     # ---- 地図の手直し / map edits ------------------------------------------------------
     def clear_around(self, p, r):
@@ -583,6 +893,28 @@ class GoalsNavigator(explore.ExploreNavigator):
             y0, x0 = cy - k_out, cx - k_out
             ys, xs = max(0, y0), max(0, x0)
             ye, xe = min(N, cy + k_out + 1), min(N, cx + k_out + 1)
+            if ys < ye and xs < xe:
+                self.blocked[ys:ye, xs:xe] |= disk[ys - y0:ye - y0, xs - x0:xe - x0]
+        if not nav_base.REAL:
+            return
+        # 実物: 目印の台はレーザーより低く、地図に写らない。棒の形の候補 (ゴールでないと分かったものも) のまわりに、
+        # 台の縁まで + 余裕の範囲を通らない (2026-12-27 実機: 黒い 1 本のダミーの台にぶつかった)
+        goal = self.known(turn) if turn is not None else None
+        r = ROBOT_R + MARKER_BASE_R + BASE_CLEAR
+        k_b = int(math.ceil(r / RES))
+        yy, xx = np.ogrid[-k_b:k_b + 1, -k_b:k_b + 1]
+        disk = (yy * yy + xx * xx) * RES * RES <= r ** 2
+        for c in self.cands3:
+            if goal is not None and math.hypot(c.x - goal[0], c.y - goal[1]) < SAME_KIND_R:
+                continue                                   # いま向かうゴール: 近づいてタッチする
+            if self.view_pt is not None and c is self.by_kind.get(turn):
+                continue
+            if self.pose is not None and math.hypot(c.x - self.pose[0], c.y - self.pose[1]) < r:
+                continue                                   # もう範囲の中にいる (出発点のすぐ前の目印など): 閉じ込めない
+            cy, cx = self.cell((c.x, c.y))
+            y0, x0 = cy - k_b, cx - k_b
+            ys, xs = max(0, y0), max(0, x0)
+            ye, xe = min(N, cy + k_b + 1), min(N, cx + k_b + 1)
             if ys < ye and xs < xe:
                 self.blocked[ys:ye, xs:xe] |= disk[ys - y0:ye - y0, xs - x0:xe - x0]
 
@@ -689,7 +1021,12 @@ class GoalsNavigator(explore.ExploreNavigator):
                 return
             if math.hypot(goal[0] - x, goal[1] - y) < TOUCH_ROBOT:
                 self.touched[k] = self.el()
+                if self.beeper:
+                    self.beeper(k)                          # G1 は 1 回、G2 は 2 回、G3 は 3 回
                 basis = (tr('棒の位置で判断', 'based on the pole position') if (not KNOWN or k in self.refined) else tr('渡された座標で判断', 'based on the coordinates given'))
+                if not KNOWN:
+                    ja, en = self.color_note(self.by_kind[k], k)
+                    basis += tr(ja, en)
                 self.log('タッチ', tr(f'G{k} にタッチしたと判断しました ({basis}): 推定位置 {self.w((x, y))}、'
                      f'G{k} の位置 {self.w(goal)}',
                      f'The robot judged that it touched G{k} ({basis}): estimated position {self.w((x, y))}, '
@@ -708,6 +1045,8 @@ class GoalsNavigator(explore.ExploreNavigator):
                          if NAV == 'reactive' else ''))
         if NAV == 'reactive':
             self.wander(t)
+            return
+        if self.recount(k, t, new_scan):
             return
         if self.explored_all:
             self.skip(k, tr('全域を調べ終えた', 'searched the whole area'))
@@ -817,7 +1156,11 @@ class GoalsNavigator(explore.ExploreNavigator):
                          f'{"left" if self.escape_turn > 0 else "right"} ({dist:.2f} m to the target)'))
         if self.escape_until is not None:
             if t < self.escape_until - 1.5:
-                self.send(-0.08, 0)
+                if nav_base.rear_blocked(self):
+                    self.escape_until = t + 1.5            # 後ろにものがある: 下がらず、向きだけ変える
+                    self.send(0, 0)
+                else:
+                    self.send(-0.08, 0)
             elif t < self.escape_until:
                 self.send(0, self.escape_turn * reactive.W_MAX)
             else:
@@ -913,18 +1256,19 @@ class GoalsNavigator(explore.ExploreNavigator):
         c = self.by_kind[k]
         if (k == max(GOALS) and NAV == 'gridmap') or id(c) in self.view_ok:
             return True
-        if c.m > k and c.n[c.m] >= CONFIRM[c.m]:
-            self.drop_kind(c, k, f'数えると {c.m} 本で、G{k} の本数より多い目印でした。タッチしません',
-                           f'was counted as having {c.m} poles, more than G{k} has. It will not be touched')
+        top = c.top()
+        if top is not None and top > k:
+            self.drop_kind(c, k, f'数えると {top} 本で、G{k} の本数より多い目印でした。タッチしません',
+                           f'was counted as having {top} poles, more than G{k} has. It will not be touched')
             c.kind = None                                  # 本数で決め直す (classify)
             return False
         x, y, _ = self.pose
         if c.span() >= VIEW_SPAN:
             self.view_ok.add(id(c))
             self.log('確認', tr(f'G{k} の本数を、向きが {math.degrees(c.span()):.0f}° 違う所から確かめました: '
-                     f'{c.m} 本 (近くで {len(c.views)} 回見た)',
+                     f'{k} 本 (近くで {len(c.views)} 回見た。本数ごとの回数 {c.counts()})',
                      f'Counted the poles of G{k} from viewing directions {math.degrees(c.span()):.0f}° apart: '
-                     f'{c.m} pole{"s" if c.m != 1 else ""} (close-up observations: {len(c.views)})'))
+                     f'{k} pole{"s" if k != 1 else ""} (close-up observations: {len(c.views)}; sightings per pole count {c.counts()})'))
             self.end_view()
             return True
         if self.view_pt is None:
@@ -937,13 +1281,85 @@ class GoalsNavigator(explore.ExploreNavigator):
                 self.start_view(c, k, t, -1)
             else:
                 self.log('注意', tr(f'G{k} を別の向きから見られませんでした (広がり {math.degrees(c.span()):.0f}°)。'
-                     f'{c.m} 本として進みます',
+                     f'{k} 本として進みます',
                      f'Could not see G{k} from another direction (spread {math.degrees(c.span()):.0f}°). '
-                     f'Going on, assuming {c.m} pole{"s" if c.m != 1 else ""}'))
+                     f'Going on, assuming {k} pole{"s" if k != 1 else ""}'))
                 self.view_ok.add(id(c))
                 self.end_view()
                 return True
         return False
+
+    def pick_recount(self, k):
+        """A candidate that may be G{k} with a pole hidden: seen with fewer poles than G{k}, but in the
+        camera it looked the colour of G{k}. The nearest one not yet rechecked, or None.
+        (2026-12-27, the owner's idea: a white single pole may be the white G2 seen with one pole hidden.)"""
+        if KNOWN or not self.cam_on:
+            return None
+        want = markers.GOAL_COLORS[k]
+        x, y, _ = self.pose
+        best = None
+        for c in self.cands3:
+            if id(c) in self.rejected or id(c) in self.rc_done or c.kind is not None:
+                continue
+            if (c.top() or 0) >= k:
+                continue                                   # もう k 本以上と決まった: 本数の数え方 (classify) に任せる
+            if c.looks < COLOR_LOOKS or c.seen_col.get(want, 0) < COLOR_OK * c.looks:
+                continue
+            if not self.ring_clear(c):
+                continue
+            d = math.hypot(c.x - x, c.y - y)
+            if best is None or d < best[0]:
+                best = (d, c)
+        return best[1] if best else None
+
+    def recount(self, k, t, new_scan):
+        """While searching for G{k}: go and look again at a candidate of the right colour from another
+        direction, before exploring. True while doing so (this step is used up)."""
+        c = self.rc_cand
+        if c is not None:
+            why = None
+            if id(c) in self.rejected or c.kind is not None:
+                why = ('ほかの目印と分かった', 'turned out to be another marker')
+            elif (c.top() or 0) >= k:
+                why = (f'{k} 本に見えた', f'seen as {k} poles')
+            elif c.span() >= VIEW_SPAN:
+                why = (f'向きが {math.degrees(c.span()):.0f}° 違う所から見ても {c.m} 本だった',
+                       f'still {c.m} pole{"s" if c.m != 1 else ""} from viewing directions {math.degrees(c.span()):.0f}° apart')
+            elif t - self.rc_since > RECOUNT_TIMEOUT:
+                why = (f'{RECOUNT_TIMEOUT:.0f} 秒で見直せなかった', f'could not look again within {RECOUNT_TIMEOUT:.0f} s')
+            if why is None:
+                self.move_to(t, new_scan)
+                return True
+            self.rc_done.add(id(c))
+            self.rc_cand = self.rc_pt = None
+            self.path = []
+            self.log('確認', tr(f'候補 {self.w((c.x, c.y))} の見直しを終えました: {why[0]}',
+                     f'Finished looking again at the candidate at {self.w((c.x, c.y))}: {why[1]}'))
+            return False
+        c = self.pick_recount(k)
+        if c is None:
+            return False
+        x, y, _ = self.pose
+        base = math.atan2(y - c.y, x - c.x)
+        p = None
+        for a in (base + math.pi / 2, base - math.pi / 2, base):
+            q = (c.x + VIEW_STAND * math.cos(a), c.y + VIEW_STAND * math.sin(a))
+            cy, cx = self.cell(q)
+            if 0 <= cy < N and 0 <= cx < N and not self.blocked[cy, cx]:
+                p = q
+                break
+        if p is None:
+            self.rc_done.add(id(c))
+            return False
+        self.rc_cand, self.rc_pt, self.rc_since = c, p, t
+        self.path = []
+        col = markers.GOAL_COLORS[k]
+        self.log('確認', tr(f'候補 {self.w((c.x, c.y))} は {c.m} 本に見えたが、カメラでは G{k} と同じ{markers.COLOR_JA[col]}色に見えた'
+                 f'（{c.looks} 回のうち {c.seen_col.get(col, 0)} 回）。棒が隠れた G{k} かもしれないため、{self.w(p)} から見て本数を数え直します',
+                 f'The candidate at {self.w((c.x, c.y))} was seen with {c.m} pole{"s" if c.m != 1 else ""}, but looked {col} like G{k} in the camera '
+                 f'({c.seen_col.get(col, 0)} of {c.looks} views). It may be G{k} with a pole hidden, so counting its poles again from {self.w(p)}'))
+        self.move_to(t, new_scan)
+        return True
 
     def start_view(self, c, k, t, sign):
         x, y, _ = self.pose
@@ -962,9 +1378,9 @@ class GoalsNavigator(explore.ExploreNavigator):
         self.view_since = t
         self.path = []
         if self.view_side == 1:
-            self.log('確認', tr(f'G{k} らしい目印 ({c.m} 本) に近づきました。棒が重なって隠れていないか確かめるため、'
+            self.log('確認', tr(f'G{k} らしい目印 ({k} 本) に近づきました。棒が重なって隠れていないか確かめるため、'
                      f'横の {self.w(p)} へ回って、別の向きから見ます',
-                     f'Near a possible G{k} marker ({c.m} pole{"s" if c.m != 1 else ""}). To check that no pole is hidden behind another, '
+                     f'Near a possible G{k} marker ({k} pole{"s" if k != 1 else ""}). To check that no pole is hidden behind another, '
                      f'moving sideways to {self.w(p)} to look from another direction'))
 
     def end_view(self):
@@ -1017,10 +1433,33 @@ class GoalsNavigator(explore.ExploreNavigator):
     def skip(self, k, why):
         self.missing[k] = self.el()
         self.log('欠落', tr(f'G{k} は見つかりませんでした（{why}）。G{k} を飛ばします', f'G{k} was not found ({why}). Skipping G{k}'))
+        for c in self.cands3:                              # 後で確かめられるよう、使わなかった候補と理由を残す
+            if not c.n[k] or c.kind == k:
+                continue
+            top = c.top()
+            if top is None:
+                ja, en = '決めるのに足りる回数、同じ本数で見えていない', 'no count seen often enough to decide'
+            elif top != k:
+                ja, en = f'{top} 本の目印と数えた', f'counted as a marker with {top} poles'
+            elif self.color_state(c, k) == 'bad':
+                ja, en = 'カメラで見ると、色が違った', 'did not look the right colour in the camera'
+            elif c.kind == -1:
+                ja, en = '本数の多い目印、または同じ目印の別の候補とした', 'taken as a marker with more poles, or another candidate of the same marker'
+            elif not self.free_or_vouched(c, k):
+                ja, en = 'まわりに壁があり、壁の端とした', 'walls around it, taken as the end of a wall'
+            else:
+                ja, en = 'ほかの理由', 'other reason'
+            self.log('候補', tr(f'G{k} に使わなかった候補 {self.w((c.x, c.y))}: 本数ごとの回数 {c.counts()}、{ja}',
+                     f'Candidate not used for G{k} at {self.w((c.x, c.y))}: sightings per pole count {c.counts()}; {en}'))
         self.stage += 1
         self.begin_stage(self.now())
 
     def give_up(self, k, why):
+        c = self.by_kind.get(k)
+        if not KNOWN and c is not None and self.alternatives(k, c):
+            self.reject(c, k, f'行けないと判断したため（{why}）、使わないことにしました',
+                        f'cannot be reached ({why}), so it is no longer used')
+            return
         self.unreachable[k] = self.el()
         self.log('到達不能', tr(f'G{k} {self.w(self.known(k))} には行けないと判断しました（{why}）。G{k} を飛ばします', f'Judged that G{k} {self.w(self.known(k))} cannot be reached ({why}). Skipping G{k}'))
         self.stage += 1
@@ -1056,7 +1495,7 @@ class GoalsNavigator(explore.ExploreNavigator):
             mk.pose.orientation.w = 1.0
             mk.scale.x = mk.scale.y = 2 * TOUCH
             mk.scale.z = 0.1
-            r, gg, b = markers.RGB[k]
+            r, gg, b = markers.VIEW_RGB[k]
             mk.color.r, mk.color.g, mk.color.b, mk.color.a = r, gg, b, 0.6
             self.mpub.publish(mk)
         for k in GOALS:                                     # ロボットが使っている位置 (球)
@@ -1070,7 +1509,7 @@ class GoalsNavigator(explore.ExploreNavigator):
             mk.pose.position.x, mk.pose.position.y, mk.pose.position.z = p[0], p[1], 0.3
             mk.pose.orientation.w = 1.0
             mk.scale.x = mk.scale.y = mk.scale.z = 0.12
-            r, gg, b = markers.RGB[k]
+            r, gg, b = markers.VIEW_RGB[k]
             mk.color.r, mk.color.g, mk.color.b, mk.color.a = r, gg, b, 1.0
             self.mpub.publish(mk)
 
@@ -1097,7 +1536,7 @@ def pick_goals(spec, start, rng, all_present):
 
 
 def main():
-    global GOALS, KNOWN, NAV, WANDER, GIVE_UP, MARKER_BASE_R, TOUCH_ROBOT
+    global GOALS, KNOWN, NAV, WANDER, GIVE_UP, MARKER_BASE_R, TOUCH_ROBOT, CAMERA, CAM_DEBUG
     ap = argparse.ArgumentParser(description=tr('ゴールの数・置き方・座標を渡すか・動き方を選び、行けるゴールに G1→G2→G3 の順にタッチする', 'Choose the number of goals, the layout, whether to pass coordinates and the navigation strategy, and touch the reachable goals in the order G1->G2->G3'))
     ap.add_argument('--count', type=int, default=3, choices=(1, 2, 3), help=tr('ゴールの数 (G1〜GN)。省略時 3', 'number of goals (G1 to GN), default 3'))
     ap.add_argument('--all-present', action='store_true', help=tr('ゴールを必ず置く (省略時は、それぞれ 70%% の確率で置く)', 'always place every goal (default: each with a 70%% chance)'))
@@ -1118,6 +1557,12 @@ def main():
     ap.add_argument('--marker-reach', type=float, default=MARKER_BASE_R,
                     help=tr(f'実物: ゴールの中心から目印の台の縁までの上限 [m]。止まる距離は ロボットの半径 + これ + {TOUCH_MARGIN}。{MARKER_REACH_RANGE[0]}〜{MARKER_REACH_RANGE[1]}、省略時 {MARKER_BASE_R}',
                             f'real robot: upper limit of the distance from the goal centre to the edge of the marker base [m]; the robot stops at robot radius + this + {TOUCH_MARGIN}; {MARKER_REACH_RANGE[0]} to {MARKER_REACH_RANGE[1]}, default {MARKER_BASE_R}'))
+    ap.add_argument('--colors', default=','.join(markers.DEFAULT_COLORS),
+                    help=tr(f'G1,G2,G3 の目印の色 ({", ".join(markers.COLOR_NAMES)} から。例: white,white,black)。Gazebo の目印の色と、カメラで確かめる色。省略時 {",".join(markers.DEFAULT_COLORS)}',
+                            f'colours of the G1,G2,G3 markers (from {", ".join(markers.COLOR_NAMES)}; for example white,white,black): the colour of the Gazebo markers and the colour the camera checks; default {",".join(markers.DEFAULT_COLORS)}'))
+    ap.add_argument('--no-camera', action='store_true', help=tr('カメラで目印の色を確かめない', 'do not check the marker colours with the camera'))
+    ap.add_argument('--camera-debug', metavar='DIR', help=tr(f'カメラで色を見た画像を、測った所の枠をつけて DIR に保存する (最大 {CAM_DEBUG_MAX} 枚)',
+                                                           f'save each picture the camera checked a colour in, with the measured strips drawn, to DIR (at most {CAM_DEBUG_MAX})'))
     ap.add_argument('--world', choices=world_spec.names(), help=tr('世界 (省略時は、動いている世界を自動で判定)', 'world (default: detect the running world)'))
     ap.add_argument('--time-limit', type=float,
                     help=tr('あきらめるまでの秒数 (シミュレーション時間)。省略時は gridmap 900、reactive は ゴールの数 × --give-up + 300', 'seconds before giving up (simulation time); default 900 for gridmap, number of goals x --give-up + 300 for reactive'))
@@ -1135,6 +1580,13 @@ def main():
     if not MARKER_REACH_RANGE[0] <= args.marker_reach <= MARKER_REACH_RANGE[1]:
         ap.error(tr(f'--marker-reach は {MARKER_REACH_RANGE[0]}〜{MARKER_REACH_RANGE[1]} m にしてください', f'--marker-reach must be {MARKER_REACH_RANGE[0]} to {MARKER_REACH_RANGE[1]} m'))
     MARKER_BASE_R = args.marker_reach
+    colors = [n.strip().lower() for n in args.colors.split(',') if n.strip()]
+    if not 1 <= len(colors) <= 3 or any(n not in markers.COLOR_NAMES for n in colors):
+        ap.error(tr(f'--colors は、{", ".join(markers.COLOR_NAMES)} から 1〜3 個を , で区切って書いてください (例: white,white,black): {args.colors}',
+                    f'Write --colors as 1 to 3 of {", ".join(markers.COLOR_NAMES)} separated by commas (for example white,white,black): {args.colors}'))
+    markers.set_colors(colors + list(markers.DEFAULT_COLORS[len(colors):]))
+    CAMERA = not args.no_camera
+    CAM_DEBUG = args.camera_debug
     TOUCH_ROBOT = ROBOT_R + MARKER_BASE_R + TOUCH_MARGIN if real else 0.06
     if args.give_up <= 0:
         ap.error(tr('--give-up は 0 より大きくしてください', '--give-up must be greater than 0'))

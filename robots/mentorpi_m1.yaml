@@ -43,3 +43,17 @@ topics:
   imu: /imu
   position: /odom_rf2o   # 進んだ距離を測る (LiDAR から。上の説明)。向きは imu、前か後ろかは odom の速さの符号
 position_start: ros2 launch controller rf2o_laser_odometry.launch.py   # position が出ていないときに示す、起動のコマンド
+camera:                  # missions/goals が目印の色を確かめる。位置はロボットの中心から前へ x、左へ y、床から z [m]
+  image: /ascamera/camera_publisher/rgb0/image      # 実物で確かめた: bgr8、640 × 480、約 9 回/秒、横の画角 57° (fx 587.6)
+  info: /ascamera/camera_publisher/rgb0/camera_info
+  depth: /ascamera/camera_publisher/depth0/image_raw   # 色の画像にそろえた深さ (16UC1、mm)。棒と背景を分ける。黒いものは写らない (2026-12-27 実機)
+  x: 0.061               # TF の base_link → ascamera_color_0 (0.061, 0.000, 0.051) から
+  y: 0.0
+  z: 0.102               # base_link の高さ 0.051 m + 0.051 m
+  focal_scale: 1.06      # camera_info の焦点距離に掛ける。実物で測った (2026-12-27): その場で 5° ずつ回り、棒の写る位置を 16 回比べると、写る位置は camera_info から求めた位置の 1.06 倍だけ画像の中心から離れていた
+buzzer:                  # タッチしたとき、ゴールの番号の回数だけ鳴らす (missions/goals)。Hiwonder の基板 (RRC) のブザー
+  topic: /ros_robot_controller/set_buzzer
+  type: ros_robot_controller_msgs/msg/BuzzerState   # freq [Hz]・on_time [s]・off_time [s]・repeat [回]
+  freq: 2000
+  on_time: 0.1
+  off_time: 0.15

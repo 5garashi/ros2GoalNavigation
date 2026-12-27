@@ -58,6 +58,23 @@
         <gz_frame_id>imu_link</gz_frame_id>
       </sensor>
 
+      <!-- カメラ (実物の /ascamera/camera_publisher/rgb0/image に当たる): 横の画角 57°（実物の camera_info の fx 587.6、幅 640 から）。
+           軽くするため 320 × 240、毎秒 5 回 (実物は 640 × 480、約 9 回)。missions/goals が目印の色を確かめるのに使う -->
+      <sensor name="camera_sensor" type="camera">
+        <pose>0.061376 0 0.051154 0 0 0</pose>
+        <always_on>true</always_on>
+        <visualize>false</visualize>
+        <update_rate>5</update_rate>
+        <topic>camera/image</topic>
+        <gz_frame_id>camera_link</gz_frame_id>
+        <camera>
+          <camera_info_topic>camera/camera_info</camera_info_topic>
+          <horizontal_fov>0.997</horizontal_fov>
+          <image><width>320</width><height>240</height><format>R8G8B8</format></image>
+          <clip><near>0.03</near><far>8.0</far></clip>
+        </camera>
+      </sensor>
+
       <!-- LiDAR: 360°、400 本 (0.9° ごと)、毎秒 10 回、0.12〜12 m (商品ページの COIN-D6 の値) -->
       <sensor name="lidar_sensor" type="gpu_lidar">
         <pose>-0.012242 0 0.0925 0 0 0</pose>

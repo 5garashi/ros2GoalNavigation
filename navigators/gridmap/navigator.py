@@ -23,6 +23,7 @@ into the same dead end twice.
 The grid is in odom coordinates (origin = spawn point). The map and the
 planned path are published on /nav_map and /nav_path for RViz2.
 """
+import collections
 import heapq
 import math
 import os
@@ -55,6 +56,8 @@ STOP_DIST = 0.12            # 前の通り道にこれより近い点があれ�
 STUCK_TIME = 15.0           # この秒数近づけなければ、少し下がる [s]
 LOST_TIME = 45.0            # この秒数で LOST_MOVE も動けなければ、地図が崩れたとみなして消す [s]
 LOST_MOVE = 0.5             # [m]
+MEM_T = 3.0                 # レーザーに当たった近くの点を、この秒数覚えておく (黒く細いものは時々しか当たらない) [s]
+MEM_R = 1.0                 # 覚えておくのは、ロボットからこの距離までの点 [m]
 
 N = int(round(2 * SIZE / RES))
 
@@ -148,6 +151,7 @@ class GridNavigator(nav_base.BaseNavigator):
         ok = (jx >= 0) & (jx < N) & (jy >= 0) & (jy < N)
         occ = np.zeros((N, N), bool)
         occ[jy[ok], jx[ok]] = True
+        self.remember(self.stamp_of(s), hx, hy, x, y)
         free &= ~occ
         sc = self.score.astype(np.int32)
         sc[free] -= MISS
@@ -268,13 +272,38 @@ class GridNavigator(nav_base.BaseNavigator):
             self.anchor = (x, y, t)
             self.forget_map()
 
+    def remember(self, t, hx, hy, x, y):
+        """Keep the hits within MEM_R of the robot for MEM_T s (odom). A thin black object (a desk leg)
+        is hit only now and then; the front check and a cleared map still know it (2026-12-27: the real
+        robot drove forward into a desk leg)."""
+        mem = getattr(self, 'mem', None)
+        if mem is None:
+            mem = self.mem = collections.deque()
+        near = np.hypot(hx - x, hy - y) <= MEM_R
+        mem.append((t, hx[near].copy(), hy[near].copy()))
+        while mem and mem[0][0] < t - MEM_T:
+            mem.popleft()
+
+    def recent_hits(self):
+        """The remembered hits (odom) as two arrays."""
+        mem = getattr(self, 'mem', None)
+        if not mem:
+            return np.zeros(0), np.zeros(0)
+        return np.concatenate([m[1] for m in mem]), np.concatenate([m[2] for m in mem])
+
     def forget_map(self):
         self.forgets += 1
         self.log('地図', tr(f'{LOST_TIME:.0f} 秒で {LOST_MOVE} m も進めなかったため、地図を消して見直します ({self.forgets} 回目)', f'Moved less than {LOST_MOVE} m in {LOST_TIME:.0f} s, so clearing and rebuilding the map (reset {self.forgets})'))
         self.plan_why = tr('地図を消した後', 'after clearing the map')
         self.score[:] = 0
-        self.blocked[:] = False
-        self.cost[:] = 1.0
+        hx, hy = self.recent_hits()                 # 直前に見えたものは、いまの位置で見たので残す
+        jx = ((hx + SIZE) / RES).astype(int)
+        jy = ((hy + SIZE) / RES).astype(int)
+        ok = (jx >= 0) & (jx < N) & (jy >= 0) & (jy < N)
+        self.score[jy[ok], jx[ok]] = OCC_TH
+        wall = self.score >= OCC_TH
+        self.blocked = self._dilate(wall, self.inflate_k)
+        self.cost = np.where(self._dilate(wall, self.soft_k), 1.0 + SOFT_COST, 1.0).astype(np.float32)
         self.path = []
         self.last_plan = -1e9
         self.backup_until = None
@@ -320,7 +349,7 @@ class GridNavigator(nav_base.BaseNavigator):
             self.log('後退', tr(f'{STUCK_TIME:.0f} 秒、目指す点に近づけなかったため、少し下がって計画し直します', f'No progress toward the target for {STUCK_TIME:.0f} s, so backing up a little and planning again'))
             self.plan_why = tr('下がった後', 'after backing up')
         if self.backup_until is not None:
-            if t < self.backup_until:
+            if t < self.backup_until and not nav_base.rear_blocked(self):
                 self.send(-0.08, 0)
                 return
             self.backup_until = None
@@ -355,6 +384,15 @@ class GridNavigator(nav_base.BaseNavigator):
         # すぐ前に点があれば止まる (地図に書かれ、次の計画で避ける)
         mk = self.marker_o()
         pts = self.scan_points(self.to_robot(mk) if mk is not None else None, self.MARKER_R)
+        hx, hy = self.recent_hits()                 # 少し前に見えたものも (時々しか当たらない黒く細いもの)
+        if len(hx):
+            dx, dy = hx - x, hy - y
+            mx = dx * math.cos(yaw) + dy * math.sin(yaw)
+            my = -dx * math.sin(yaw) + dy * math.cos(yaw)
+            if mk is not None:
+                keep = np.hypot(hx - mk[0], hy - mk[1]) >= self.MARKER_R
+                mx, my = mx[keep], my[keep]
+            pts = pts + list(zip(mx.tolist(), my.tolist()))
         front = min((px for px, py in pts if px > 0 and abs(py) < ROBOT_R + 0.03), default=9.0)
         if abs(bearing) > TURN_IN_PLACE:
             self.send(0.0, math.copysign(min(W_TURN, max(0.3, 1.5 * abs(bearing))), bearing))

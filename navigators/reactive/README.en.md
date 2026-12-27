@@ -43,7 +43,7 @@ Every 0.1 s (simulation time) it repeats:
 2. **Check for arrival**: when less than 0.12 m from the goal, stop, show the time and finish.
 3. **Look for a free direction**: from the /scan points, look for a direction in which a corridor as wide as the robot plus a margin (0.41 m) is free of obstacles, starting from the goal direction (up to 120° to each side, in 5° steps). Points belonging to the goal marker pole (within 10 cm of the goal) are ignored.
 4. **Move**: if the chosen direction is more than 10° off, turn on the spot; otherwise drive at a speed suited to the free space ahead and the distance to the goal (at most 0.20 m/s). The speed is not changed abruptly (to avoid wheel slip).
-5. **If stuck**: if it cannot get closer for 20 s, back up a little and turn. If it has not arrived after 300 s, give up and stop.
+5. **If stuck**: if it cannot get closer for 20 s, back up a little and turn (if something is seen behind it, it only turns; overall version 3.7.0). If it has not arrived after 300 s, give up and stop.
 
 Position estimation (1), the arrival check (2), the display and the exit codes are handled by the shared base [common/nav_base.py](../../common/nav_base.py) (since 1.7.0). navigator.py contains only steps 3 to 5.
 

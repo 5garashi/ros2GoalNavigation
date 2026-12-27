@@ -32,9 +32,9 @@ Since 2.0.0 (repository 3.0.0), the three_goals program has been merged into [go
 | Item | Rule |
 | :--- | :--- |
 | Goals | G1, G2 and G3. When placed at random, each is placed with a 70% chance (it may be left out). Placed goals are at least 1.5 m from the start point and from each other |
-| G1 marker | A red circle and one thin red pole (3 cm thick) |
-| G2 marker | A blue circle and two thin blue poles (20 cm apart; `--spacing` changes this to 10–25 cm; randomly chosen orientation) |
-| G3 marker | A yellow circle and three thin yellow poles (at the corners of an equilateral triangle with 20 cm sides, the same as the G2 spacing; randomly chosen orientation) |
+| G1 marker | A circle and one thin pole (3 cm thick) (the colour is chosen with `--colors`; black by default since overall version 3.7.0; before that, G1 was red, G2 was blue and G3 was yellow) |
+| G2 marker | A circle and two thin poles (20 cm apart; `--spacing` changes this to 10–25 cm; randomly chosen orientation) |
+| G3 marker | A circle and three thin poles (at the corners of an equilateral triangle with 20 cm sides, the same as the G2 spacing; randomly chosen orientation) |
 | Touch | The robot's centre comes within 0.15 m of the goal centre (inside the circle on the floor) |
 | Order | Touch the placed goals in the order G1 → G2 → G3, skipping goals not placed. Touching out of turn does not count |
 | Complete | All placed goals have been touched in order. If no goals are placed, the task is complete when the robot judges that there are none and stops |
@@ -125,7 +125,7 @@ Example: `run.sh --g2 -0.69 1.99 --g3 1.13 -2.22` places G2 and G3 but not G1.
 
 On start-up, besides Gazebo and RViz2, a **log window** opens (a Windows PowerShell window titled "ロボットのログ", robot log). The log events appear there as they happen (section 5).
 
-RViz2 shows the map the robot built, the planned path, circles for the placed goals (G1 red, G2 blue, G3 yellow) and the goal positions the robot found (spheres of the same colours). The circles are for the people watching; the robot does not use them.
+RViz2 shows the map the robot built, the planned path, circles for the placed goals (G1 red, G2 blue, G3 yellow, whatever the marker colours) and the goal positions the robot found (spheres of the same colours). The circles are for the people watching; the robot does not use them.
 
 ## 5. Log
 

@@ -3,12 +3,26 @@
   概要 / Description: ros2GoalNavigation の版ごとの変更 / Changes in each version
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-13
-  版 / Version: 3.5.0
+  版 / Version: 3.7.0
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
 
 # 変更の記録 / Changelog
+
+## 3.7.0 — 2026-12-27
+
+- missions/goals（1.13.0）: カメラで目印の色を確かめる（`--colors`、省略時は黒）。違うと分かった候補の次を繰り上げる。色が合うのに棒が少なく見えた候補を見直しに行く。タッチしたらブザーを鳴らす。実物では、棒の形に見えた候補の台のまわりを通らない。実物の MentorPi M1 で、白・白・黒の目印に、座標を渡さずに G1 → G2 → G3 とタッチした（2 回、所有者が目で確かめた）。
+  missions/goals (1.13.0): checks marker colours with the camera (`--colors`; black by default), promotes the next candidate when one turns out to be wrong, goes to recount a candidate of the right colour that showed too few poles, and beeps on a touch. On a real robot, it keeps away from the bases of pole-like candidates. On the real MentorPi M1, with white, white and black markers, the robot touched G1 → G2 → G3 without being given coordinates (two runs, checked by the owner by eye).
+- navigators/gridmap: 3 秒以内に 1 m 以内で当たった点を覚え、すぐ前の判断と、地図を消して作り直すときに使う（黒く細い物、机の脚など、レーザーに時々しか当たらない物にぶつからないため）。gridmap と reactive: 下がる前に、後ろにものがないかを確かめる（実物では台の分 0.10 m も空ける）。
+  navigators/gridmap: points hit within 1 m in the last 3 s are remembered and used for the check right in front and when the map is cleared and rebuilt (so as not to hit thin black objects, such as desk legs, that the laser hits only now and then). gridmap and reactive: before backing up, the robot checks that nothing is behind it (on a real robot, leaving another 0.10 m for marker bases).
+- robots: ロボットの設定に `camera`（色の画像・深さの画像・位置・`focal_scale`）と `buzzer` を書けるようにした。MentorPi M1 の値は実物で確かめた（焦点の補正 1.06 は、その場で回って測った）。Gazebo の MentorPi M1 にカメラを足した。common/log_viewer.ps1 に `[繰り上げ]` の色を足した。README の版の表示を直した（3.0.0・3.1.0 のままだった）。
+  robots: a robot profile can now have `camera` (colour image, depth image, position, `focal_scale`) and `buzzer`. The MentorPi M1 values were checked on the real robot (the focal correction of 1.06 was measured by turning on the spot). Added a camera to the Gazebo MentorPi M1. Added a colour for `[繰り上げ]` (`[promote]`) to common/log_viewer.ps1. Fixed the version shown in the READMEs (it still said 3.0.0 and 3.1.0).
+
+## 3.6.0 — 2026-12-27
+
+- missions/goals（1.12.0）: 目印の候補の本数を、決めるのに足りる回数見えた本数のうち、いちばん大きい本数で数えるようにした。ゴールを「無い」と判断したときに、使わなかった候補と理由を `[候補]` に書く。実物の MentorPi M1 で、座標を渡さずに G1 → G2 → G3 にタッチした（ロボットの判断）。
+  missions/goals (1.12.0): a marker candidate's pole count is now the highest pole count among those seen often enough to decide. When a goal is judged missing, the unused candidates and the reasons are logged as `[candidate]` (`[候補]`). On the real MentorPi M1, the robot touched G1 → G2 → G3 without being given coordinates (robot's own judgement).
 
 ## 3.5.0 — 2026-12-27
 

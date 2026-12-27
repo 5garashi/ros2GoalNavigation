@@ -102,7 +102,11 @@ class ReactiveNavigator(nav_base.BaseNavigator):
             self.mode = None
         if self.escape_until is not None:
             if t < self.escape_until - 1.5:
-                self.send(-0.08, 0)
+                if nav_base.rear_blocked(self):
+                    self.escape_until = t + 1.5            # 後ろにものがある: 下がらず、向きだけ変える
+                    self.send(0, 0)
+                else:
+                    self.send(-0.08, 0)
             elif t < self.escape_until:
                 self.send(0, self.escape_turn * W_MAX)
             else:

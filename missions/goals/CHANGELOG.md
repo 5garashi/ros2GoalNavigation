@@ -3,7 +3,7 @@
   概要 / Description: 統合したゴールのルールの版ごとの変更 / Changes in each version
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-16
-  版 / Version: 1.11.0
+  版 / Version: 1.13.0
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -11,6 +11,28 @@
 # 変更の記録 / Changelog（missions/goals）
 
 この区画の版は、リポジトリ全体の版（最上位の VERSION）とは別に数えます。
+
+## 1.13.0 — 2026-12-27
+
+- カメラで目印の色を確かめるようにした。レーザーで見つけた候補の位置を、カメラの画像の中へ写し、棒の色を見る。目印の色は `--colors c1,c2,c3`（black・white・red・blue・yellow・green）で選ぶ。省略時は 3 つとも黒（実物の目印 goalMarker の色）。Gazebo の目印の色も、これに合わせる。色が違う候補は、そのゴールに決めない。色が合う候補は先に決め、黒でなければ、壁や箱のそばにあっても決める。深さの画像があれば、棒の距離の点だけを使い、背景の色を数えない。ロボットが速く回っている間と、棒が手前のものに隠れているときは数えない。`--no-camera` で使わない。`--camera-debug DIR` で、色を見た画像を保存する。ロボットの設定に `camera` がなければ、これまでどおりレーザーだけで決める。
+  The rule now checks marker colours with the camera. Each candidate found by the laser is projected into the camera image, and the colour of the pole is checked. Marker colours are chosen with `--colors c1,c2,c3` (black, white, red, blue, yellow, green); the default is black for all three, the colour of the real goalMarker markers. The Gazebo markers use the same colours. A candidate of the wrong colour is not used for that goal. Candidates of the right colour are chosen first, and, unless the colour is black, they are accepted even next to a wall or a box. When a depth image is available, only the pixels at the pole's distance are used, so the background colour is not counted. Colours are not counted while the robot is turning fast, or when the pole is hidden by something in front. `--no-camera` turns this off. `--camera-debug DIR` saves the images used to check colours. If the robot profile has no `camera`, the rule decides with the laser only, as before.
+- タッチの前の確かめで候補が違うと分かったら、そのゴールの次の候補を繰り上げて、すぐに向かうようにした（ログの `[繰り上げ]`）。探しているゴールの候補がないとき、そのゴールの色に見えたのに棒が少なく見えた候補の横へ行き、本数を見直すようにした（ログの `[確認]`）。
+  When the check before touching shows that a candidate is wrong, the next candidate for that goal is promoted and the robot heads for it at once (`[promote]`, `[繰り上げ]`, in the log). When there is no candidate for the goal being searched for, the robot goes beside a candidate that looked the right colour but showed too few poles, and counts its poles again (`[check]`, `[確認]`, in the log).
+- タッチしたとき、ロボットの設定に `buzzer` があれば、ゴールの番号の回数だけブザーを鳴らすようにした（MentorPi M1）。
+  On a touch, the robot beeps as many times as the goal number if the robot profile has a `buzzer` (MentorPi M1).
+- 実物で、棒の形に見えたすべての候補のまわりを、レーザーに写らない台の分だけ通らないようにした（ロボットの半径 + 台の半径 + 3 cm）。2026-12-27、ほかの黒い棒の台にぶつかったため。
+  On a real robot, the robot now does not pass within robot radius + base radius + 3 cm of any pole-like candidate, allowing for its base, which the laser does not see. On 2026-12-27 it hit the base of another black pole.
+- RViz2 のゴールの円と見つけた位置の球は、目印の色によらず G1 赤・G2 青・G3 黄にした（黒は暗い背景で見えないため）。`test_classify.py` の場面を 15 にした。
+  In RViz2, the goal circles and the spheres for found goals are now G1 red, G2 blue and G3 yellow whatever the marker colours (black is hard to see on the dark background). `test_classify.py` now has 15 scenarios.
+
+## 1.12.0 — 2026-12-27
+
+- 目印の候補の本数を、「決めるのに足りる回数（1 本なら 5 回、2・3 本なら 3 回）見えた本数のうち、いちばん大きい本数」で数えるようにした。ゴールの番号を決めるとき、タッチの前に本数を確かめるとき、`--known` で棒に合わせるときに使う。これまでは、1・2 回しか見えていない多い本数でも数えていたため、実物で次のことが起きた: 2 本に 3 回見えなかった物を、「2 本」とログに書いたうえで G1 としてタッチした。一度でも 3 本に見えた G2 の候補が、G2 にも G3 にも決まらなくなるおそれがあった。
+  A marker candidate's pole count is now the highest pole count among those seen often enough to decide (5 sightings for 1 pole, 3 sightings for 2 or 3 poles). It is used to decide the goal number, to check the pole count before touching, and to align with the poles with `--known`. Before, a higher pole count was used even if it had been seen only once or twice. On the real robot, it logged an object as "2 poles" and then touched it as G1, even though the object had been seen as 2 poles on fewer than 3 occasions. A G2 candidate seen as 3 poles even once might also no longer be classifiable as either G2 or G3.
+- ゴールを「無い」と判断したとき、その本数に見えて使わなかった候補を、本数ごとの見えた回数と理由をつけて `[候補]` に書くようにした。
+  When a goal is judged missing, each candidate seen with the goal's number of poles but not used is logged as `[candidate]` (`[候補]`), with the number of sightings for each pole count and the reason.
+- 試験 `test_classify.py`（Gazebo を使わない）を足した。README に、実物で目印を置くときの注意（壁・箱・家具から 30 cm 以上離す、細い物を近くに置かない）を足した。
+  Added `test_classify.py`, a test that does not use Gazebo. Added cautions on placing markers for real runs to the README (at least 30 cm from walls, boxes and furniture; no thin objects nearby).
 
 ## 1.11.0 — 2026-12-27
 

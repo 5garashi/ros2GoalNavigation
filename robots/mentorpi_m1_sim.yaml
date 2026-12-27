@@ -27,3 +27,9 @@ topics:
   odom: /odom
   scan: /scan
   imu: /imu
+camera:                  # missions/goals が目印の色を確かめる。位置はロボットの中心から前へ x、左へ y、床から z [m] (model.sdf の camera_sensor)
+  image: /camera/image
+  info: /camera/camera_info
+  x: 0.061
+  y: 0.0
+  z: 0.102

@@ -37,6 +37,12 @@
 | `topics.cmd_vel` | 速さの指令を送るトピック | |
 | `topics.cmd_vel_type` | `TwistStamped`（ROS 2 Jazzy の TurtleBot3）か `Twist` | |
 | `topics.odom`・`topics.scan`・`topics.imu` | 車輪の進んだ距離・レーザー・ジャイロのトピック | 位置の推定、地図、棒の見分け |
+| `topics.position`・`position_start` | 進んだ距離を測るトピックと、それを起動するコマンド（省略できる。MentorPi M1 は `/odom_rf2o`） | 位置の推定。出ていなければ、起動のコマンドを示して止まる（3.5.0） |
+| `camera.image`・`camera.info` | カメラの色の画像と、焦点などの値のトピック（省略できる。省略すると色を確かめない） | goals で、目印の色を確かめる（3.7.0） |
+| `camera.depth` | 色の画像にそろえた深さの画像のトピック（省略できる。16UC1 の mm か 32FC1 の m） | 棒と背景を分ける（3.7.0） |
+| `camera.x`・`camera.y`・`camera.z` | カメラの位置。ロボットの中心から前へ・左へ、床から [m] | 候補の位置を画像の中へ写す |
+| `camera.focal_scale` | 焦点距離に掛ける値（省略時 1.0）。MentorPi M1 は実物で測った 1.06 | 同上 |
+| `buzzer.topic`・`buzzer.type`・`buzzer.freq`・`buzzer.on_time`・`buzzer.off_time` | ブザーを鳴らすトピックと型、音の高さ [Hz]、鳴らす・休む時間 [s]（省略できる。MentorPi M1 は Hiwonder の基板のブザー） | goals で、タッチしたらゴールの番号の回数だけ鳴らす（3.7.0） |
 
 ## 2. 切り替え方
 

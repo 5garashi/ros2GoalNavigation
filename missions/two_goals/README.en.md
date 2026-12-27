@@ -31,8 +31,8 @@ Since 2.0.0 (repository 3.0.0), the two_goals program has been merged into [goal
 | Item | Rule |
 | :--- | :--- |
 | Goals | Two, G1 and G2, placed at random each time, at least 1.5 m from the start point and from each other |
-| G1 marker | A red circle and one thin red pole (3 cm thick) |
-| G2 marker | A blue circle and two thin blue poles (20 cm apart, with a randomly chosen orientation) |
+| G1 marker | A circle and one thin pole (3 cm thick) (the colour is chosen with `--colors`; black by default since overall version 3.7.0; before that, G1 was red, G2 was blue and G3 was yellow) |
+| G2 marker | A circle and two thin poles (20 cm apart, with a randomly chosen orientation) |
 | Touch | The robot's centre comes within 0.15 m of the goal centre (inside the circle on the floor) |
 | Order | Complete when G1 is touched and then G2. Touching G2 before G1 does not count |
 | Judging | The referee ([referee.py](../goals/referee.py)) uses the ground-truth positions in Gazebo to decide whether a goal was touched, independently of the robot's own judgement |
@@ -79,7 +79,7 @@ The other options of goals (`--spacing`, `--time-limit` and so on) can also be g
 
 Before running, run.sh opens the "robot log" window and streams the events into it while the robot runs ([common/log_viewer.ps1](../../common/log_viewer.ps1)). Since 2.0.0 the log is kept as `missions/goals/logs/DATETIME.log` and the position every second in a `.csv` file of the same name (not in git). The log types are the same as in [section "5. Log" of the three_goals README](../three_goals/README.en.md).
 
-RViz2 shows the map built by the robot, the planned path, and circles for G1 (red) and G2 (blue). The circles are for the viewer; the robot does not use them.
+RViz2 shows the map built by the robot, the planned path, and circles for G1 (red) and G2 (blue), whatever the marker colours. The circles are marks for the people watching; the robot does not use them.
 
 ## 5. Problems encountered while developing the 1.x program
 

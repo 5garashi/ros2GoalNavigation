@@ -63,7 +63,7 @@ TAGS = {
     '境目': 'frontier', 'あきらめ': 'give-up', '見回し': 'look-around',
     '候補': 'candidate', '時間切れ': 'timeout', '終了': 'end', '配置': 'setup',
     '記録': 'record', '探索': 'explore', '歩き回り': 'wander',
-    '開始': 'start', '中断': 'abort', '棒': 'pole', '目標': 'goal',
+    '開始': 'start', '中断': 'abort', '棒': 'pole', '目標': 'goal', '繰り上げ': 'promote',
 }
 
 

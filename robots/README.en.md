@@ -37,6 +37,12 @@ The robot-specific values and topics used by the robot rules (navigator.py in na
 | `topics.cmd_vel` | Topic for velocity commands | |
 | `topics.cmd_vel_type` | `TwistStamped` (TurtleBot3 on ROS 2 Jazzy) or `Twist` | |
 | `topics.odom`, `topics.scan`, `topics.imu` | Topics for wheel odometry, laser scans and IMU data | Position estimation, mapping, pole recognition |
+| `topics.position`, `position_start` | Topic that measures the distance moved, and the command that starts it (optional; `/odom_rf2o` on the MentorPi M1) | Position estimation. If it is not published, the rule shows the start command and stops (3.5.0) |
+| `camera.image`, `camera.info` | Topics for the camera's colour image and its calibration (focal length etc.) (optional; without them, colours are not checked) | goals: checks the colour of markers (3.7.0) |
+| `camera.depth` | Topic for the depth image aligned to the colour image (optional; 16UC1 in mm or 32FC1 in m) | Separates poles from the background (3.7.0) |
+| `camera.x`, `camera.y`, `camera.z` | Camera position: forward and left offsets from the robot centre, and height above the floor [m] | Projecting a candidate's position into the image |
+| `camera.focal_scale` | Factor applied to the focal length (default 1.0); 1.06 on the MentorPi M1, measured on the real robot | Same as above |
+| `buzzer.topic`, `buzzer.type`, `buzzer.freq`, `buzzer.on_time`, `buzzer.off_time` | Topic and type for the buzzer, pitch [Hz], and on and off times [s] (optional; on the MentorPi M1, the buzzer on Hiwonder's controller board) | goals: on a touch, beeps as many times as the goal number (3.7.0) |
 
 ## 2. How to switch
 

@@ -21,6 +21,7 @@ in the repository (--log-dir, --log-name). The progress line every 2 s is writte
 """
 import argparse
 import collections
+import importlib
 import math
 import os
 import random
@@ -57,6 +58,31 @@ SCAN_X = ROBOT['lidar_x']   # レーザーの取り付け位置 (ロボットの
 MARKER_IGNORE = 0.10        # ゴールの目印の棒をレーザーが見るため、ゴールのこの範囲の点は障害物にしない [m]
 
 
+def make_beeper(node):
+    """A function beep(times) that sounds the robot's buzzer (profile item buzzer), or None when the robot has none.
+    The message type comes from the robot's own software (for the MentorPi M1, ros_robot_controller_msgs)."""
+    b = ROBOT.get('buzzer')
+    if not b:
+        return None
+    try:
+        pkg, _, name = b['type'].split('/')
+        cls = getattr(importlib.import_module(pkg + '.msg'), name)
+    except (ImportError, AttributeError, ValueError, KeyError):
+        print(tr(f'注意: ブザーの型 {b.get("type")} を読めないため、ブザーを鳴らしません（ロボットのソフトの setup.bash を読み込んだか確かめてください）',
+                 f'Warning: cannot load the buzzer type {b.get("type")}, so the buzzer is not used (check that the robot software\'s setup.bash is sourced)'))
+        return None
+    pub = node.create_publisher(cls, b['topic'], 10)
+
+    def beep(times):
+        m = cls()
+        m.freq = int(b.get('freq', 2000))
+        m.on_time = float(b.get('on_time', 0.1))
+        m.off_time = float(b.get('off_time', 0.15))
+        m.repeat = int(times)
+        pub.publish(m)
+    return beep
+
+
 def position_missing(probe, wait=5.0):
     """True (after printing how to start it) when topics.position is set but nothing arrives on it."""
     if not POSITION:
@@ -88,6 +114,20 @@ def speed_text():
         return tr(f'進む速さの上限: {v:.2f} m/s（{how}。設定の値は {ROBOT["default_speed"]:.2f}{hw_ja}）',
                   f'forward speed limit: {v:.2f} m/s ({how}; the profile value is {ROBOT["default_speed"]:.2f}{hw_en})')
     return tr(f'進む速さの上限: {v:.2f} m/s（ロボットの設定の値{hw_ja}）', f'forward speed limit: {v:.2f} m/s (from the robot profile{hw_en})')
+
+
+REAR_CLEAR = 0.05            # 下がる前に、後ろのこの距離 (ロボットの後端から) にものがないかを確かめる [m]
+REAR_BASE = 0.10            # 実物: さらに、レーザーに写らない目印の台の分 (棒から台の縁まで) を足す [m]
+
+
+def rear_blocked(node):
+    """True if the scan sees something right behind the robot, so backing up would hit it.
+    On the real robot the low base of a marker pole is not in the scan, so its reach is added
+    (2026-12-27: the robot hit a dummy marker while moving around it)."""
+    if node.scan is None:
+        return False
+    gap = ROBOT_R + REAR_CLEAR + (REAR_BASE if REAL else 0.0)
+    return any(px < 0 and abs(py) < ROBOT_R + 0.03 and -px < gap for px, py in node.scan_points())
 
 
 def wrap(a):

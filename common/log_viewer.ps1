@@ -29,6 +29,7 @@ while (-not (Test-Path -LiteralPath $Path)) { Start-Sleep -Milliseconds 300 }
 
 $colors = [ordered]@{
     '\[(発見|found)\]'   = 'Green'
+    '\[(繰り上げ|promote)\]' = 'Green'
     '\[(見直し|recheck)\]' = 'Yellow'
     '\[(取り消し|cancel)\]' = 'Yellow'
     '\[(タッチ|touch)\]' = 'Cyan'
