@@ -64,6 +64,9 @@ TAGS = {
     '候補': 'candidate', '時間切れ': 'timeout', '終了': 'end', '配置': 'setup',
     '記録': 'record', '探索': 'explore', '歩き回り': 'wander',
     '開始': 'start', '中断': 'abort', '棒': 'pole', '目標': 'goal', '繰り上げ': 'promote',
+    'ふさがり': 'blocked',
+    '確度表': 'CONFIDENCE',
+    'まとめ': 'SUMMARY', 'エラー': 'ERROR',
 }
 
 

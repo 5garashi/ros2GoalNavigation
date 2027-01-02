@@ -28,6 +28,7 @@
 label: MentorPi M1 (実物)
 simulated: false         # 実物なので、実際の時間を使う
 radius: 0.135            # 実物を巻き尺で測った (2026-12-27)。本体 212 × 171 mm の対角の半分 (0.136 m) とも合う
+half_width: 0.086        # 体の幅 171 mm の半分。前と後ろの物を調べる帯に使う (0.3 m の間を通るため。2026-12-29)
 lidar_x: -0.012          # Hiwonder のソース (ロボット V2.0.2 の mecanum.xacro の lidar_Joint: x -0.012242)。測って確かめる
 lidar_height: 0.143      # 同上 (床から base_link 0.051 m + 0.0925 m)。測って確かめる。ゴールの棒と塀は、これより高くする
 max_speed: 0.15          # 初めは遅く。speed_limit が無いので、--speed max もこの値 (実物で確かめたら speed_limit を足して上げる)

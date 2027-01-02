@@ -52,6 +52,7 @@ POLE_CLEAR_R = 0.25         # 棒のまわりのこの範囲に、壁の升目�
 POLE_CLEAR_MAX = 2          # その範囲の壁の升目の上限 (棒そのものの升目を除く)
 
 # 探し方 / exploration
+SEARCH_FROM = 'robot'       # 境目を選ぶ順: robot (ロボットから道のりの近い順) / start (出発点から近い順。3.8.0)
 FRONTIER_MIN = 4            # この数より小さい境目のかたまりは無視する (柱の影など)
 FRONTIER_EVERY = 1.0        # 行き先の境目を選び直す間隔 [s]
 FRONTIER_NEAR = 0.30        # 境目にここまで近づいたら、次の境目を選ぶ [m]
@@ -101,28 +102,33 @@ class ExploreNavigator(gridmap.GridNavigator):
         r = [v if lo < v < hi else math.inf for v in s.ranges]
         n = len(r)
         x, y, yaw = self.pose_at(self.stamp_of(s))   # レーザーを測った時刻の位置 (nav_base.pose_at)
-        i = 0
-        while i < n:
+        # スキャンの継ぎ目 (0°) をまたぐ物を 1 つにするため、物の切れ目から数え始める (3.8.0。継ぎ目の棒を見落としていた)
+        start = next((q for q in range(n) if r[q] == math.inf or abs(r[q] - r[q - 1]) > POLE_STEP), None)
+        if start is None:
+            return
+        t = 0
+        while t < n:
+            i = (start + t) % n
             if r[i] == math.inf:
-                i += 1
+                t += 1
                 continue
-            j = i
-            while j + 1 < n and r[j + 1] != math.inf and abs(r[j + 1] - r[j]) <= POLE_STEP:
-                j += 1
-            k = j - i + 1
-            rm = sum(r[i:j + 1]) / k
-            left, right = r[(i - 1) % n], r[(j + 1) % n]
+            k = 1
+            while t + k < n and r[(i + k) % n] != math.inf and abs(r[(i + k) % n] - r[(i + k - 1) % n]) <= POLE_STEP:
+                k += 1
+            run = [r[(i + q) % n] for q in range(k)]
+            rm = sum(run) / k
+            left, right = r[(i - 1) % n], r[(i + k) % n]
             width = rm * k * s.angle_increment
             if (k <= POLE_MAX_BEAMS and width <= POLE_MAX_WIDTH and POLE_RANGE[0] <= rm <= POLE_RANGE[1]
                     and left > rm + POLE_GAP and right > rm + POLE_GAP):
-                a = s.angle_min + (i + j) / 2 * s.angle_increment
+                a = s.angle_min + (i + (k - 1) / 2) * s.angle_increment
                 d = rm + 0.015                              # 棒の表面から中心へ
                 px = nav_base.SCAN_X + d * math.cos(a)
                 py = d * math.sin(a)
                 ox = x + px * math.cos(yaw) - py * math.sin(yaw)
                 oy = y + px * math.sin(yaw) + py * math.cos(yaw)
                 self.add_candidate(ox, oy)
-            i = j + 1
+            t += k
 
     def add_candidate(self, ox, oy):
         for c in self.cands:
@@ -188,7 +194,7 @@ class ExploreNavigator(gridmap.GridNavigator):
             self.score[sl] = np.minimum(self.score[sl], 0)
             wall = self.score >= OCC_TH
             self.blocked = self._dilate(wall, self.inflate_k)
-            self.cost = np.where(self._dilate(wall, self.soft_k), 1.0 + gridmap.SOFT_COST, 1.0).astype(np.float32)
+            self.cost = self.make_cost(wall)
 
     # ---- 境目を選ぶ / frontier ---------------------------------------------------------
     def forget_map(self):
@@ -239,6 +245,8 @@ class ExploreNavigator(gridmap.GridNavigator):
         blocked[max(0, start[0] - k):start[0] + k + 1, max(0, start[1] - k):start[1] + k + 1] = False
         bl = blocked.tolist()
         x, y, _ = self.pose
+        origin = getattr(self, 'start_xy', None) if SEARCH_FROM == 'start' else None
+        best = None
         frontier = [start]
         seen = {start}
         while frontier:
@@ -248,14 +256,18 @@ class ExploreNavigator(gridmap.GridNavigator):
                     p = self.center(c)
                     if (math.hypot(p[0] - x, p[1] - y) > FRONTIER_NEAR
                             and all(math.hypot(p[0] - f[0], p[1] - f[1]) > 0.4 for f in self.failed)):
-                        return p
+                        if origin is None:
+                            return p
+                        d0 = math.hypot(p[0] - origin[0], p[1] - origin[1])   # 出発点から近い順 (行ける境目の中で)
+                        if best is None or d0 < best[0]:
+                            best = (d0, p)
                 for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
                     q = (c[0] + dy, c[1] + dx)
                     if 0 <= q[0] < N and 0 <= q[1] < N and q not in seen and not bl[q[0]][q[1]]:
                         seen.add(q)
                         nxt.append(q)
             frontier = nxt
-        return None
+        return best[1] if best else None
 
     # ---- 走らせる / drive -------------------------------------------------------------
     def control(self, t, dist):

@@ -48,6 +48,8 @@ TOPICS = ROBOT['topics']
 REAL = not ROBOT['simulated']   # 実物: Gazebo の目印を置かず、世界は --world で指定する
 POSITION = TOPICS.get('position')   # 進んだ距離を測るトピック (無ければ /odom の速さから) / topic that measures the distance moved
 ROBOT_R = ROBOT['radius']   # ロボットの半径 / robot radius [m]
+HALF_W = ROBOT.get('half_width', ROBOT_R)   # 体の幅の半分。前と後ろの物を調べる帯の半幅に使う (3.8.0。2026-12-29 所有者の依頼: 0.3 m の間を通る。
+                                            # 半径 (体の対角の半分) の帯では、0.3 m の間の両側の壁を前の物とみなして止まる) / half the body width [m]
 GOAL_MARGIN = 0.35          # ゴールと壁・柱の間 / clearance around goals [m]
 GOAL_MIN_DIST = 1.5         # 今の位置からゴールまでの最短 / minimum goal distance [m]
 REACHED = 0.12              # これより近づいたら到着 / goal tolerance [m]
@@ -73,10 +75,10 @@ def make_beeper(node):
         return None
     pub = node.create_publisher(cls, b['topic'], 10)
 
-    def beep(times):
+    def beep(times, on_time=None, freq=None):
         m = cls()
-        m.freq = int(b.get('freq', 2000))
-        m.on_time = float(b.get('on_time', 0.1))
+        m.freq = int(freq if freq is not None else b.get('freq', 2000))
+        m.on_time = float(on_time if on_time is not None else b.get('on_time', 0.1))
         m.off_time = float(b.get('off_time', 0.15))
         m.repeat = int(times)
         pub.publish(m)
@@ -127,7 +129,7 @@ def rear_blocked(node):
     if node.scan is None:
         return False
     gap = ROBOT_R + REAR_CLEAR + (REAR_BASE if REAL else 0.0)
-    return any(px < 0 and abs(py) < ROBOT_R + 0.03 and -px < gap for px, py in node.scan_points())
+    return any(px < 0 and abs(py) < HALF_W + 0.03 and -px < gap for px, py in node.scan_points())
 
 
 def wrap(a):
@@ -258,6 +260,7 @@ class BaseNavigator(Node):
             self.path_len += abs(ds)
         self.pose = (x, y, wrap(yaw))
         self.pose_hist.append((t,) + self.pose)
+        self.pose_wall = time.monotonic()      # 位置を最後に更新した時刻 (止まった位置の更新を、空回りと取り違えないため)
 
     def pose_at(self, t):
         """The pose at sim time t, interpolated from the history.

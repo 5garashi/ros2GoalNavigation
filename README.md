@@ -3,7 +3,7 @@
   概要 / Description: ROS 2 でゴールを探して向かうロボットのルールを、WSL2 上の Gazebo シミュレーションで学ぶ環境の説明と使い方
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-12-13
-  版 / Version: 3.7.0
+  版 / Version: 3.8.0
   ライセンス / License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -12,7 +12,7 @@
 
 日本語 | [English](README.en.md)
 
-バージョン / Version: 3.7.0 ・ 変更の記録: [CHANGELOG.md](CHANGELOG.md)
+バージョン / Version: 3.8.0 ・ 変更の記録: [CHANGELOG.md](CHANGELOG.md)
 
 ROS 2（Robot Operating System 2、ロボットのプログラムを部品に分けてつなぐ仕組み）を、シミュレーションで学ぶための環境です。Windows 11 の WSL2（Windows Subsystem for Linux 2、Windows の中で Linux を動かす仕組み）の Ubuntu 24.04 に、ROS 2 Jazzy、ロボットのシミュレーター Gazebo Harmonic、TurtleBot3（小さな車輪のロボット）を入れて使います。
 
@@ -259,7 +259,7 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/5garashi.com.programs/ros2GoalNavigation/scri
 | `[回避]`（`[avoid]`） | ゴールの方向がふさがってそれ始めた、ゴールの方向へ戻った、どの向きも狭くてその場で回る | reactive |
 | `[行き詰まり]`（`[stuck]`） | 20 秒ゴールに近づけず、下がって向きを変える | reactive |
 | `[計画]`（`[plan]`） | 道を計画した（最初、目指す点が変わった、道がふさがった、下がった後、地図を消した後、棒を見つけた） | gridmap・explore |
-| `[道なし]`（`[no-path]`） | 今の地図では道が見つからない（回って周りを見る） | gridmap・explore |
+| `[道なし]`（`[no-path]`） | 今の地図では道が見つからない（止まって、地図が新しくなるのを待つ。3.8.0 までは回って周りを見た） | gridmap・explore |
 | `[後退]`（`[back-off]`） | 近づけないので少し下がる | gridmap・explore |
 | `[地図]`（`[map]`） | 45 秒で 0.5 m も進めず、地図を消して見直す | gridmap・explore |
 | `[境目]`（`[frontier]`） | まだ見ていない所との境目へ向かう | explore |

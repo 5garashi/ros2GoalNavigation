@@ -172,6 +172,8 @@ OPTS="--count 3" bash missions/goals/verify.sh five 3
 | 2026-12-27 | 3.5.0 | 進んだ距離を `/odom_rf2o` で測るようにした後: 2-2.（verify_robot_profile.py に 8 項目足した。3.4.2 の nav_base.py に戻して NG になることも確かめた）、Python のコンパイル。Gazebo（通信を分けて）で verify_nav の gridmap・reactive・explore を pentagon 種 1 2 3、goals の `OPTS="--count 3" verify.sh five 3`。実物の MentorPi M1（room、gridmap、`--goal -0.4 0.0 --speed 0.08`）で、`/odom_rf2o` を起動せずに 1 回、起動して 1 回。その前に、速さの指令だけでまっすぐ 0.08 m/s・4 秒進め、`/odom`・`/odom_rf2o`・実測を比べた | 74 項目すべて OK（3.4.2 のコードでは 8 項目 NG）。Gazebo は 9 回とも到着（ゴールとの差 0.10〜0.18 m）、goals は G1 → G2 → G3 で完了。実物: 起動しないときは、起動のコマンドを示して止まった（終了コード 2）。起動したときは到着し、推定で前へ 0.28 m・横 0.00 m・左へ 11° に対し、実測は前へ 約 0.28 m・左へ 約 3 cm・左へ 約 12°（3.4.2 では推定 0.28 m に対し実測 約 0.225 m）。まっすぐの試し: `/odom` 0.317 m・`/odom_rf2o` 0.279 m・実測 約 0.29 m。走る間に右へ約 12° 曲がってから左へ曲がる S 字は残る（別に調べる） |
 | 2026-12-27 | 3.6.0 | missions/goals 1.12.0（候補の本数の数え方）。記録は missions/goals/TESTING.md の 1.12.0 | 同左 |
 | 2026-12-27 | 3.7.0 | missions/goals 1.13.0（カメラで色を確かめる、繰り上げ、見直しに行く、ブザー、台のまわりを通らない）と、gridmap・reactive の後ろの確かめ・見えた点を覚える。記録は missions/goals/TESTING.md の 1.13.0 | 同左（Gazebo では白い目印を白と見ない問題が残る） |
+| 2026-12-28 | 3.8.0 | missions/goals 1.14.0（色は複数の候補の並べ替えの補助、タッチの取り消し、見回り、タッチの写真、決まったゴールから先にタッチ）。記録は missions/goals/TESTING.md の 1.14.0 | 同左（Gazebo の回帰は最後のコードで 14 通りすべて完了。うち歩き方が乱数の 1 通りは、1 回目は G1 に近づけず、流し直して完了。実物は最後のコードの ac（白・白・黒）が G1 → G2 → G3 にタッチ。Gazebo は深さの直しの前のコード） |
+| 2027-01-02 | 3.8.0 | missions/goals 1.14.0 の `--flow --mover nav2`、navigators/nav2、gridmap・explore の変更の後。記録は missions/goals/TESTING.md の 2027-01-02 | 同左（Gazebo の 13 通りは、直した後にすべて OK） |
 
 ---
 

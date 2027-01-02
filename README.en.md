@@ -3,7 +3,7 @@
   Description: English edition of README.md: a learning environment for robot rules that search for goals and drive to them, using ROS 2 and Gazebo on WSL2
   Author: 5garashi.com Design Office
   Created: 2026-12-16
-  Version: 3.7.0
+  Version: 3.8.0
   License: MIT
   SPDX-License-Identifier: MIT
 -->
@@ -12,7 +12,7 @@
 
 [日本語](README.md) | English
 
-Version: 3.7.0 · Changes: [CHANGELOG.md](CHANGELOG.md)
+Version: 3.8.0 · Changes: [CHANGELOG.md](CHANGELOG.md)
 
 This is an environment for learning ROS 2 (Robot Operating System 2, a framework that splits robot software into parts that talk to each other) in simulation. It runs on Ubuntu 24.04 inside WSL2 (Windows Subsystem for Linux 2) on Windows 11, with ROS 2 Jazzy, the Gazebo Harmonic robot simulator and TurtleBot3 (a small wheeled robot).
 
@@ -259,7 +259,7 @@ Each line has the form below. Each `[type]` has its own colour, but the `[type]`
 | `[avoid]` (`[回避]`) | Began to deviate because the goal direction is blocked, returned to the goal direction, or every direction is too narrow so it turns on the spot | reactive |
 | `[stuck]` (`[行き詰まり]`) | Could not get closer to the goal for 20 seconds; backs up and turns | reactive |
 | `[plan]` (`[計画]`) | Planned a path (first time, target point changed, path blocked, after backing up, after clearing the map, after finding a pole) | gridmap, explore |
-| `[no-path]` (`[道なし]`) | No path found on the current map (turns to look around) | gridmap, explore |
+| `[no-path]` (`[道なし]`) | No path found on the current map (stops and waits for the map to update; before 3.8.0 it turned to look around) | gridmap, explore |
 | `[back-off]` (`[後退]`) | Cannot get closer, so backs up a little | gridmap, explore |
 | `[map]` (`[地図]`) | Moved less than 0.5 m in 45 seconds; clears the map and looks again | gridmap, explore |
 | `[frontier]` (`[境目]`) | Heads for a frontier (the border with places not yet seen) | explore |

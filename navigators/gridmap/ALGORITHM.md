@@ -33,7 +33,7 @@ stateDiagram-v2
     state "道をたどる" as Follow
     state "その場で回る" as Turn
     state "止まって計画し直す" as Stop
-    state "道がない：回って見回す" as NoPath
+    state "道がない：止まって待つ" as NoPath
     state "下がる" as Back
     state "到着" as Reached
     state "時間切れ" as Timeout
@@ -114,7 +114,7 @@ flowchart TD
     G -- はい --> G1["A* で道を計画（5 章）"]
     G -- いいえ --> H
     G1 --> H{"道がある？"}
-    H -- いいえ --> H1["その場で回って見回す"]
+    H -- いいえ --> H1["止まって、地図が新しくなるのを待つ<br/>（3.8.0。それまでは回って見回した）"]
     H -- はい --> I["道をたどる（6 章）"]
     F1 --> S(["次の 0.1 秒へ"])
     H1 --> S
